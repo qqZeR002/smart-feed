@@ -468,6 +468,78 @@
       "handle": "Netflix",
       "topic": "film",
       "lang": "en"
+    },
+    {
+      "name": "Sauce Stache",
+      "handle": "SauceStache",
+      "topic": "mukbang",
+      "lang": "en"
+    },
+    {
+      "name": "Mike Chen (Strictly Dumpling)",
+      "handle": "StrictlyDumpling",
+      "topic": "mukbang",
+      "lang": "en"
+    },
+    {
+      "name": "Best Ever Food Review Show",
+      "handle": "BestEverFoodReviewShow",
+      "topic": "mukbang",
+      "lang": "en"
+    },
+    {
+      "name": "Babish Culinary Universe",
+      "handle": "babishculinaryuniverse",
+      "topic": "cooking",
+      "lang": "en"
+    },
+    {
+      "name": "Jamie Oliver",
+      "handle": "JamieOliver",
+      "topic": "cooking",
+      "lang": "en"
+    },
+    {
+      "name": "Andy Cooks",
+      "handle": "andy_cooks",
+      "topic": "cooking",
+      "lang": "en"
+    },
+    {
+      "name": "Abbey Sharp",
+      "handle": "AbbeySharp",
+      "topic": "food",
+      "lang": "en"
+    },
+    {
+      "name": "Mind Pump TV",
+      "handle": "MindPumpTV",
+      "topic": "fitness",
+      "lang": "en"
+    },
+    {
+      "name": "Renaissance Periodization",
+      "handle": "RenaissancePeriodization",
+      "topic": "fitness",
+      "lang": "en"
+    },
+    {
+      "name": "Chloe Ting",
+      "handle": "ChloeTing",
+      "topic": "fitness",
+      "lang": "en"
+    },
+    {
+      "name": "Smosh",
+      "handle": "smosh",
+      "topic": "fun",
+      "lang": "en"
+    },
+    {
+      "name": "Ryan Trahan",
+      "handle": "ryantrahan",
+      "topic": "fun",
+      "lang": "en"
     }
   ],
   "rss": [
