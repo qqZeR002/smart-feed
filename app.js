@@ -88,7 +88,7 @@ const topicsOn=()=>P.topics.length?P.topics:Object.keys(TOPICS);
 function score(it){
   let v=(P.score[it.topic]||0)+(P.topics.includes(it.topic)?3:0);
   for(const t of it.tags||[])v+=(P.tagW[t.toLowerCase()]||0)*.7;
-  if(P.interests.length){const txt=(it.title+" "+(it.body||"")+" "+(it.tags||[]).join(" ")).toLowerCase();let m=0;for(const w of P.interests){const k=String(w).toLowerCase().slice(0,6);if(k.length>3&&txt.includes(k))m++}v+=Math.min(4,m*1.5)}
+  if(P.interests.length){const txt=(it.title+" "+(it.body||"")+" "+(it.tags||[]).join(" ")).toLowerCase();let m=0;for(const w of P.interests){if(INTRE[w]){if(INTRE[w].test(txt))m++;continue}const k=String(w).toLowerCase().slice(0,6);if(k.length>3&&txt.includes(k))m++}v+=Math.min(4,m*1.5)}
   for(const f of P.formats)if((FMT_KIND[f]||[]).includes(it.kind))v+=1.5;
   if(P.disliked.some(d=>d.id===it.id))v-=100;
   return v;
@@ -351,13 +351,50 @@ function listen(it,btn){
 }
 
 /* ---------- знакомство и резюме ---------- */
-const STOP=new Set("это как что чтобы хочу хотел хотела который которые когда очень просто можно нужно сейчас буду будет быть есть было также тоже потом чтото какие какой какая всего всех меня мной мне свой свою своё своих тебе себя через после перед между только если или либо даже ещё уже например работаю учусь занимаюсь интересно нравится люблю".split(" "));
-function keywords(text){
-  const w=(text.toLowerCase().match(/[a-zа-яё0-9+#]{4,}/gi)||[]).filter(x=>!STOP.has(x));
-  const quoted=(text.match(/«[^»]{2,60}»/g)||[]);
-  const cnt={};for(const x of w)cnt[x]=(cnt[x]||0)+1;
-  return [...quoted,...Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])].slice(0,14);
-}
+/* словарь интересов: название, по каким словам узнать, к каким темам относится */
+const INTS=[
+["нейросети и ИИ","нейросет|нейронк|(^|[^а-яё])ии([^а-яё]|$)|искусствен|chatgpt|gpt|claude|\\bai\\b|машинн|llm","ai"],
+["ChatGPT и чат-боты","chatgpt|gpt|чат-?бот|claude|gemini","ai"],
+["будущее технологий","технолог|гаджет|будущ|робот","tech"],
+["гаджеты","гаджет|смартфон|айфон|iphone|apple|ноутбук","tech"],
+["программирование","программ|кодин|(^|[^а-яё])код|разработ|python|javascript|айти|\\bit\\b","code"],
+["дизайн","дизайн|figma|интерфейс","code"],
+["наука","наук|научпоп|учён|физик|хими|биолог","science"],
+["физика","физик|квант","science"],
+["космос","космос|космич|вселен|планет|nasa|марс|звёзд|звезд","space"],
+["мозг и мышление","мозг|мышлен|нейробиол|память|сознан","brain"],
+["психология","психолог|эмоци|отношен|самооцен|тревог","psy"],
+["продуктивность и привычки","продуктивн|привычк|дисциплин|мотивац|тайм-?менедж|атомн","psy"],
+["история","истори|войн|древн|импери|цивилизац","history"],
+["книги","книг|чита|автор|литератур|роман","books"],
+["саморазвитие","саморазвит|развива|навык|учиться|научиться","books"],
+["заработок","зараб|доход|деньг|финанс|зарплат","earn"],
+["фриланс","фриланс|подработ|удалён|удален","earn"],
+["карьера","карьер|работ|професси|собеседов","earn"],
+["свой бизнес","бизнес|предприним|своё дело|свое дело|компани","startup"],
+["стартапы","стартап|проект|запуст|продукт|инвестор","startup"],
+["маркетинг","маркетинг|реклам|продаж|smm|бренд","startup"],
+["инвестиции","инвест|акци|биржа|облигац|трейд|портфел","invest"],
+["криптовалюта","крипт|биткоин|bitcoin|блокчейн","invest"],
+["экономия и бюджет","эконом|бюджет|сбереж|траты|кэшбэк","save"],
+["английский язык","англ|english|язык","english"],
+["путешествия","путешеств|страны|туриз|поездк|travel|отпуск","travel"],
+["спорт","спорт|футбол|баскетбол|хоккей|теннис|ufc|мма|бокс|нба|nba","sport"],
+["фитнес и тренировки","фитнес|трениров|качалк|(^|[^а-яё])зал([^а-яё]|$)|(^|[^а-яё])бег|мышц|йог","fitness"],
+["здоровье","здоров|(^|[^а-яё])сон|медицин|долголет|врач","health"],
+["правильное питание","питани|(^|[^а-яё])пп([^а-яё]|$)|диет|калори|белок|похуд","food"],
+["рецепты и готовка","рецепт|готов|кухн|блюд|выпечк","cooking"],
+["мукбанг","мукбанг|mukbang|едят|обжор","mukbang"],
+["юмор и мемы","юмор|смешн|мем|приколы|ржак","fun"],
+["стендап","стендап|stand-?up|комик|комеди","comedy"],
+["кино и сериалы","кино|фильм|сериал|режисс|netflix","film"],
+["музыка","музык|песн|рэп|(^|[^а-яё])рок([^а-яё]|$)|гитар|концерт","music"],
+["игры","(^|[^а-яё])игр|гейм|game|playstation|xbox|steam|киберспорт","gaming"],
+["машины","машин|авто|тачк|tesla|двигател","cars"],
+];
+const INTRE={};for(const[n,r]of INTS)INTRE[n]=new RegExp(r,"i");
+function findInts(text){const t=" "+text.toLowerCase()+" ";return INTS.filter(([n,r])=>INTRE[n].test(t)).map(x=>x[0])}
+function suggestInts(){const have=new Set(draft.interests);return INTS.filter(([n,,t])=>draft.topics.includes(t)&&!have.has(n)).map(x=>x[0]).slice(0,16)}
 let step=0,draft=null;
 const N=6;
 function startOnb(at=0){draft=JSON.parse(JSON.stringify(P));step=at;$("onb").classList.add("on");drawOnb()}
@@ -382,9 +419,11 @@ function drawOnb(){
    <div class="pick">${FORMATS.map(f=>`<button class="chip" data-m="${f}" aria-pressed="${draft.formats.includes(f)}">${f}</button>`).join("")}</div>
    <div class="row">${back}${next}</div>`;
   if(step===4){
-    if(!draft.interests.length)draft.interests=[...new Set([...keywords([draft.about,draft.goals,draft.books,draft.who].join(" ")),...draft.topics.map(k=>TOPICS[k].n.toLowerCase())])].slice(0,14);
-    h=`${dots()}<h1>Ключевые интересы</h1><p class="sub">Я выделил их из твоих ответов. Нажми на лишнее, чтобы убрать, или добавь своё.</p>
+    if(!draft.interests.length){const f=findInts([draft.about,draft.goals,draft.books,draft.who].join(" "));const fromT=draft.topics.filter(k=>!INTS.some(([n,,t])=>t===k&&f.includes(n))).map(k=>TOPICS[k].n.toLowerCase());draft.interests=[...new Set([...f,...fromT])].slice(0,16)}
+    const sug=suggestInts();
+    h=`${dots()}<h1>Ключевые интересы</h1><p class="sub">Собрал главные темы из твоих ответов. Нажми на лишнее, чтобы убрать.</p>
     <div class="pick" id="ints">${draft.interests.map((x,i)=>`<button class="chip" data-x="${i}" aria-pressed="true">${esc(x)} ✕</button>`).join("")}</div>
+    ${sug.length?`<p class="sub">Можно добавить ещё:</p><div class="pick">${sug.map(x=>`<button class="chip" data-ai="${esc(x)}" aria-pressed="false">+ ${esc(x)}</button>`).join("")}</div>`:""}
     <input type="text" id="addInt" placeholder="Добавить интерес и нажать Enter">
     <div class="row">${back}<button class="btn" id="obN">Готово</button></div>`;
   }
@@ -416,6 +455,7 @@ $("ob").addEventListener("click",e=>{
   if(b.dataset.l){draft.level=b.dataset.l;drawOnb()}
   if(b.dataset.m){const k=b.dataset.m,i=draft.formats.indexOf(k);i<0?draft.formats.push(k):draft.formats.splice(i,1);b.setAttribute("aria-pressed",i<0)}
   if(b.dataset.x!=null){draft.interests.splice(+b.dataset.x,1);drawOnb()}
+  if(b.dataset.ai){draft.interests.push(b.dataset.ai);drawOnb()}
 });
 function finish(){
   draft.done=true;
