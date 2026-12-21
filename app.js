@@ -361,10 +361,23 @@ $("snd").onclick=()=>{soundOn=!soundOn;LS.set("sf.sound",soundOn);drawSnd();for(
 
 /* ---------- что сейчас на экране: время чтения, автоплей, подгрузка ---------- */
 let activeCard=null,dwell=null;
-function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id);
-  // видео: какую часть досмотрел. Досмотрел почти до конца — плюс автору и теме, пролистал в первые секунды — небольшой минус
-  try{const p=dwell.card&&players.get(dwell.card);if(it&&p&&p.getDuration){const d=p.getDuration()||0,t=p.getCurrentTime()||0;if(d>0){const fr=t/d;P.chW=P.chW||{};const ch=it.source_title;
-    const dv=fr>=.8?1.5:fr>=.5?.7:(sec<4?-.4:0);if(ch&&dv){P.chW[ch]=(P.chW[ch]||0)+dv;simCache.clear()}P.score[it.topic]=(P.score[it.topic]||0)+dv*.4;for(const g of it.tags||[]){const k=g.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+dv*.3}}}}catch{}if(it&&sec>10){P.score[it.topic]=(P.score[it.topic]||0)+Math.min(.6,sec/60);if(it.kind==="video"&&it.source_title){P.chW=P.chW||{};P.chW[it.source_title]=(P.chW[it.source_title]||0)+Math.min(1,sec/90);simCache.clear()}save()}dwell=null}
+function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id),d0=dwell;dwell=null;if(!it)return;
+  /* сколько реально посмотрел: учитываем и долю, и абсолютное время (10 минут часового видео — сильный сигнал).
+     Каждую карточку засчитываем ОДИН раз: повторные просмотры и ролик, крутящийся по кругу, ленту не меняют. */
+  const done=new Set(LS.get("sf.credited",[]));if(done.has(it.id))return;
+  let dv=0;
+  try{const p=d0.card&&players.get(d0.card);if(p&&p.getDuration){const d=p.getDuration()||0,t=Math.min(p.getCurrentTime()||0,sec+2);
+    if(d>0){const fr=t/d,m=t/60;
+      if(d<=180)dv=fr>=.8?1.2:fr>=.5?.6:(t<4?-.4:0);                 // короткое: по доле
+      else dv=t<8?-.3:m<1?0:Math.min(2,.4+Math.log2(1+m)*.45);         // длинное: по минутам, с затуханием (1 мин≈.85, 10 мин≈2)
+    }}}catch{}
+  if(!dv&&it.kind!=="video"&&sec>10)dv=Math.min(.6,sec/60);              // текст: дочитал — небольшой плюс
+  if(!dv)return;
+  done.add(it.id);LS.set("sf.credited",[...done].slice(-4000));
+  P.score[it.topic]=(P.score[it.topic]||0)+dv*.5;
+  for(const g of it.tags||[]){const k=g.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+dv*.3}
+  if(it.kind==="video"&&it.source_title){P.chW=P.chW||{};P.chW[it.source_title]=(P.chW[it.source_title]||0)+dv;simCache.clear()}
+  save()}
 const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
