@@ -78,7 +78,7 @@ function art(it){
 /* ---------- профиль (резюме) и состояние ---------- */
 const DEF={done:false,topics:[],who:"",about:"",goals:"",books:"",level:"",formats:[],interests:[],score:{},tagW:{},likes:{},saves:{},liked:[],disliked:[]};
 let P=Object.assign({},DEF,LS.get("sf.profile",{}));
-let ALL=[],updated="",seen=new Set(LS.get("sf.seen",[])),filter="for",order=[],shown=0,soundOn=false;
+let ALL=[],updated="",seen=new Set(LS.get("sf.seen",[])),filter="for",order=[],shown=0,soundOn=LS.get("sf.sound",true);
 const save=()=>LS.set("sf.profile",P);
 const topicsOn=()=>P.topics.length?P.topics:Object.keys(TOPICS);
 
@@ -192,6 +192,7 @@ function cardHTML(it){
     const R=(a,ic,lb,pr)=>`<button class="ra" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}"><span>${ic}</span><small>${lb}</small></button>`;
     return `<article class="card vid tt" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"en")}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
+    <div class="seekw"><input type="range" class="seek" min="0" max="1000" value="0" aria-label="Перемотка видео"><span class="tm">0:00</span></div>
     <div class="rail">${R("like",ICON.like,"Интересно",!!P.likes[it.id])}${R("save",ICON.save,"Сохранить",!!P.saves[it.id])}${R("nope",ICON.x,"Не то")}${R("desc",ICON.info,"Описание")}</div>
     <button class="cap" data-a="desc"><span class="meta">${meta}</span><b>${esc(it.title)}</b><span class="mr">ещё</span></button>
     <div class="dsc" hidden><div class="sh-in"><button class="ib sh-x" data-a="undesc" aria-label="Закрыть">${ICON.x}</button>
@@ -214,7 +215,7 @@ function cardHTML(it){
     :`<p>${esc(it.body)}</p>${vocab}${more}`;
   const d=nextDesign();
   return `<article class="card d${d}" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k};--a:${T.a||"#ff6f59"}">
-  <div class="art">${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div></div>
+  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:`${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div>`}</div>
   <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
 function endHTML(){
@@ -265,15 +266,15 @@ function loadYT(){
 /* preload=true: заранее готовим плеер следующего ролика (без воспроизведения), чтобы он стартовал мгновенно */
 async function startVideo(card,preload=false){
   const box=card.querySelector(".vbox");if(!box)return;
-  if(players.has(card)){if(preload)return;const p=players.get(card);try{soundOn?p.unMute():p.mute();p.playVideo()}catch{}return}
+  if(players.has(card)){if(preload)return;const p=players.get(card);try{wantSound()?p.unMute():p.mute();p.playVideo();if(wantSound())ensurePlaying(card,p)}catch{}return}
   await loadYT();if(!window.YT?.Player){ytReady=null;box.querySelector(".ph").innerHTML='<p>Видео не загрузилось. Проверь интернет.</p>';return}
   const foreign=box.dataset.l!=="ru",subs=foreign?await loadSubs(box.dataset.v):null;
   if(players.has(card)||!box.querySelector(".ph"))return;
   const host=document.createElement("div");box.querySelector(".ph").replaceWith(host);
   // свои русские субтитры, если перевод готов; иначе включаем русские субтитры YouTube
   const cc=foreign&&!subs?{cc_load_policy:1,cc_lang_pref:"ru",hl:"ru"}:{cc_load_policy:0,hl:"ru"};
-  const p=new YT.Player(host,{host:"https://www.youtube-nocookie.com",videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,autoplay:preload?0:1,mute:soundOn?0:1,...cc},
-    events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo();else e.target.cueVideoById?.(box.dataset.v)}catch{}},
+  const p=new YT.Player(host,{host:"https://www.youtube-nocookie.com",videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,autoplay:preload?0:1,mute:wantSound()?0:1,...cc},
+    events:{onReady:e=>{try{wantSound()?e.target.unMute():e.target.mute();if(activeCard===card){e.target.playVideo();if(wantSound())ensurePlaying(card,e.target)}else e.target.cueVideoById?.(box.dataset.v)}catch{}},
             onStateChange:e=>{if(e.data===1&&cc.cc_load_policy===1&&!p._cc){p._cc=1;ruCaptions(p)}if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
   players.set(card,p);
   if(subs)subTimers.set(card,setInterval(()=>{if(activeCard!==card)return;let t=0;try{t=p.getCurrentTime?.()||0}catch{}
@@ -295,10 +296,25 @@ async function loadSubs(v){
   let s=null;try{const r=await fetch("subs/"+encodeURIComponent(v)+".json",{cache:"force-cache"});if(r.ok){const j=await r.json();if(Array.isArray(j.lines))s=j.lines.filter(l=>Array.isArray(l)&&l.length>=3).map(l=>[+l[0],+l[1],String(l[2]).slice(0,160)])}}catch{}
   subCache.set(v,s);return s;
 }
+/* своя полоса перемотки: у Shorts в YouTube её нет */
+const fmtT=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+let seeking=false;
+setInterval(()=>{if(seeking||!activeCard)return;const p=players.get(activeCard),r=activeCard.querySelector(".seek");if(!p||!r)return;
+  try{const d=p.getDuration?.()||0,t=p.getCurrentTime?.()||0;if(d>0){r.value=Math.round(t/d*1000);activeCard.querySelector(".tm").textContent=fmtT(t)+" / "+fmtT(d)}}catch{}},300);
+$("feed").addEventListener("input",e=>{const r=e.target.closest(".seek");if(!r)return;seeking=true;const card=r.closest(".card"),p=players.get(card);
+  try{const d=p?.getDuration?.()||0;if(d>0){card.querySelector(".tm").textContent=fmtT(d*r.value/1000)+" / "+fmtT(d)}}catch{}});
+$("feed").addEventListener("change",e=>{const r=e.target.closest(".seek");if(!r)return;const card=r.closest(".card"),p=players.get(card);
+  try{const d=p?.getDuration?.()||0;if(d>0){p.seekTo(d*r.value/1000,true);p.playVideo()}}catch{}seeking=false});
 function pauseVideo(card){const p=players.get(card);try{p?.pauseVideo()}catch{}}
 function prunePlayers(){const list=cards(),c=cur();for(const [card,p] of players){const i=list.indexOf(card);if(i<0||Math.abs(i-c)>2){try{p.destroy()}catch{}players.delete(card);clearInterval(subTimers.get(card));subTimers.delete(card);const box=card.querySelector(".vbox");if(box&&!box.querySelector(".ph"))box.innerHTML=`<div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div>`}}}
+/* звук: включён по умолчанию; браузер разрешает звук только после первого касания страницы */
+let touched=!!navigator.userActivation?.hasBeenActive;
+const wantSound=()=>soundOn&&(touched||!!navigator.userActivation?.hasBeenActive);
+function onFirstTouch(){if(touched)return;touched=true;const p=players.get(activeCard);if(p&&soundOn){try{p.unMute();p.playVideo()}catch{}}}
+for(const ev of["pointerdown","keydown","touchend"])addEventListener(ev,onFirstTouch,{capture:true,passive:true});
+function ensurePlaying(card,p){setTimeout(()=>{try{if(activeCard===card&&p.getPlayerState?.()!==1&&!p.isMuted?.()){p.mute();p.playVideo();toast("Коснись экрана, и я включу звук")}}catch{}},1600)}
 function drawSnd(){const b=$("snd");b.innerHTML=soundOn?ICON.on:ICON.off;b.setAttribute("aria-label",soundOn?"Выключить звук":"Включить звук")}
-$("snd").onclick=()=>{soundOn=!soundOn;drawSnd();for(const p of players.values()){try{soundOn?p.unMute():p.mute()}catch{}}toast(soundOn?"Звук включён":"Звук выключен")};
+$("snd").onclick=()=>{soundOn=!soundOn;LS.set("sf.sound",soundOn);drawSnd();for(const p of players.values()){try{soundOn?p.unMute():p.mute()}catch{}}toast(soundOn?"Звук включён":"Звук выключен")};
 
 /* ---------- что сейчас на экране: время чтения, автоплей, подгрузка ---------- */
 let activeCard=null,dwell=null;

@@ -221,3 +221,26 @@ textarea{min-height:110px;resize:vertical}
 .card.d1 .meta span:first-child{color:var(--c)}
 .card.d3 .acts{background:linear-gradient(color-mix(in srgb,var(--c) 0%,transparent),var(--c) 14px)}
 .gamecard .acts{position:static;background:none;margin-bottom:0;padding-bottom:0}
+/* статья с видео по теме */
+.art .vbox.inart{position:absolute;inset:0;margin:0;width:100%;height:100%;aspect-ratio:auto}
+.vbox.inart .ph{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
+.vbox.inart .vl{font-size:13px;font-weight:600;background:#000a;padding:4px 10px;border-radius:99px}
+.card.d2:has(.inart) .art{position:relative}.card.d2:has(.inart){display:grid;grid-template-rows:minmax(0,40%) minmax(0,1fr)}.card.d2:has(.inart) .txt{position:static;max-height:none}
+.art .vbox .ph svg{position:static;inset:auto;width:30px;height:30px}.vbox.inart .ph{padding-top:50px}
+/* без наложений: видео между верхней панелью и нижней полосой, наши кнопки не лезут на кнопки YouTube */
+.card.tt .vbox{top:62px;bottom:118px}
+.cap{bottom:58px;height:60px;background:#000;padding:6px 14px;justify-content:center}
+.cap b{-webkit-line-clamp:1}
+.cap .mr{position:absolute;right:14px;bottom:8px}
+.cap b{padding-right:40px}
+.rail{left:0;right:0;bottom:0;height:58px;flex-direction:row;justify-content:space-around;align-items:center;gap:0;background:#000;border-top:1px solid #ffffff14;padding:0 6px}
+.ra{flex-direction:row;gap:6px;min-width:0}
+.ra span{width:38px;height:38px}
+.ra svg{width:19px;height:19px}
+.ra small{font-size:12px}
+@media(max-width:380px){.ra small{display:none}}
+.card.tt .vbox{bottom:146px}
+.seekw{position:absolute;left:0;right:0;bottom:118px;height:28px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#000;z-index:3}
+.seek{flex:1;accent-color:var(--lime);height:28px;margin:0;cursor:pointer}
+.tm{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+@media(max-width:440px){.ra small{display:none}}
