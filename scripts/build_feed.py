@@ -29,7 +29,7 @@ PENDING = os.path.join(ROOT, "pending.json")
 KEEP_DAYS = 45          # сколько дней хранить карточки
 MAX_ITEMS = 1500        # максимум карточек в feed.json
 PER_SOURCE = 4          # сколько новых записей брать из одного источника за запуск
-PER_VIDEO_SOURCE = 8    # с YouTube-канала: познавательные ролики не устаревают
+PER_VIDEO_SOURCE = 4    # с YouTube-канала: познавательные ролики не устаревают
 VIDEO_MAX_AGE_DAYS = 400
 MAX_AGE_DAYS = 10       # не брать записи старше
 
@@ -101,10 +101,26 @@ def item_id(*parts):
     return hashlib.sha1("|".join(parts).encode()).hexdigest()[:12]
 
 
+IDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "yt_ids.json")
+try:
+    YT_IDS = json.load(open(IDS_FILE, encoding="utf-8"))
+except Exception:
+    YT_IDS = {}
+
+
 def channel_id(src):
-    """id канала: либо задан в sources.json, либо находим по @handle на странице канала."""
+    """id канала: либо задан в sources.json, либо находим по @handle (и запоминаем в yt_ids.json)."""
     if src.get("id"):
         return src["id"]
+    h = src["handle"].lstrip("@").lower()
+    if h in YT_IDS:
+        return YT_IDS[h]
+    YT_IDS[h] = _resolve(src)
+    json.dump(YT_IDS, open(IDS_FILE, "w", encoding="utf-8"), indent=0, sort_keys=True)
+    return YT_IDS[h]
+
+
+def _resolve(src):
     page = fetch("https://www.youtube.com/@" + src["handle"].lstrip("@"), headers={"Accept-Language": "ru"}).decode("utf-8", "replace")
     m = re.search(r'"externalId":"(UC[\w-]{22})"', page) or re.search(r'<link rel="canonical" href="https://www.youtube.com/channel/(UC[\w-]{22})"', page)
     if not m:
@@ -115,6 +131,7 @@ def channel_id(src):
 def read_youtube(src):
     url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + channel_id(src)
     root = ET.fromstring(fetch(url))
+    real = clean(root.findtext("atom:title", "", NS), 80) or src["name"]  # настоящее имя канала из YouTube
     out = []
     for e in root.findall("atom:entry", NS):
         vid = e.findtext("yt:videoId", "", NS)
@@ -125,7 +142,7 @@ def read_youtube(src):
         out.append({
             "kind": "video", "video_id": vid, "short": "/shorts/" in href,
             "orig_title": clean(title, 200), "orig_text": clean(desc, 900),
-            "source_title": src["name"], "source_url": "https://www.youtube.com/watch?v=" + vid,
+            "source_title": real, "source_url": "https://www.youtube.com/watch?v=" + vid,
             "date": parse_date(e.findtext("atom:published", "", NS)), "topic": src["topic"],
             "lang": src.get("lang", "en"),
         })

@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "smart-feed-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feed.json pending.json subs_raw subs
+          git add feed.json pending.json subs_raw subs scripts/yt_ids.json
           git diff --cached --quiet || git commit -m "Обновить ленту"
           git pull --rebase origin main
           git push
