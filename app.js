@@ -192,7 +192,6 @@ function actions(it,T){
    <button class="act" data-a="nope">Не интересно</button>
    <button class="act" data-a="save" aria-pressed="${!!P.saves[it.id]}">${ICON.save}${it.kind==="book"?"Хочу прочитать":"Сохранить"}</button>
    ${it.kind!=="video"&&"speechSynthesis" in window?`<button class="act" data-a="listen">${ICON.play}Слушать</button>`:""}
-   ${it.long?`<button class="act rd" data-a="read">📖 Читать полностью · ${+it.long||5} мин</button>`:(it.kind==="article"||it.kind==="news"||it.kind==="fact"||it.kind==="book")?`<button class="act" data-a="deeper">${LS.get("sf.deeper",[]).includes(it.id)?"Подробно будет завтра":"Хочу подробнее"}</button>`:""}
    ${filter!==it.topic?`<button class="act" data-a="topic">Лента «${esc(T.n)}»</button>`:""}
   </div>`;
 }
@@ -203,6 +202,8 @@ function enText(it){
   if(Array.isArray(it.pairs)&&it.pairs.length)return `<p class="en">${it.pairs.map(([en,ru])=>`<span class="sn" data-ru="${esc(ru)}">${words(en)}</span>`).join(" ")}</p>`;
   return `<p class="en">${words(it.en)}</p>`;
 }
+/* текст карточки: всё, что влезает на экран, снизу плавно гаснет; нажатие открывает статью целиком */
+const tb=(it,vocab)=>`<div class="tb" data-a="open">${hook(it)}<p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}${vocab}</div><button class="act more" data-a="open">${it.long?"📖 Читать полностью · "+(+it.long||5)+" мин":"Открыть целиком ›"}</button>`;
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* разный дизайн текстовых карточек: соседние никогда не совпадают */
 let lastD=-1;
@@ -233,7 +234,7 @@ function cardHTML(it){
   if(it.kind==="book"&&it.book_title){
     return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="art bookart">${art(it)}<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b>${it.year?`<span>${esc(it.year)}</span>`:""}</div><div class="kind">Книга</div></div>
-    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
+    <div class="txt"><div class="meta">${meta}</div><h2 data-a="open">${esc(it.title)}</h2>${tb(it,"")}${actions(it,T)}</div></article>`;
   }
   if(filter==="english"&&it.en&&it.kind!=="video"){
     return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
@@ -244,11 +245,11 @@ function cardHTML(it){
   }
   const body=it.kind==="quiz"&&Array.isArray(it.options)
     ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
-    :`<p>${esc(it.body)}</p>${vocab}${more}`;
+    :tb(it,vocab);
   const d=nextDesign();
   return `<article class="card d${d}" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k};--a:${T.a||"#ff6f59"}">
   <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:`${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div>`}</div>
-  <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
+  <div class="txt"><div class="meta">${meta}</div><h2 ${it.kind==="quiz"?"":'data-a="open"'}>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
 function endHTML(){
   if(filter==="search"){const n=order.length;
@@ -398,6 +399,7 @@ $("feed").addEventListener("click",e=>{
   const w=e.target.closest(".gw,.sn");
   if(w){const card=w.closest(".card");card.querySelectorAll(".tip").forEach(x=>x.remove());
     const tip=document.createElement("span");tip.className="tip";tip.textContent=w.dataset.ru;w.after(tip);return}
+  const op=e.target.closest('[data-a="open"]');if(op&&!e.target.closest("a,summary,.gw,.sn")){const it0=byId.get(op.closest(".card")?.dataset.id);if(it0){openReader(it0);return}}
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".card"),it=byId.get(card?.dataset.id),a=b.dataset.a;
   if(a==="reload")return loadFeed(true);
@@ -407,7 +409,7 @@ $("feed").addEventListener("click",e=>{
   if(a==="clrwish"){P.wish=[];save();toast("Вишлист очищен");return}
   if(!it)return;
   if(a==="tr"){const en=card.querySelector(".lang-en"),ru=card.querySelector(".lang-ru");const show=ru.hidden;ru.hidden=!show;en.hidden=show;b.textContent=show?"Показать оригинал":"Перевод на русский";return}
-  if(a==="read"){openReader(it);return}
+  if(a==="read"||a==="open"){openReader(it);return}
   if(a==="deeper"){if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
     const d=LS.get("sf.deeper",[]);if(!d.includes(it.id)){d.push(it.id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+it.id+" — "+it.title)}
     b.textContent="Подробно будет завтра";toast("Напишу подробную статью к утру");return}
@@ -431,13 +433,16 @@ $("feed").addEventListener("click",e=>{
 });
 /* подробная статья на несколько экранов: грузится отдельным файлом только при открытии */
 async function openReader(it){const ov=$("reader");ov.innerHTML=`<div class="rd-in"><button class="ib rd-x" data-rx aria-label="Закрыть">${ICON.x}</button><p class="sub">Загружаю…</p></div>`;ov.classList.add("on");
-  try{const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(!r.ok)throw 0;const L=await r.json();
+  try{let L;if(it.long){const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(!r.ok)throw 0;L=await r.json()}
+    else L={title:it.title,lead:it.hook||"",sections:[{p:[it.body,it.more].filter(Boolean)}],takeaways:(it.vocab||[]).map(v=>v.en+" — "+v.ru),sources:it.source_title?[it.source_title]:[],short:1};
     ov.innerHTML=`<article class="rd-in"><button class="ib rd-x" data-rx aria-label="Закрыть">${ICON.x}</button><p class="meta">${esc(TOPICS[it.topic]?.n||"")} · ${+it.long||5} мин чтения</p><h1>${esc(L.title||it.title)}</h1>${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}
     ${(L.sections||[]).map(x=>`${x.h?`<h2>${esc(x.h)}</h2>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}`).join("")}
     ${L.takeaways?.length?`<div class="tk"><b>Главное</b><ul>${L.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
-    ${L.sources?.length?`<p class="meta">Источники: ${L.sources.map(esc).join("; ")}</p>`:""}<button class="btn" data-rx>Вернуться в ленту</button></article>`;ov.scrollTop=0}
+    ${L.sources?.length?`<p class="meta">Источники: ${L.sources.map(esc).join("; ")}</p>`:""}${L.short?`<p class="meta">Это пока короткая версия.</p><button class="btn ghost" data-deeper="${esc(it.id)}">${LS.get("sf.deeper",[]).includes(it.id)?"Подробная статья будет завтра":"Хочу подробную статью"}</button>`:""}<button class="btn" data-rx>Вернуться в ленту</button></article>`;ov.scrollTop=0}
   catch{ov.querySelector(".sub").textContent="Не удалось загрузить статью. Проверь интернет."}}
-document.addEventListener("click",e=>{if(e.target.closest("[data-rx]"))$("reader").classList.remove("on")});
+document.addEventListener("click",e=>{if(e.target.closest("[data-rx]"))$("reader").classList.remove("on");
+  const dp=e.target.closest("[data-deeper]");if(dp){const id=dp.dataset.deeper,it=byId.get(id);if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
+    const d=LS.get("sf.deeper",[]);if(!d.includes(id)){d.push(id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+id+" — "+(it?.title||""))}dp.textContent="Подробная статья будет завтра";toast("Напишу подробную статью к утру")}});
 /* вишлист у Claude: запрос уходит задачей (issue) в ЗАКРЫТОЕ хранилище, ключ лежит только на устройстве */
 const WREPO="https://api.github.com/repos/qqZeR002/smart-feed-wishes";
 const wh=()=>({"Authorization":"Bearer "+LS.get("sf.wtoken",""),"Accept":"application/vnd.github+json"});
