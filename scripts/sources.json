@@ -119,18 +119,6 @@
       "lang": "ru"
     },
     {
-      "name": "TOPLESS",
-      "handle": "TOPLESS",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
-      "name": "Arzamas",
-      "handle": "ArzamasAcademy",
-      "topic": "history",
-      "lang": "ru"
-    },
-    {
       "name": "Утопия Шоу",
       "handle": "UtopiaShow",
       "topic": "history",
@@ -143,45 +131,15 @@
       "lang": "ru"
     },
     {
-      "name": "Алексей Савватеев",
-      "handle": "savvateev",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
-      "name": "Droider",
-      "handle": "Droider",
-      "topic": "tech",
-      "lang": "ru"
-    },
-    {
       "name": "Wylsacom",
       "handle": "Wylsacom",
       "topic": "tech",
       "lang": "ru"
     },
     {
-      "name": "Kurzgesagt на русском",
-      "handle": "kurzgesagt_ru",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
-      "name": "Veritasium на русском",
-      "handle": "VeritasiumRU",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
       "name": "Т—Ж",
       "handle": "tinkoffjournal",
       "topic": "save",
-      "lang": "ru"
-    },
-    {
-      "name": "Клуб Ведущих Руководителей",
-      "handle": "bizzone",
-      "topic": "earn",
       "lang": "ru"
     },
     {
@@ -198,6 +156,96 @@
       "name": "TED",
       "id": "UCAuUUnT6oDeKwE6v1NGQxug",
       "topic": "brain"
+    },
+    {
+      "name": "Dwarkesh Patel",
+      "id": "UCXl4i9dYBrFOabk0xGmbkRA",
+      "topic": "ai",
+      "podcast": true
+    },
+    {
+      "name": "Lex Fridman",
+      "id": "UCSHZKyawb77ixDdsGog4iWA",
+      "topic": "ai",
+      "podcast": true
+    },
+    {
+      "name": "Anthropic",
+      "id": "UCrDwWp7EBBv4NwvScIpBDOA",
+      "topic": "ai",
+      "podcast": true
+    },
+    {
+      "name": "Google DeepMind",
+      "id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+      "topic": "ai",
+      "podcast": true
+    },
+    {
+      "name": "OpenAI",
+      "id": "UCXZCJLdBC09xxGZ6gcdrc6A",
+      "topic": "ai",
+      "podcast": true
+    },
+    {
+      "name": "All-In Podcast",
+      "handle": "theallinpod",
+      "topic": "startup",
+      "podcast": true
+    },
+    {
+      "name": "a16z",
+      "handle": "a16z",
+      "topic": "startup",
+      "podcast": true
+    },
+    {
+      "name": "No Priors",
+      "handle": "NoPriorsPodcast",
+      "topic": "ai",
+      "podcast": true
+    },
+    {
+      "name": "Huberman Lab",
+      "handle": "hubermanlab",
+      "topic": "health",
+      "podcast": true
+    },
+    {
+      "name": "The Diary Of A CEO",
+      "handle": "TheDiaryOfACEO",
+      "topic": "earn",
+      "podcast": true
+    },
+    {
+      "name": "Vox",
+      "handle": "Vox",
+      "topic": "history",
+      "podcast": true
+    },
+    {
+      "name": "The Economist",
+      "handle": "TheEconomist",
+      "topic": "history",
+      "podcast": true
+    },
+    {
+      "name": "Bloomberg Originals",
+      "handle": "business",
+      "topic": "earn",
+      "podcast": true
+    },
+    {
+      "name": "CNBC",
+      "handle": "CNBC",
+      "topic": "earn",
+      "podcast": true
+    },
+    {
+      "name": "Cleo Abram",
+      "handle": "CleoAbram",
+      "topic": "tech",
+      "podcast": true
     }
   ],
   "rss": [

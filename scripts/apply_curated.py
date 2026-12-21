@@ -51,6 +51,13 @@ def main(path):
             "tags": [text(t, 30) for t in c.get("tags", [])][:5], "source_title": p["source_title"],
             "source_url": p["source_url"], "date": p["date"], "ts": p["ts"], "translated": True,
         }
+        if p["kind"] != "video" and (p.get("lang") or "en") == "en" and not any("а" <= ch <= "я" for ch in p.get("orig_text", "")[:200].lower()):
+            # оригинал на английском: в ленте «Английский» показываем его, с кнопкой перевода
+            it["en_title"], it["en"] = text(p.get("orig_title"), 200), text(p.get("orig_text"), 1500)
+            if c.get("pairs"):  # перевод по предложениям: нажал на предложение — видишь перевод
+                it["pairs"] = [[text(a, 400), text(b, 400)] for a, b in c["pairs"][:20]]
+            if c.get("gloss"):  # трудные слова с переводом
+                it["gloss"] = [[text(a, 40), text(b, 60)] for a, b in c["gloss"][:15]]
         if p.get("video_id"):
             it["video_id"], it["short"] = p["video_id"], bool(p.get("short"))
             it["lang"] = p.get("lang", "en")

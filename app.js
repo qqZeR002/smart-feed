@@ -15,9 +15,10 @@ const TOPICS={
   startup:{n:"Стартапы",c:"#123f52",k:"#d3f1ff",a:"#ffcf5c"},
   psy:{n:"Психология",c:"#4a2550",k:"#f3dcff",a:"#ffe08a"},
   health:{n:"Здоровье",c:"#0f4a4a",k:"#d2fbf7",a:"#ff8a6b"},
-  english:{n:"Английский",c:"#7a1f2b",k:"#ffe1e4",a:"#8fd3ff"}
+  english:{n:"Английский",c:"#7a1f2b",k:"#ffe1e4",a:"#8fd3ff"},
+  fun:{n:"Разрядка",c:"#5b2a86",k:"#fff0b8",a:"#7ee0c3"}
 };
-const KIND={video:"Видео",news:"Новость",article:"Мини-статья",fact:"Факт",quiz:"Квиз",book:"Книга"};
+const KIND={game:"Мини-игра",video:"Видео",news:"Новость",article:"Мини-статья",fact:"Факт",quiz:"Квиз",book:"Книга"};
 const LEVELS=["Новичок","Немного разбираюсь","Профи"];
 const FORMATS=["Видео","Свежие новости","Объяснения и статьи","Короткие факты","Квизы","Книги"];
 const FMT_KIND={"Видео":["video"],"Свежие новости":["news"],"Объяснения и статьи":["article"],"Короткие факты":["fact"],"Квизы":["quiz"],"Книги":["book"]};
@@ -89,13 +90,14 @@ function arrange(list){
   }
   return out;
 }
-const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title);
-function pass(it){const on=topicsOn();if(P.disliked.some(d=>d.id===it.id))return false;if(filter==="saved")return !!P.saves[it.id];return !seen.has(it.id)&&(filter==="for"?on.some(k=>inT(it,k)):inT(it,filter))}
+const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title)||(k==="english"&&((it.kind==="video"&&(it.lang||"en")!=="ru"&&it.topic!=="fun")||!!it.en));
+function pass(it){const on=topicsOn();if(P.disliked.some(d=>d.id===it.id))return false;if(filter==="saved")return !!P.saves[it.id];return !seen.has(it.id)&&(filter==="for"?(it.topic==="fun"||on.some(k=>k!=="english"&&inT(it,k))||(on.includes("english")&&it.topic==="english")):inT(it,filter))}
 function buildOrder(){
   sPos=new Map();
   const on=new Set(topicsOn());
   let pool=ALL.filter(pass);
-  if(filter!=="for")return withVideos(arrange(pool));
+  if(filter!=="for")return sprinkle(withVideos(arrange(pool)),[]);
+  const fun=arrange(pool.filter(it=>it.topic==="fun"));pool=pool.filter(it=>it.topic!=="fun");
   // «Для тебя»: блоки по 3 карточки одной темы, темы по интересу; каждая 5-я тема смежная, для кругозора
   const by={};for(const it of pool)(by[it.topic]??=[]).push(it);
   const qs=Object.keys(by).sort((a,b)=>score({topic:b})-score({topic:a})).map(k=>arrange(by[k]));
@@ -108,11 +110,24 @@ function buildOrder(){
       if(++round%5===0&&other.length)out.push(other.shift());
     }
   }
-  return withVideos(out);
+  return sprinkle(withVideos(out),fun);
+}
+/* разбавляем: лёгкий ролик примерно каждые 6 карточек, мини-игра примерно каждые 12 */
+let gameN=0;
+function sprinkle(list,fun){
+  const out=[];let k=0;
+  for(const it of list){out.push(it);k++;
+    if(k%6===0&&fun.length)out.push(fun.shift());
+    if(k%12===8&&window.nextGame&&filter!=="saved"){const g=nextGame();out.push({id:"g-"+g.id+"-"+(gameN++)+"-"+Date.now(),kind:"game",topic:"fun",game:g.id,title:g.n,body:g.d,e:g.e})}
+  }
+  return out.concat(fun);
 }
 /* ролик минимум каждые 3 карточки (если ролики есть); серии не разрываем */
 function withVideos(list){
-  const vids=list.filter(x=>x.kind==="video"&&!x.series),rest=list.filter(x=>!vids.includes(x)),out=[];let gap=0;
+  const all=list.filter(x=>x.kind==="video"&&!x.series&&x.topic!=="fun"),rest=list.filter(x=>!all.includes(x)),out=[];let gap=0;
+  // основа — короткие ролики; длинные чаще не чем каждым третьим роликом
+  const sh=all.filter(x=>x.short),lo=all.filter(x=>!x.short),vids=[];let n=0;
+  while(sh.length||lo.length){vids.push((n++%3===2&&lo.length)||!sh.length?lo.shift():sh.shift())}
   for(const it of rest){
     if(gap>=2&&vids.length&&!(it.series&&it.series===out[out.length-1]?.series)){out.push(vids.shift());gap=0}
     out.push(it);gap=it.kind==="video"?0:gap+1;
@@ -130,21 +145,43 @@ function actions(it,T){
    ${filter!==it.topic?`<button class="act" data-a="topic">Лента «${esc(T.n)}»</button>`:""}
   </div>`;
 }
+/* английский текст: предложения и трудные слова кликабельны, перевод готовит Claude заранее (без внешних сервисов) */
+function enText(it){
+  const gl=new Map((it.gloss||[]).map(([w,r])=>[w.toLowerCase(),r]));
+  const words=s=>esc(s).replace(/[A-Za-z][A-Za-z'-]*/g,w=>gl.has(w.toLowerCase())?`<b class="gw" data-ru="${esc(gl.get(w.toLowerCase()))}">${w}</b>`:w);
+  if(Array.isArray(it.pairs)&&it.pairs.length)return `<p class="en">${it.pairs.map(([en,ru])=>`<span class="sn" data-ru="${esc(ru)}">${words(en)}</span>`).join(" ")}</p>`;
+  return `<p class="en">${words(it.en)}</p>`;
+}
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
-  const meta=[esc(T.n),sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
+  const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
   const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
   const more=it.more?`<details><summary>Подробнее</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
+  if(it.kind==="game"){
+    const best=window.gameBest?.(it.game)?.b;
+    return `<article class="card gamecard" data-id="${esc(it.id)}" data-g="${esc(it.game)}" style="--c:${T.c};--k:${T.k}">
+    <div class="art">${art(it)}<div class="gem">${esc(it.e||"🎮")}</div><div class="kind new">Мини-игра</div></div>
+    <div class="txt"><div class="meta"><span>Пауза на пару минут</span></div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>
+    ${best!=null?`<p class="meta">Твой рекорд сохранён. Побьёшь?</p>`:""}
+    <div class="acts"><button class="btn" data-a="game">Играть</button></div><p class="meta">Не хочется? Просто листай дальше.</p></div></article>`;
+  }
   if(it.kind==="video"&&okVid(it.video_id)){
     return `<article class="card vid" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-    <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div></div>
+    <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"en")}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
     <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></article>`;
   }
   if(it.kind==="book"&&it.book_title){
     return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="art bookart">${art(it)}<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b>${it.year?`<span>${esc(it.year)}</span>`:""}</div><div class="kind">Книга</div></div>
     <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
+  }
+  if(filter==="english"&&it.en&&it.kind!=="video"){
+    return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
+    <div class="art">${art(it)}<div class="big hk">${esc(it.hook||T.n)}</div><div class="kind">На английском</div></div>
+    <div class="txt"><div class="meta">${meta}</div><div class="lang-en"><h2>${esc(it.en_title||it.title)}</h2>${enText(it)}<p class="meta">Нажми на предложение, чтобы увидеть перевод. Подсвеченные слова переводятся по нажатию.</p></div>
+    <div class="lang-ru" hidden><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}</div>
+    <div class="acts"><button class="act" data-a="tr">Перевод на русский</button></div>${actions(it,T)}</div></article>`;
   }
   const body=it.kind==="quiz"&&Array.isArray(it.options)
     ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
@@ -174,7 +211,7 @@ function refill(){
   const inOrder=new Set(order.map(x=>x.id));
   const extra=ALL.filter(it=>!inOrder.has(it.id)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id))
     .sort((a,b)=>score(b)-score(a)).slice(0,30).map(x=>Object.assign({},x,{nb:1}));
-  order=order.concat(withVideos(extra));
+  order=order.concat(sprinkle(withVideos(extra),[]));
 }
 function more(){
   const end=$("endCard");if(!end)return;
@@ -203,14 +240,26 @@ async function startVideo(card,preload=false){
   const box=card.querySelector(".vbox");if(!box)return;
   if(players.has(card)){if(preload)return;const p=players.get(card);try{soundOn?p.unMute():p.mute();p.playVideo()}catch{}return}
   await loadYT();if(!window.YT?.Player){ytReady=null;box.querySelector(".ph").innerHTML='<p>Видео не загрузилось. Проверь интернет.</p>';return}
+  const foreign=box.dataset.l!=="ru",subs=foreign?await loadSubs(box.dataset.v):null;
+  if(players.has(card)||!box.querySelector(".ph"))return;
   const host=document.createElement("div");box.querySelector(".ph").replaceWith(host);
-  const p=new YT.Player(host,{host:"https://www.youtube-nocookie.com",videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:preload?0:1,mute:soundOn?0:1},
+  // свои русские субтитры, если перевод готов; иначе включаем русские субтитры YouTube
+  const cc=foreign&&!subs?{cc_load_policy:1,cc_lang_pref:"ru",hl:"ru"}:{cc_load_policy:0,hl:"ru"};
+  const p=new YT.Player(host,{host:"https://www.youtube-nocookie.com",videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,autoplay:preload?0:1,mute:soundOn?0:1,...cc},
     events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo();else e.target.cueVideoById?.(box.dataset.v)}catch{}},
             onStateChange:e=>{if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
   players.set(card,p);
+  if(subs)subTimers.set(card,setInterval(()=>{if(activeCard!==card)return;let t=0;try{t=p.getCurrentTime?.()||0}catch{}
+    const el=box.querySelector(".sub"),ln=subs.find(l=>t>=l[0]&&t<l[1]);if(!el)return;el.hidden=!ln;if(ln&&el.textContent!==ln[2])el.textContent=ln[2]},200));
+}
+const subCache=new Map(),subTimers=new Map();
+async function loadSubs(v){
+  if(subCache.has(v))return subCache.get(v);
+  let s=null;try{const r=await fetch("subs/"+encodeURIComponent(v)+".json",{cache:"force-cache"});if(r.ok){const j=await r.json();if(Array.isArray(j.lines))s=j.lines.filter(l=>Array.isArray(l)&&l.length>=3).map(l=>[+l[0],+l[1],String(l[2]).slice(0,160)])}}catch{}
+  subCache.set(v,s);return s;
 }
 function pauseVideo(card){const p=players.get(card);try{p?.pauseVideo()}catch{}}
-function prunePlayers(){const list=cards(),c=cur();for(const [card,p] of players){const i=list.indexOf(card);if(i<0||Math.abs(i-c)>2){try{p.destroy()}catch{}players.delete(card);const box=card.querySelector(".vbox");if(box&&!box.querySelector(".ph"))box.innerHTML=`<div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div>`}}}
+function prunePlayers(){const list=cards(),c=cur();for(const [card,p] of players){const i=list.indexOf(card);if(i<0||Math.abs(i-c)>2){try{p.destroy()}catch{}players.delete(card);clearInterval(subTimers.get(card));subTimers.delete(card);const box=card.querySelector(".vbox");if(box&&!box.querySelector(".ph"))box.innerHTML=`<div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div>`}}}
 function drawSnd(){const b=$("snd");b.innerHTML=soundOn?ICON.on:ICON.off;b.setAttribute("aria-label",soundOn?"Выключить звук":"Включить звук")}
 $("snd").onclick=()=>{soundOn=!soundOn;drawSnd();for(const p of players.values()){try{soundOn?p.unMute():p.mute()}catch{}}toast(soundOn?"Звук включён":"Звук выключен")};
 
@@ -233,11 +282,16 @@ const io=new IntersectionObserver(es=>{
 /* ---------- действия ---------- */
 function bump(it,d){P.score[it.topic]=(P.score[it.topic]||0)+d;for(const t of it.tags||[]){const k=t.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+d}}
 $("feed").addEventListener("click",e=>{
+  const w=e.target.closest(".gw,.sn");
+  if(w){const card=w.closest(".card");card.querySelectorAll(".tip").forEach(x=>x.remove());
+    const tip=document.createElement("span");tip.className="tip";tip.textContent=w.dataset.ru;w.after(tip);return}
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".card"),it=byId.get(card?.dataset.id),a=b.dataset.a;
   if(a==="reload")return loadFeed(true);
   if(a==="replay"){const qs=ALL.filter(x=>x.kind==="quiz");qs.forEach(q=>seen.delete(q.id));filter="for";order=arrange(qs.slice());shown=0;$("feed").innerHTML=endHTML();more();return}
+  if(a==="game"){window.openGame?.(card.dataset.g);return}
   if(!it)return;
+  if(a==="tr"){const en=card.querySelector(".lang-en"),ru=card.querySelector(".lang-ru");const show=ru.hidden;ru.hidden=!show;en.hidden=show;b.textContent=show?"Показать оригинал":"Перевод на русский";return}
   if(a==="playv"){soundOn=true;drawSnd();startVideo(card);return}
   if(a==="like"){const on=!P.likes[it.id];if(on)P.likes[it.id]=1;else delete P.likes[it.id];bump(it,on?1:-1);
     P.liked=P.liked.filter(x=>x.id!==it.id);if(on){P.liked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.liked=P.liked.slice(-60)}
