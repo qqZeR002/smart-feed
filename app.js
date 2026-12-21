@@ -136,7 +136,8 @@ function searchScore(it,G){if(!G.length)return 0;const T=(it.title||"")+" "+(it.
   if(hasStrong&&!strong)return 0;return hit>=Math.min(2,G.length)?v+hit*2:0}
 const WEAK=/^(интерв|подка|разгов|ceo|глав|сео|ролик|видео|стат|новост)/;
 function searchList(q){const G=qTerms(q);return ALL.filter(it=>!P.disliked.some(d=>d.id===it.id)).map(it=>[searchScore(it,G),it]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
-function wishBoost(it){if(!P.wish?.length)return 0;let v=0;for(const w of P.wish){const G=w.G||(w.G=qTerms(w.q));if(searchScore(it,G)>=6)v+=4}return Math.min(8,v)}
+const wishG=new Map();
+function wishBoost(it){if(!P.wish?.length)return 0;let v=0;for(const w of P.wish){if(!w||typeof w.q!=="string")continue;let G=wishG.get(w.q);if(!G)wishG.set(w.q,G=qTerms(w.q));if(searchScore(it,G)>=6)v+=4}return Math.min(8,v)}
 function pass(it){const on=topicsOn();if(P.disliked.some(d=>d.id===it.id))return false;if(filter==="saved")return !!P.saves[it.id];return !seen.has(it.id)&&(filter==="for"?(it.topic==="fun"||on.some(k=>k!=="english"&&inT(it,k))||(on.includes("english")&&it.topic==="english")):inT(it,filter))}
 function buildOrder(){
   sPos=new Map();
@@ -606,6 +607,7 @@ async function loadFeed(manual){
 drawSnd();chips();loadFeed();
 setTimeout(()=>loadYT(),2000);
 /* один раз пересобрать старые «интересы» (раньше туда попадали случайные слова) */
+if(Array.isArray(P.wish))P.wish=P.wish.filter(w=>w&&typeof w.q==="string").map(({q,t})=>({q,t}));
 if(P.intV!==2){const f=findInts([P.about,P.goals,P.books,P.who].join(" "));P.interests=[...new Set([...f,...P.interests.filter(x=>INTRE[x])])].slice(0,16);P.intV=2;save()}
 if(!P.done)startOnb(0);
 setInterval(()=>{if(document.visibilityState==="visible")loadFeed()},30*60e3);
