@@ -186,13 +186,14 @@ function loadYT(){
   ytReady=new Promise(res=>{window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>res();document.head.appendChild(s)});
   return ytReady;
 }
-async function startVideo(card){
+/* preload=true: заранее готовим плеер следующего ролика (без воспроизведения), чтобы он стартовал мгновенно */
+async function startVideo(card,preload=false){
   const box=card.querySelector(".vbox");if(!box)return;
-  if(players.has(card)){const p=players.get(card);try{soundOn?p.unMute():p.mute();p.playVideo()}catch{}return}
+  if(players.has(card)){if(preload)return;const p=players.get(card);try{soundOn?p.unMute():p.mute();p.playVideo()}catch{}return}
   await loadYT();if(!window.YT?.Player){ytReady=null;box.querySelector(".ph").innerHTML='<p>Видео не загрузилось. Проверь интернет.</p>';return}
   const host=document.createElement("div");box.querySelector(".ph").replaceWith(host);
-  const p=new YT.Player(host,{videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1,mute:soundOn?0:1},
-    events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo()}catch{}},
+  const p=new YT.Player(host,{videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:preload?0:1,mute:soundOn?0:1},
+    events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo();else e.target.cueVideoById?.(box.dataset.v)}catch{}},
             onStateChange:e=>{if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
   players.set(card,p);
 }
@@ -209,6 +210,9 @@ const io=new IntersectionObserver(es=>{
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
     activeCard=card;leave();dwell={id,t:Date.now()};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-1500)),800);
     if(card.classList.contains("vid"))startVideo(card);
+    // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
+    const list=cards(),i=list.indexOf(card),nx=list.slice(i+1,i+3).find(c=>c.classList.contains("vid"));
+    if(nx)setTimeout(()=>{if(activeCard===card)startVideo(nx,true)},1200);
     prunePlayers();
     if(cards().length-cards().indexOf(card)<=4)more();
   }
@@ -339,6 +343,7 @@ async function loadFeed(manual){
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
 drawSnd();chips();loadFeed();
+setTimeout(()=>loadYT(),2000);
 if(!P.done)startOnb(0);
 setInterval(()=>{if(document.visibilityState==="visible")loadFeed()},30*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){leave();stopSpeech()}});
