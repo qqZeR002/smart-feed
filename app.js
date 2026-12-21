@@ -477,6 +477,8 @@ async function loadFeed(manual){
 }
 drawSnd();chips();loadFeed();
 setTimeout(()=>loadYT(),2000);
+/* один раз пересобрать старые «интересы» (раньше туда попадали случайные слова) */
+if(P.intV!==2){const f=findInts([P.about,P.goals,P.books,P.who].join(" "));P.interests=[...new Set([...f,...P.interests.filter(x=>INTRE[x])])].slice(0,16);P.intV=2;save()}
 if(!P.done)startOnb(0);
 setInterval(()=>{if(document.visibilityState==="visible")loadFeed()},30*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){leave();stopSpeech()}});
