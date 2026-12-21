@@ -546,6 +546,168 @@
    "handle": "improvizaciya",
    "topic": "comedy",
    "lang": "ru"
+  },
+  {
+   "name": "Lemmino",
+   "handle": "LEMMiNO",
+   "topic": "history",
+   "lang": "en"
+  },
+  {
+   "name": "Real Engineering",
+   "handle": "RealEngineering",
+   "topic": "tech",
+   "lang": "en"
+  },
+  {
+   "name": "Tom Scott",
+   "handle": "TomScottGo",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "SmarterEveryDay",
+   "handle": "smartereveryday",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Steve Mould",
+   "handle": "SteveMould",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Mrwhosetheboss",
+   "handle": "Mrwhosetheboss",
+   "topic": "tech",
+   "lang": "en"
+  },
+  {
+   "name": "Linus Tech Tips",
+   "handle": "LinusTechTips",
+   "topic": "tech",
+   "lang": "en"
+  },
+  {
+   "name": "Colin and Samir",
+   "handle": "ColinandSamir",
+   "topic": "startup",
+   "lang": "en"
+  },
+  {
+   "name": "Yes Theory",
+   "handle": "YesTheory",
+   "topic": "travel",
+   "lang": "en"
+  },
+  {
+   "name": "Ryan Trahan",
+   "handle": "ryan",
+   "topic": "fun",
+   "lang": "en"
+  },
+  {
+   "name": "MrBeast",
+   "handle": "MrBeast",
+   "topic": "fun",
+   "lang": "en"
+  },
+  {
+   "name": "Babish",
+   "handle": "babishculinaryuniverse",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Bon Appétit",
+   "handle": "bonappetit",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Internet Historian",
+   "handle": "InternetHistorian",
+   "topic": "fun",
+   "lang": "en"
+  },
+  {
+   "name": "Kitboga",
+   "handle": "kitbogashow",
+   "topic": "fun",
+   "lang": "en"
+  },
+  {
+   "name": "Half as Interesting",
+   "handle": "halfasinteresting",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Primitive Technology",
+   "handle": "primitivetechnology9550",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Ben Felix",
+   "handle": "BenFelixCSI",
+   "topic": "invest",
+   "lang": "en"
+  },
+  {
+   "name": "The Plain Bagel",
+   "handle": "ThePlainBagel",
+   "topic": "invest",
+   "lang": "en"
+  },
+  {
+   "name": "Economics Explained",
+   "handle": "EconomicsExplained",
+   "topic": "earn",
+   "lang": "en"
+  },
+  {
+   "name": "Psych2Go",
+   "handle": "Psych2go",
+   "topic": "psy",
+   "lang": "en"
+  },
+  {
+   "name": "School of Life",
+   "handle": "theschooloflifetv",
+   "topic": "psy",
+   "lang": "en"
+  },
+  {
+   "name": "Everyday Astronaut",
+   "handle": "EverydayAstronaut",
+   "topic": "space",
+   "lang": "en"
+  },
+  {
+   "name": "Scott Manley",
+   "handle": "scottmanley",
+   "topic": "space",
+   "lang": "en"
+  },
+  {
+   "name": "Мишин Учит",
+   "handle": "mishinuchit",
+   "topic": "save",
+   "lang": "ru"
+  },
+  {
+   "name": "Сергей Минаев",
+   "handle": "minaevlive",
+   "topic": "history",
+   "lang": "ru"
+  },
+  {
+   "name": "Ностальгирующий критик",
+   "handle": "NostalgiaCriticRu",
+   "topic": "film",
+   "lang": "ru"
   }
  ],
  "rss": [
@@ -650,6 +812,14 @@
    "name": "Т—Ж",
    "channel": "tinkoffjournal",
    "topic": "save"
+  }
+ ],
+ "vimeo": [
+  {
+   "name": "Vimeo Staff Picks",
+   "url": "https://vimeo.com/channels/staffpicks/videos/rss",
+   "topic": "film",
+   "lang": "en"
   }
  ]
 }

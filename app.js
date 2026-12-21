@@ -194,9 +194,9 @@ function cardHTML(it){
   if(it.kind==="video"&&okVid(it.video_id)){
     const R=(a,ic,lb,pr)=>`<button class="ra" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}"><span>${ic}</span><small>${lb}</small></button>`;
     return `<article class="card vid tt" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-    <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"en")}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
+    <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-p="${esc(it.platform||"yt")}" data-l="${esc(it.lang||"en")}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
     <div class="seekw"><input type="range" class="seek" min="0" max="1000" value="0" aria-label="Перемотка видео"><span class="tm">0:00</span></div>
-    <div class="rail">${R("like",ICON.like,"Интересно",!!P.likes[it.id])}${R("save",ICON.save,"Сохранить",!!P.saves[it.id])}${R("nope",ICON.x,"Не то")}${R("desc",ICON.info,"Описание")}</div>
+    <div class="rail">${R("like",ICON.like,"Интересно",!!P.likes[it.id])}${R("save",ICON.save,"Сохранить",!!P.saves[it.id])}${R("nope",ICON.x,"Не то")}${R("desc",ICON.info,"Описание")}</div>${it.platform?`<span class="pf">${it.platform==="rutube"?"Rutube":"Vimeo"}</span>`:""}
     <button class="cap" data-a="desc"><span class="meta">${meta}</span><b>${esc(it.title)}</b><span class="mr">ещё</span></button>
     <div class="dsc" hidden><div class="sh-in"><button class="ib sh-x" data-a="undesc" aria-label="Закрыть">${ICON.x}</button>
     <div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
@@ -270,6 +270,13 @@ function loadYT(){
 async function startVideo(card,preload=false){
   const box=card.querySelector(".vbox");if(!box)return;
   if(players.has(card)){if(preload)return;const p=players.get(card);try{wantSound()?p.unMute():p.mute();p.playVideo();if(wantSound())ensurePlaying(card,p)}catch{}return}
+  // Rutube и Vimeo: их официальные плееры (со своей перемоткой)
+  if(box.dataset.p==="rutube"||box.dataset.p==="vimeo"){
+    if(preload||!box.querySelector(".ph"))return;
+    const v=box.dataset.v,snd=wantSound();
+    const src=box.dataset.p==="rutube"?(/^[0-9a-f]{32}$/.test(v)?`https://rutube.ru/play/embed/${v}?autoplay=1${snd?"":"&mute=1"}`:""):(/^\d{5,12}$/.test(v)?`https://player.vimeo.com/video/${v}?autoplay=1&playsinline=1&title=0&byline=0&portrait=0${snd?"":"&muted=1"}`:"");
+    if(!src)return;const f=document.createElement("iframe");f.src=src;f.allow="autoplay; fullscreen; picture-in-picture";f.allowFullscreen=true;f.title="Видео";
+    box.querySelector(".ph").replaceWith(f);card.classList.add("ext");return}
   await loadYT();if(!window.YT?.Player){ytReady=null;box.querySelector(".ph").innerHTML='<p>Видео не загрузилось. Проверь интернет.</p>';return}
   const foreign=box.dataset.l!=="ru",subs=foreign?await loadSubs(box.dataset.v):null;
   if(players.has(card)||!box.querySelector(".ph"))return;
@@ -308,7 +315,9 @@ $("feed").addEventListener("input",e=>{const r=e.target.closest(".seek");if(!r)r
   try{const d=p?.getDuration?.()||0;if(d>0){card.querySelector(".tm").textContent=fmtT(d*r.value/1000)+" / "+fmtT(d)}}catch{}});
 $("feed").addEventListener("change",e=>{const r=e.target.closest(".seek");if(!r)return;const card=r.closest(".card"),p=players.get(card);
   try{const d=p?.getDuration?.()||0;if(d>0){p.seekTo(d*r.value/1000,true);p.playVideo()}}catch{}seeking=false});
-function pauseVideo(card){const p=players.get(card);try{p?.pauseVideo()}catch{}}
+function pauseVideo(card){const p=players.get(card);try{p?.pauseVideo()}catch{}
+  // чужой плеер нельзя поставить на паузу снаружи — просто убираем его, при возврате он загрузится заново
+  const f=card.querySelector(".vbox[data-p=rutube] iframe,.vbox[data-p=vimeo] iframe");if(f)f.replaceWith(Object.assign(document.createElement("div"),{className:"ph",innerHTML:`<button data-a="playv" aria-label="Смотреть">${ICON.play}</button>`}))}
 function prunePlayers(){const list=cards(),c=cur();for(const [card,p] of players){const i=list.indexOf(card);if(i<0||Math.abs(i-c)>2){try{p.destroy()}catch{}players.delete(card);clearInterval(subTimers.get(card));subTimers.delete(card);const box=card.querySelector(".vbox");if(box&&!box.querySelector(".ph"))box.innerHTML=`<div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div>`}}}
 /* звук: включён по умолчанию; браузер разрешает звук только после первого касания страницы */
 let touched=!!navigator.userActivation?.hasBeenActive;

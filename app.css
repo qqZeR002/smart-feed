@@ -247,3 +247,5 @@ textarea{min-height:110px;resize:vertical}
 /* фоновые фигуры не заходят под вкладки и кнопки сверху */
 .art svg{-webkit-mask-image:linear-gradient(transparent 0,transparent 58px,#000 120px);mask-image:linear-gradient(transparent 0,transparent 58px,#000 120px)}
 .top{background:linear-gradient(#000d 60%,#0000)}
+.card.ext .seekw{display:none}.card.ext .vbox{bottom:118px}
+.pf{position:absolute;left:12px;top:66px;z-index:3;font-size:11px;font-weight:700;background:#000a;border-radius:99px;padding:3px 9px}

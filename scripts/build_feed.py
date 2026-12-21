@@ -7,6 +7,7 @@
 Запускается из GitHub Actions по расписанию. Нужна только стандартная библиотека Python.
 """
 
+import urllib.parse
 import hashlib
 import html
 import json
@@ -62,7 +63,8 @@ def parse_date(s):
     if not s:
         return None
     try:
-        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+        d = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
     except ValueError:
         pass
     try:
@@ -130,6 +132,51 @@ def read_youtube(src):
     return out
 
 
+def _rt_item(v, src):
+    vid = str(v.get("id") or "")
+    if not re.fullmatch(r"[0-9a-f]{32}", vid):
+        return None
+    dur = int(v.get("duration") or 0)
+    return {
+        "kind": "video", "platform": "rutube", "video_id": vid, "short": 0 < dur <= 90, "duration": dur,
+        "orig_title": clean(v.get("title", ""), 200), "orig_text": clean(v.get("description", ""), 900),
+        "source_title": (v.get("author") or {}).get("name") or src["name"], "source_url": "https://rutube.ru/video/" + vid + "/",
+        "date": parse_date(v.get("publication_ts") or v.get("created_ts") or ""), "topic": src["topic"], "lang": "ru",
+    }
+
+
+def read_rutube(src):
+    """Rutube: официальный открытый API. Канал по id ("channel") или поиск по запросу ("query")."""
+    if src.get("channel"):
+        url = "https://rutube.ru/api/video/person/%s/?page=1" % src["channel"]
+    else:
+        url = "https://rutube.ru/api/search/video/?query=" + urllib.parse.quote(src["query"])
+    data = json.loads(fetch(url, headers={"Accept": "application/json"}))
+    out = [x for x in (_rt_item(v, src) for v in data.get("results", [])) if x]
+    if not data.get("results"):
+        raise ValueError("пусто")
+    # без мусора: только ролики от 30 секунд до 2 часов
+    return [x for x in out if 30 <= x["duration"] <= 7200]
+
+
+def read_vimeo(src):
+    """Vimeo: RSS канала или подборки (например Staff Picks — лучшие короткометражки)."""
+    root = ET.fromstring(fetch(src["url"]))
+    out = []
+    for e in root.findall("./channel/item"):
+        link = e.findtext("link", "")
+        m = re.search(r"vimeo\.com/(?:.*/)?(\d{5,12})", link)
+        if not m:
+            continue
+        out.append({
+            "kind": "video", "platform": "vimeo", "video_id": m.group(1), "short": False,
+            "orig_title": clean(e.findtext("title", ""), 200), "orig_text": clean(e.findtext("description", ""), 900),
+            "source_title": src["name"], "source_url": "https://vimeo.com/" + m.group(1),
+            "date": parse_date(e.findtext("pubDate", "")), "topic": src["topic"], "lang": src.get("lang", "en"),
+        })
+    return out
+
+
 def read_rss(src):
     root = ET.fromstring(fetch(src["url"]))
     out = []
@@ -169,15 +216,16 @@ def main():
 
     known_urls = {x.get("source_url") for x in feed["items"] + pending["items"]}
     added = 0
-    for kind, reader in (("youtube", read_youtube), ("rss", read_rss), ("telegram", read_telegram)):
+    for kind, reader in (("youtube", read_youtube), ("rutube", read_rutube), ("vimeo", read_vimeo), ("rss", read_rss), ("telegram", read_telegram)):
         for src in sources.get(kind, []):
             try:
                 got = reader(src)
             except Exception as e:
                 log(f"skip {src['name']}: {type(e).__name__}: {e}")
                 continue
-            age = VIDEO_MAX_AGE_DAYS if kind == "youtube" else MAX_AGE_DAYS
-            limit = PER_VIDEO_SOURCE if kind == "youtube" else PER_SOURCE
+            video = kind in ("youtube", "rutube", "vimeo")
+            age = VIDEO_MAX_AGE_DAYS if video else MAX_AGE_DAYS
+            limit = PER_VIDEO_SOURCE if video else PER_SOURCE
             got = [g for g in got if g["source_url"] not in known_urls and (not g["date"] or now - g["date"] < timedelta(days=age))]
             got.sort(key=lambda g: g["date"] or now, reverse=True)
             got = got[:limit]
