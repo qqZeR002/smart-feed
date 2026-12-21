@@ -530,69 +530,9 @@
    "lang": "ru"
   },
   {
-   "name": "Мастерская Настроения",
-   "handle": "MasterskayaNastroeniya",
-   "topic": "science",
-   "lang": "ru"
-  },
-  {
-   "name": "Объясняем",
-   "handle": "obyasnyaem",
-   "topic": "science",
-   "lang": "ru"
-  },
-  {
-   "name": "Droider Show",
-   "handle": "DroiderShow",
-   "topic": "tech",
-   "lang": "ru"
-  },
-  {
-   "name": "Хайтек",
-   "handle": "hi-tech_mail",
-   "topic": "tech",
-   "lang": "ru"
-  },
-  {
-   "name": "Мозговой штурм",
-   "handle": "brainstorm",
-   "topic": "brain",
-   "lang": "ru"
-  },
-  {
-   "name": "Борис Цацулин",
-   "handle": "tsatsulin",
-   "topic": "cars",
-   "lang": "ru"
-  },
-  {
    "name": "Лаборатория Гимонди",
    "handle": "gimondi",
    "topic": "science",
-   "lang": "ru"
-  },
-  {
-   "name": "Обед бесплатно",
-   "handle": "obedbesplatno",
-   "topic": "cooking",
-   "lang": "ru"
-  },
-  {
-   "name": "Бородатый повар",
-   "handle": "borodatiypovar",
-   "topic": "cooking",
-   "lang": "ru"
-  },
-  {
-   "name": "Сергей Бадюк",
-   "handle": "badyuk",
-   "topic": "fitness",
-   "lang": "ru"
-  },
-  {
-   "name": "Мухтар Гусенгаджиев",
-   "handle": "mukhtargusengadzhiev",
-   "topic": "fitness",
    "lang": "ru"
   },
   {
@@ -602,45 +542,9 @@
    "lang": "ru"
   },
   {
-   "name": "Обычный Парень",
-   "handle": "ObichniyParen",
-   "topic": "fun",
-   "lang": "ru"
-  },
-  {
-   "name": "Stand-Up Club #1",
-   "handle": "StandUpClub1",
-   "topic": "comedy",
-   "lang": "ru"
-  },
-  {
    "name": "Импровизация",
    "handle": "improvizaciya",
    "topic": "comedy",
-   "lang": "ru"
-  },
-  {
-   "name": "Сыграй мне",
-   "handle": "PROSTO_PIONER",
-   "topic": "music",
-   "lang": "ru"
-  },
-  {
-   "name": "Блог Ильи Мэддисона",
-   "handle": "maddyson",
-   "topic": "gaming",
-   "lang": "ru"
-  },
-  {
-   "name": "Жиза",
-   "handle": "zhiza",
-   "topic": "fun",
-   "lang": "ru"
-  },
-  {
-   "name": "РБК",
-   "handle": "tvrbc",
-   "topic": "earn",
    "lang": "ru"
   }
  ],
