@@ -54,6 +54,8 @@ const ICON={
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
  on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
  off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
 };
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
@@ -184,9 +186,13 @@ function cardHTML(it){
     <div class="acts"><button class="btn" data-a="game">Играть</button></div><p class="meta">Не хочется? Просто листай дальше.</p></div></article>`;
   }
   if(it.kind==="video"&&okVid(it.video_id)){
-    return `<article class="card vid" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
+    const R=(a,ic,lb,pr)=>`<button class="ra" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}"><span>${ic}</span><small>${lb}</small></button>`;
+    return `<article class="card vid tt" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"en")}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
-    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></article>`;
+    <div class="rail">${R("like",ICON.like,"Интересно",!!P.likes[it.id])}${R("save",ICON.save,"Сохранить",!!P.saves[it.id])}${R("nope",ICON.x,"Не то")}${R("desc",ICON.info,"Описание")}</div>
+    <button class="cap" data-a="desc"><span class="meta">${meta}</span><b>${esc(it.title)}</b><span class="mr">ещё</span></button>
+    <div class="dsc" hidden><div class="sh-in"><button class="ib sh-x" data-a="undesc" aria-label="Закрыть">${ICON.x}</button>
+    <div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
   }
   if(it.kind==="book"&&it.book_title){
     return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
@@ -276,7 +282,7 @@ function ruCaptions(p){
     const list=p.getOption("captions","tracklist")||[],ru=list.find(x=>/^ru/.test(x.languageCode));
     if(ru)p.setOption("captions","track",{languageCode:ru.languageCode});
     else{const src=list.find(x=>/^en/.test(x.languageCode))||list[0];if(src)p.setOption("captions","track",{languageCode:src.languageCode,translationLanguage:{languageCode:"ru",languageName:"Русский"}})}
-    p.setOption("captions","fontSize",0);
+    p.setOption("captions","fontSize",2);
   }catch{}},800);
 }
 const subCache=new Map(),subTimers=new Map();
@@ -319,13 +325,15 @@ $("feed").addEventListener("click",e=>{
   if(a==="game"){window.openGame?.(card.dataset.g);return}
   if(!it)return;
   if(a==="tr"){const en=card.querySelector(".lang-en"),ru=card.querySelector(".lang-ru");const show=ru.hidden;ru.hidden=!show;en.hidden=show;b.textContent=show?"Показать оригинал":"Перевод на русский";return}
+  if(a==="desc"){const sh=card.querySelector(".dsc");if(sh)sh.hidden=false;return}
+  if(a==="undesc"){const sh=card.querySelector(".dsc");if(sh)sh.hidden=true;return}
   if(a==="playv"){soundOn=true;drawSnd();startVideo(card);return}
   if(a==="like"){const on=!P.likes[it.id];if(on)P.likes[it.id]=1;else delete P.likes[it.id];bump(it,on?1:-1);
     P.liked=P.liked.filter(x=>x.id!==it.id);if(on){P.liked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.liked=P.liked.slice(-60)}
-    b.setAttribute("aria-pressed",on);save();if(on)toast("Покажу больше похожего")}
+    card.querySelectorAll('[data-a="like"]').forEach(x=>x.setAttribute("aria-pressed",on));save();if(on)toast("Покажу больше похожего")}
   if(a==="nope"){bump(it,-1.5);P.disliked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.disliked=P.disliked.slice(-200);save();toast("Понял, такого будет меньше");
     pauseVideo(card);const nx=card.nextElementSibling;card.style.transition="opacity .3s";card.style.opacity=0;setTimeout(()=>{players.get(card)?.destroy?.();players.delete(card);card.remove();nx&&$("feed").scrollTo({top:nx.offsetTop})},300);return}
-  if(a==="save"){const on=!P.saves[it.id];if(on)P.saves[it.id]=1;else delete P.saves[it.id];b.setAttribute("aria-pressed",on);save()}
+  if(a==="save"){const on=!P.saves[it.id];if(on)P.saves[it.id]=1;else delete P.saves[it.id];card.querySelectorAll('[data-a="save"]').forEach(x=>x.setAttribute("aria-pressed",on));save();if(on)toast("Сохранено")}
   if(a==="listen")listen(it,b);
   if(a==="topic"){filter=it.topic;chips();render();return}
   if(b.dataset.q!=null&&!card.dataset.done){
