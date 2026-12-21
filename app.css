@@ -145,3 +145,7 @@ textarea{min-height:110px;resize:vertical}
 .tip{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:#0008;border-left:3px solid var(--lime);font-size:15px;color:#e9f1ec}
 
 .sub.grp{margin:6px 0 -6px;font-weight:700;color:var(--lime);font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.g-grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.g-cell.num{font:700 clamp(18px,5.5vw,26px) "Inter Tight",sans-serif}.g-cell.bad{background:#7d2f2f}
+.g-letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.g-cell.let{width:clamp(40px,11vw,56px);font:800 clamp(18px,5.5vw,26px) "Inter Tight",sans-serif}
+.g-word.small{font-size:clamp(26px,8vw,40px);letter-spacing:.12em;padding:8px 0}
+.g-res .btn{width:100%}

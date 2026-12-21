@@ -23,7 +23,8 @@ function quizRun(box,end,qs,{sec=0,label="Верно"}={}){
     const it=qs[i];head.textContent=sec?`Счёт: ${ok}`:`${i+1} / ${qs.length} · верно ${ok}`;q.textContent=it.q;opts.innerHTML="";
     it.o.forEach((o,k)=>{const b=h("button","g-opt",o);b.onclick=()=>{if(over||opts.dataset.lock)return;opts.dataset.lock=1;
       const right=k===it.a;if(right)ok++;b.classList.add(right?"ok":"bad");opts.children[it.a].classList.add("ok");
-      setTimeout(()=>{delete opts.dataset.lock;i++;show()},right?350:900)};opts.append(b)});
+      if(it.x){const ex=h("p","g-desc",it.x);opts.append(ex)}
+      setTimeout(()=>{delete opts.dataset.lock;i++;show()},right?(it.x?1100:350):(it.x?1800:900))};opts.append(b)});
   };
   show();return()=>{over=true;stopT&&stopT()};
 }
@@ -43,10 +44,14 @@ const EVENTS=[["Пирамида Хеопса",-2560],["Основание Ри�
 ["Открытие Америки Колумбом",1492],["Основание Санкт-Петербурга",1703],["Изобретение телефона",1876],["Первый полёт братьев Райт",1903],["Полёт Гагарина",1961],
 ["Высадка на Луну",1969],["Появление World Wide Web",1991],["Выход первого iPhone",2007],["Запуск ChatGPT",2022],["Изобретение паровой машины Уаттом",1769],
 ["Начало Второй мировой войны",1939],["Открытие пенициллина",1928],["Распад СССР",1991],["Основание Google",1998],["Падение Берлинской стены",1989]];
-const NUMS=[["Высота Эвереста, м",8849],["Население Земли, млрд",8.1],["Скорость звука, м/с",343],["Длина Великой Китайской стены, км",21196],["Глубина Марианской впадины, м",10994],
-["Температура на Солнце (поверхность), °C",5500],["Расстояние до Луны, тыс. км",384],["Число костей у взрослого человека",206],["Год основания Москвы",1147],["Высота Эйфелевой башни, м",330],
-["Количество стран в ООН",193],["Длина Нила, км",6650],["Скорость гепарда, км/ч",110],["Возраст Вселенной, млрд лет",13.8],["Население Москвы, млн",13],
-["Количество зубов у взрослого человека",32],["Площадь России, млн км²",17.1],["Высота Бурдж-Халифы, м",828],["Год выхода первого iPhone",2007],["Вес африканского слона, кг",6000]];
+const CMP=[["Что выше?","Эйфелева башня",330,"Статуя Свободы с постаментом",93],["Что длиннее?","Нил",6650,"Амазонка",6400],
+["Где больше людей?","Токио (агломерация)",37,"Москва (агломерация)",20],["Что старше?","Пирамида Хеопса",4580,"Стоунхендж",5000],
+["Кто быстрее?","Гепард",110,"Скаковая лошадь",88],["Что тяжелее?","Синий кит",150000,"Африканский слон",6000],["Что глубже?","Байкал",1642,"Танганьика",1470],
+["Где больше людей?","Индия",1440,"Китай",1410],["Что выше?","Бурдж-Халифа",828,"Шанхайская башня",632],["Что дальше от Солнца?","Марс",228,"Венера",108],
+["Чего больше в теле?","Костей у взрослого",206,"Зубов у взрослого",32],["Что больше по площади?","Россия",17.1,"Канада",10],["Что появилось раньше?","YouTube",-2005,"Facebook",-2004],
+["Кто живёт дольше?","Гренландская акула",400,"Галапагосская черепаха",180],["Что горячее?","Поверхность Венеры",465,"Поверхность Меркурия днём",430],
+["Что выше?","Эверест",8849,"К2",8611],["Что быстрее?","Звук в воде",1480,"Звук в воздухе",343],
+["Кто больше спит?","Коала",20,"Кошка",15],["Что тяжелее?","1 литр воды",1000,"1 литр молока",1030]];
 const CAPS=[["Австралия","Канберра"],["Канада","Оттава"],["Бразилия","Бразилиа"],["Турция","Анкара"],["Швейцария","Берн"],["Казахстан","Астана"],["Новая Зеландия","Веллингтон"],
 ["Марокко","Рабат"],["Вьетнам","Ханой"],["Нигерия","Абуджа"],["Пакистан","Исламабад"],["Мьянма","Нейпьидо"],["ЮАР","Претория"],["Индия","Нью-Дели"],["Египет","Каир"],
 ["Япония","Токио"],["Аргентина","Буэнос-Айрес"],["Норвегия","Осло"],["Португалия","Лиссабон"],["Таиланд","Бангкок"],["Мексика","Мехико"],["Кения","Найроби"],["Перу","Лима"],["ОАЭ","Абу-Даби"]];
@@ -71,8 +76,8 @@ const G=[
  run:(box,end)=>{const qs=[];for(let k=0;k<60;k++){const op=rnd(3),a=op===2?rnd(9)+2:rnd(50)+5,b=op===2?rnd(9)+2:rnd(40)+3;const r=op===0?a+b:op===1?a-b:a*b;
    const wrong=new Set();while(wrong.size<3){const w=r+(rnd(2)?1:-1)*(rnd(op===2?12:9)+1);if(w!==r)wrong.add(w)}const o=shuffle([r,...wrong]).map(String);
    qs.push({q:`${a} ${["+","−","×"][op]} ${b}`,o,a:o.indexOf(String(r))})}return quizRun(box,end,qs,{sec:30,label:"Решено"})}},
-{id:"higher",t:"edu",e:"📈",n:"Больше или меньше",d:"Что больше? Сравни два числа из реального мира.",
- run:(box,end)=>quizRun(box,end,Array.from({length:8},()=>{const [x,y]=shuffle(NUMS);return{q:`Что больше?\n${x[0]} или ${y[0]}`,o:[x[0],y[0]],a:x[1]>=y[1]?0:1}}),{label:"Верно"})},
+{id:"higher",t:"edu",e:"📈",n:"Что больше?",d:"Сравни две вещи из реального мира. Интуиция часто подводит!",
+ run:(box,end)=>quizRun(box,end,shuffle(CMP).slice(0,10).map(([q,a,av,b,bv])=>{const o=Math.random()<.5?[a,b]:[b,a];return{q,o,a:o.indexOf(av>=bv?a:b)}}),{label:"Верно"})},
 {id:"chrono",t:"edu",e:"⏳",n:"Хронология",d:"Нажми на события по порядку: от самого раннего к позднему.",
  run:(box,end)=>{let round=0,score=0,over=false;const head=h("div","g-head"),wrap=h("div","g-opts");box.append(head,wrap);
    const next=()=>{if(round>=5){over=true;return end(`Правильных порядков: ${score} из 5`,score)}
@@ -170,6 +175,41 @@ const G=[
    for(let k=0;k<6;k++)tog(rnd(16));if(!g.some(Boolean))tog(5);
    const cells=g.map((_,i)=>{const c=h("button","g-cell");c.onclick=()=>{if(over)return;tog(i);mv++;draw();if(!g.some(Boolean)){over=true;setTimeout(()=>end(`Свет погашен за ${mv} ходов`,-mv),300)}};grid.append(c);return c});
    const draw=()=>{g.forEach((v,i)=>cells[i].classList.toggle("lit",v));head.textContent=`Ходов: ${mv}`};draw();return()=>{over=true}}},
+
+{id:"schulte",t:"fun",e:"🔢",n:"Таблица Шульте",d:"Нажимай числа от 1 до 25 по порядку как можно быстрее. Тренирует внимание.",
+ run:(box,end)=>{const head=h("div","g-head","Найди: 1"),grid=h("div","g-grid5");box.append(head,grid);let n=1,t0=0,over=false;
+   shuffle(Array.from({length:25},(_,i)=>i+1)).forEach(v=>{const c=h("button","g-cell num",String(v));c.onclick=()=>{if(over)return;
+     if(v===n){if(n===1)t0=performance.now();c.classList.add("ok");n++;head.textContent=n>25?"":`Найди: ${n}`;
+       if(n>25){over=true;const s=(performance.now()-t0)/1000;end(`Время: ${s.toFixed(1)} с`,-Math.round(s*10))}}
+     else{c.classList.add("bad");setTimeout(()=>c.classList.remove("bad"),250)}};grid.append(c)});return()=>{over=true}}},
+{id:"anagram",t:"edu",e:"🔤",n:"Собери слово",d:"Буквы перемешаны. Нажимай их по порядку, чтобы собрать слово. 60 секунд.",
+ run:(box,end)=>{const W=["НЕЙРОСЕТЬ","КОСМОС","ГАЛАКТИКА","СТАРТАП","ИНВЕСТИЦИЯ","ПРИВЫЧКА","МОЛЕКУЛА","АЛГОРИТМ","ПЛАНЕТА","ЭНЕРГИЯ","БИБЛИОТЕКА","ВУЛКАН","ГРАВИТАЦИЯ","ЭКОНОМИКА","ПСИХОЛОГИЯ","ВИТАМИН","РОБОТ","ТЕЛЕСКОП","ДИНОЗАВР","ОКЕАН"];
+   const words=shuffle(W);let i=0,ok=0,over=false;const head=h("div","g-head","Собрано: 0"),ans=h("div","g-word small"),pool=h("div","g-letters"),skip=h("button","btn ghost","Пропустить слово");box.append(head,ans,pool,skip);
+   const stop=timerBar(box,60,()=>{over=true;end(`Собрано слов: ${ok}`,ok)});
+   const show=()=>{const w=words[i++%words.length];let cur="";ans.textContent="·".repeat(w.length);pool.innerHTML="";
+     let mix=shuffle(w.split(""));if(mix.join("")===w)mix=mix.reverse();
+     mix.forEach(ch=>{const b=h("button","g-cell let",ch);b.onclick=()=>{if(over||b.disabled)return;
+       if(w[cur.length]===ch){cur+=ch;b.disabled=true;b.classList.add("ok");ans.textContent=cur+"·".repeat(w.length-cur.length);if(cur===w){ok++;head.textContent=`Собрано: ${ok}`;setTimeout(show,300)}}
+       else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),250)}};pool.append(b)})};
+   skip.onclick=()=>{if(!over)show()};show();return()=>{over=true;stop()}}},
+{id:"odd",t:"edu",e:"🧩",n:"Найди лишнее",d:"Одно слово из четырёх выбивается. Какое?",
+ run:(box,end)=>{const Q=[["Меркурий","Венера","Луна","Марс",2,"Луна — спутник, остальные планеты"],["Python","Java","Linux","Rust",2,"Linux — система, остальные языки"],
+   ["Кит","Акула","Дельфин","Тюлень",1,"Акула — рыба, остальные млекопитающие"],["Рубль","Евро","Биткоин","Доллар",2,"Биткоин не выпускает государство"],["Пикассо","Моне","Бетховен","Ван Гог",2,"Бетховен — композитор"],
+   ["Кислород","Азот","Вода","Гелий",2,"Вода — соединение, а не элемент"],["Токио","Пекин","Сеул","Шанхай",3,"Шанхай не столица"],["Помидор","Огурец","Морковь","Тыква",2,"Морковь — корнеплод, остальные плоды"],
+   ["ChatGPT","Claude","Gemini","Photoshop",3,"Photoshop — не чат-бот"],["Футбол","Хоккей","Шахматы","Баскетбол",2,"Шахматы — без мяча и шайбы"],["Пингвин","Страус","Орёл","Киви",2,"Орёл умеет летать"],
+   ["Сатурн","Юпитер","Уран","Плутон",3,"Плутон — карликовая планета"],["Нил","Амазонка","Байкал","Волга",2,"Байкал — озеро"],["Скрипка","Виолончель","Флейта","Альт",2,"Флейта — духовой"]];
+   return quizRun(box,end,shuffle(Q).slice(0,8).map(q=>({q:"Что лишнее?",o:q.slice(0,4),a:q[4],x:q[5]})),{label:"Верно"})}},
+{id:"guessyear",t:"edu",e:"📅",n:"Угадай год",d:"Когда это случилось? Выбери ближайший вариант.",
+ run:(box,end)=>quizRun(box,end,shuffle(EVENTS).slice(0,8).map(([e,y])=>{const yr=v=>v<0?`${-v} до н. э.`:String(v);const step=Math.abs(y)>1000?(rnd(2)?10:25):100;
+   const set=new Set([y]);while(set.size<4){const v=y+(rnd(2)?1:-1)*step*(rnd(4)+1);if(v<=2026)set.add(v)}const o=shuffle([...set]);return{q:e,o:o.map(yr),a:o.indexOf(y)}}),{label:"Угадано"})},
+{id:"whack",t:"fun",e:"🔨",n:"Бей крота",d:"20 секунд: жми на появляющихся кротов. Не трогай бомбы!",
+ run:(box,end)=>{const head=h("div","g-head","Очки: 0"),grid=h("div","g-grid3");box.append(head,grid);let sc=0,over=false,tm;
+   const holes=Array.from({length:9},()=>{const c=h("button","g-cell big","");c.onclick=()=>{if(over||!c.dataset.v)return;
+     if(c.dataset.v==="m"){sc++;c.textContent="💥"}else{sc=Math.max(0,sc-3);c.textContent="💣";box.classList.add("shake");setTimeout(()=>box.classList.remove("shake"),300)}
+     c.dataset.v="";head.textContent=`Очки: ${sc}`};grid.append(c);return c});
+   const tick=()=>{holes.forEach(c=>{c.textContent="";c.dataset.v=""});const k=rnd(9);holes[k].dataset.v=Math.random()<.18?"b":"m";holes[k].textContent=holes[k].dataset.v==="m"?"🐹":"💣";
+     tm=setTimeout(tick,Math.max(420,850-sc*15))};tick();
+   const stop=timerBar(box,20,()=>{over=true;clearTimeout(tm);end(`Очки: ${sc}`,sc)});return()=>{over=true;clearTimeout(tm);stop()}}},
 ];
 window.GAMES=G;
 
@@ -197,7 +237,9 @@ window.openGame=function(id){
   const start=()=>{stop&&stop();box.innerHTML="";const d=h("p","g-desc",g.d);box.append(d);
     stop=g.run(box,(txt,v)=>{stop&&stop();stop=null;const r=best(g.id,v);box.innerHTML="";const res=h("div","g-res");
       res.append(h("div","g-big",txt));if(r.rec)res.append(h("div","g-rec","Новый рекорд!"));
-      const again=h("button","btn","Ещё раз"),back=h("button","btn ghost","Вернуться в ленту");again.onclick=start;back.onclick=close;res.append(again,back);box.append(res)})};
+      if(!r.rec&&r.b!=null)res.append(h("div","g-desc","Твой рекорд сохранён. Попробуешь побить?"));
+      const again=h("button","btn","Ещё раз"),nx=h("button","btn ghost","Другая игра"),back=h("button","btn ghost","Вернуться в ленту");
+      again.onclick=start;nx.onclick=()=>{close();openGame(nextGame().id)};back.onclick=close;res.append(again,nx,back);box.append(res)})};
   start();
 };
 })();
