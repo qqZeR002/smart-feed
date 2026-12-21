@@ -303,8 +303,8 @@ function drawOnb(){
       ${R.interests.length?`<p><b>Ключевые интересы:</b> ${esc(R.interests.join(", "))}</p>`:""}
       ${R.liked.length?`<p><b>Последние лайки:</b> ${esc(R.liked.slice(-5).map(x=>x.t).join("; "))}</p>`:""}
     </div>
-    <p class="sub">Лента подбирает карточки по этому резюме и учится на лайках, «Не интересно» и на том, что ты досматриваешь. Чтобы новые видео и статьи тоже искались под тебя, скопируй резюме и пришли его Claude в чат проекта.</p>
-    <div class="row"><button class="btn ghost" id="obCopy">Скопировать резюме</button><button class="btn" id="obGo">В ленту</button></div>
+    <p class="sub">Лента подбирает карточки по этому резюме и учится на лайках, «Не интересно» и на том, что ты досматриваешь. Резюме хранится только на этом телефоне.</p>
+    <div class="row"><button class="btn" id="obGo">В ленту</button></div>
     <button class="btn ghost" id="obRe">Пройти знакомство заново</button>`;
   }
   $("ob").innerHTML=h;
