@@ -61,7 +61,7 @@ def main(path):
                 it["gloss"] = [[text(a, 40), text(b, 60)] for a, b in c["gloss"][:15]]
         if p.get("video_id"):
             it["video_id"], it["short"] = p["video_id"], bool(p.get("short"))
-            if p.get("platform") in ("rutube", "vimeo"):
+            if p.get("platform") in ("rutube", "vimeo", "tiktok"):
                 it["platform"] = p["platform"]
             it["lang"] = p.get("lang", "en")
         elif re.fullmatch(r"[A-Za-z0-9_-]{11}", str(c.get("video_id") or "")):
