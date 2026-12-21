@@ -411,8 +411,15 @@ $("feed").addEventListener("click",e=>{
     bump(it,.3);save();
   }
 });
+/* вишлист у Claude: запрос уходит задачей (issue) в ЗАКРЫТОЕ хранилище, ключ лежит только на устройстве */
+const WREPO="https://api.github.com/repos/qqZeR002/smart-feed-wishes";
+const wh=()=>({"Authorization":"Bearer "+LS.get("sf.wtoken",""),"Accept":"application/vnd.github+json"});
+async function wishPing(){try{const r=await fetch(WREPO,{headers:wh()});return r.ok}catch{return false}}
+async function wishSend(q){if(!LS.get("sf.wtoken",""))return;const sent=LS.get("sf.wsent",[]);if(sent.includes(q.toLowerCase()))return;
+  try{const r=await fetch(WREPO+"/issues",{method:"POST",headers:{...wh(),"Content-Type":"application/json"},body:JSON.stringify({title:q.slice(0,120),body:"Запрос из поиска Умной ленты."})});
+    if(r.ok){sent.push(q.toLowerCase());LS.set("sf.wsent",sent.slice(-200))}}catch{}}
 function doSearch(q){q=q.trim().slice(0,80);if(!q)return;sq=q;filter="search";
-  P.wish=(P.wish||[]).filter(w=>w.q.toLowerCase()!==q.toLowerCase());P.wish.unshift({q,t:Date.now()});P.wish=P.wish.slice(0,20).map(({q,t})=>({q,t}));save();
+  P.wish=(P.wish||[]).filter(w=>w.q.toLowerCase()!==q.toLowerCase());P.wish.unshift({q,t:Date.now()});P.wish=P.wish.slice(0,20).map(({q,t})=>({q,t}));save();wishSend(q);
   $("sbar").hidden=true;chips();render();const n=order.length;toast(n?`Нашлось: ${n}`:"Пока ничего, добавил в вишлист")}
 $("srch").onclick=()=>{const b=$("sbar");b.hidden=!b.hidden;if(!b.hidden){$("sq").value=sq;$("sq").focus()}};
 $("sq").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch(e.target.value);if(e.key==="Escape")$("sbar").hidden=true});
@@ -519,11 +526,18 @@ function drawOnb(){
     </div>
     <p class="sub">Лента подбирает карточки по этому резюме и учится на лайках, «Не интересно» и на том, что ты досматриваешь. Резюме хранится только на этом телефоне.</p>
     <div class="row"><button class="btn" id="obGo">В ленту</button></div>
-    <button class="btn ghost" id="obRe">Пройти знакомство заново</button>`;
+    <button class="btn ghost" id="obRe">Пройти знакомство заново</button>
+    <details class="wkey"><summary>Вишлист: передавать запросы Claude</summary>
+      <p class="sub">Вставь ключ доступа к закрытому хранилищу вишлиста. Он хранится только на этом устройстве. Тогда каждое утро Claude будет искать ролики и статьи по твоим запросам из поиска.</p>
+      <input type="password" id="wtok" placeholder="github_pat_…" autocomplete="off" value="${LS.get("sf.wtoken","")?"••••••••":""}">
+      <div class="row"><button class="btn" id="wsave">Сохранить ключ</button><button class="btn ghost" id="wdel">Удалить ключ</button></div></details>`;
   }
   $("ob").innerHTML=h;
   $("obB")&&($("obB").onclick=()=>{readOnb();step--;drawOnb()});
   $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===5)finish();drawOnb()});
+  $("wsave")&&($("wsave").onclick=async()=>{const v=$("wtok").value.trim();if(!/^(github_pat_|ghp_)[\w]{20,}$/.test(v)){toast("Это не похоже на ключ GitHub");return}
+    LS.set("sf.wtoken",v);const ok=await wishPing();toast(ok?"Ключ работает, вишлист подключён":"Ключ сохранён, но хранилище не ответило. Проверь ключ")});
+  $("wdel")&&($("wdel").onclick=()=>{localStorage.removeItem("sf.wtoken");$("wtok").value="";toast("Ключ удалён")});
   $("obGo")&&($("obGo").onclick=()=>{$("onb").classList.remove("on");chips();render()});
   $("obRe")&&($("obRe").onclick=()=>{draft=JSON.parse(JSON.stringify(P));draft.interests=[];step=0;drawOnb()});
   $("obCopy")&&($("obCopy").onclick=async()=>{const R=P;const txt=JSON.stringify({topics:R.topics,who:R.who,about:R.about,goals:R.goals,books:R.books,level:R.level,formats:R.formats,interests:R.interests,liked:R.liked.slice(-20).map(x=>x.t)},null,1);
