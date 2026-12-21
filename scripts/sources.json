@@ -109,5 +109,81 @@
       "topic": "psy"
     }
   ],
-  "telegram": []
+  "telegram": [
+    {
+      "name": "Сиолошная",
+      "channel": "seeallochnaya",
+      "topic": "ai"
+    },
+    {
+      "name": "эйай ньюз",
+      "channel": "ai_newz",
+      "topic": "ai"
+    },
+    {
+      "name": "Denis Sexy IT",
+      "channel": "denissexy",
+      "topic": "ai"
+    },
+    {
+      "name": "gonzo-обзоры ML",
+      "channel": "gonzo_ML",
+      "topic": "ai"
+    },
+    {
+      "name": "Data Secrets",
+      "channel": "data_secrets",
+      "topic": "ai"
+    },
+    {
+      "name": "Addmeto",
+      "channel": "addmeto",
+      "topic": "tech"
+    },
+    {
+      "name": "TechSparks",
+      "channel": "techsparks",
+      "topic": "tech"
+    },
+    {
+      "name": "N + 1",
+      "channel": "nplusone",
+      "topic": "science"
+    },
+    {
+      "name": "ПостНаука",
+      "channel": "postnauka",
+      "topic": "science"
+    },
+    {
+      "name": "Наука и техника",
+      "channel": "naukatehnika",
+      "topic": "science"
+    },
+    {
+      "name": "vc.ru",
+      "channel": "vcnews",
+      "topic": "startup"
+    },
+    {
+      "name": "Т—Ж",
+      "channel": "tinkoffjournal",
+      "topic": "save"
+    },
+    {
+      "name": "Бизнес-секреты",
+      "channel": "bizsecrets",
+      "topic": "earn"
+    },
+    {
+      "name": "Книжный клуб Фрая",
+      "channel": "friday_books",
+      "topic": "books"
+    },
+    {
+      "name": "Psychology",
+      "channel": "psy_ru",
+      "topic": "psy"
+    }
+  ]
 }

@@ -88,6 +88,8 @@ def read_telegram(src):
             "source_title": src.get("name") or name, "source_url": "https://t.me/" + m.group(1),
             "date": parse_date(d.group(1)) if d else None, "topic": src["topic"],
         })
+    if not out:
+        raise ValueError("нет постов (канал закрыт, пуст или без веб-версии)")
     return out
 
 
