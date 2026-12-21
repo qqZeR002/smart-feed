@@ -248,24 +248,6 @@
       "podcast": true
     },
     {
-      "name": "Stand-Up Club #1",
-      "handle": "standupclub1",
-      "topic": "comedy",
-      "lang": "ru"
-    },
-    {
-      "name": "StandUp ТНТ",
-      "handle": "StandUpTNT",
-      "topic": "comedy",
-      "lang": "ru"
-    },
-    {
-      "name": "Comedy Central Stand-Up",
-      "handle": "ComedyCentralStandUp",
-      "topic": "comedy",
-      "lang": "en"
-    },
-    {
       "name": "Netflix Is A Joke",
       "handle": "netflixisajoke",
       "topic": "comedy",
@@ -470,12 +452,6 @@
       "lang": "en"
     },
     {
-      "name": "Sauce Stache",
-      "handle": "SauceStache",
-      "topic": "mukbang",
-      "lang": "en"
-    },
-    {
       "name": "Mike Chen (Strictly Dumpling)",
       "handle": "StrictlyDumpling",
       "topic": "mukbang",
@@ -488,12 +464,6 @@
       "lang": "en"
     },
     {
-      "name": "Babish Culinary Universe",
-      "handle": "babishculinaryuniverse",
-      "topic": "cooking",
-      "lang": "en"
-    },
-    {
       "name": "Jamie Oliver",
       "handle": "JamieOliver",
       "topic": "cooking",
@@ -503,12 +473,6 @@
       "name": "Andy Cooks",
       "handle": "andy_cooks",
       "topic": "cooking",
-      "lang": "en"
-    },
-    {
-      "name": "Abbey Sharp",
-      "handle": "AbbeySharp",
-      "topic": "food",
       "lang": "en"
     },
     {
@@ -532,12 +496,6 @@
     {
       "name": "Smosh",
       "handle": "smosh",
-      "topic": "fun",
-      "lang": "en"
-    },
-    {
-      "name": "Ryan Trahan",
-      "handle": "ryantrahan",
       "topic": "fun",
       "lang": "en"
     }
