@@ -540,10 +540,10 @@ function drawOnb(){
     <p class="sub">Лента подбирает карточки по этому резюме и учится на лайках, «Не интересно» и на том, что ты досматриваешь. Резюме хранится только на этом телефоне.</p>
     <div class="row"><button class="btn" id="obGo">В ленту</button></div>
     <button class="btn ghost" id="obRe">Пройти знакомство заново</button>
-    <details class="wkey"><summary>Вишлист: передавать запросы Claude</summary>
+    <div class="wkey" id="wkey"><h3>Вишлист: передавать запросы Claude</h3>${LS.get("sf.wtoken","")?`<p class="sub"><b>Ключ подключён.</b></p>`:""}
       <p class="sub">Вставь ключ доступа к закрытому хранилищу вишлиста. Он хранится только на этом устройстве. Тогда каждое утро Claude будет искать ролики и статьи по твоим запросам из поиска.</p>
       <input type="password" id="wtok" placeholder="github_pat_…" autocomplete="off" value="${LS.get("sf.wtoken","")?"••••••••":""}">
-      <div class="row"><button class="btn" id="wsave">Сохранить ключ</button><button class="btn ghost" id="wdel">Удалить ключ</button></div></details>`;
+      <div class="row"><button class="btn" id="wsave">Сохранить ключ</button><button class="btn ghost" id="wdel">Удалить ключ</button></div></div>`;
   }
   $("ob").innerHTML=h;
   $("obB")&&($("obB").onclick=()=>{readOnb();step--;drawOnb()});
