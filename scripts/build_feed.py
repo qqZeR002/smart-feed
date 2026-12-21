@@ -131,6 +131,7 @@ def llm(prompt, max_tokens=4000):
     for model in MODELS:
         body = json.dumps({
             "model": model, "temperature": 0.4, "max_tokens": max_tokens,
+            "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": "Ты редактор познавательной ленты для русскоязычного читателя. Пишешь живо, понятно и точно, без markdown. Отвечаешь только валидным JSON."},
                 {"role": "user", "content": prompt},
@@ -141,9 +142,16 @@ def llm(prompt, max_tokens=4000):
                 raw = fetch(ENDPOINT, data=body, timeout=120, headers={
                     "Authorization": "Bearer " + TOKEN, "Content-Type": "application/json", "Accept": "application/json",
                 })
-                text = json.loads(raw)["choices"][0]["message"]["content"]
-                text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
-                return json.loads(text)
+                try:
+                    text = json.loads(raw)["choices"][0]["message"]["content"] or ""
+                except (ValueError, KeyError, IndexError):
+                    log(f"llm {model}: unexpected response: {raw[:300]!r}")
+                    break
+                m = re.search(r"[\[{].*[\]}]", text, flags=re.S)
+                if not m:
+                    log(f"llm {model}: no JSON in answer: {text[:300]!r}")
+                    continue
+                return json.loads(m.group(0))
             except urllib.error.HTTPError as e:
                 log(f"llm {model}: HTTP {e.code}")
                 if e.code == 429:
