@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOPICS = {"ai", "tech", "science", "space", "brain", "history", "books", "code", "save", "earn", "startup", "psy", "health", "english"}
+TOPICS = {"fun", "ai", "tech", "science", "space", "brain", "history", "books", "code", "save", "earn", "startup", "psy", "health", "english"}
 KINDS = {"video", "news", "article", "fact", "quiz", "book"}
 
 
@@ -53,6 +53,7 @@ def main(path):
         }
         if p.get("video_id"):
             it["video_id"], it["short"] = p["video_id"], bool(p.get("short"))
+            it["lang"] = p.get("lang", "en")
         if c.get("vocab"):
             it["vocab"] = [{"en": text(v.get("en"), 60), "ru": text(v.get("ru"), 80)} for v in c["vocab"][:8] if isinstance(v, dict)]
         if c.get("hook"):

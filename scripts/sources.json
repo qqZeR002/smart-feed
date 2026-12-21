@@ -105,6 +105,99 @@
       "name": "MKBHD",
       "id": "UCBJycsmduvYEL83R_U4JriQ",
       "topic": "tech"
+    },
+    {
+      "name": "ПостНаука",
+      "handle": "postnauka",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "SciOne",
+      "handle": "SciOne",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "TOPLESS",
+      "handle": "TOPLESS",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "Arzamas",
+      "handle": "ArzamasAcademy",
+      "topic": "history",
+      "lang": "ru"
+    },
+    {
+      "name": "Утопия Шоу",
+      "handle": "UtopiaShow",
+      "topic": "history",
+      "lang": "ru"
+    },
+    {
+      "name": "Физика от Побединского",
+      "handle": "pobedinsky",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "Алексей Савватеев",
+      "handle": "savvateev",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "Droider",
+      "handle": "Droider",
+      "topic": "tech",
+      "lang": "ru"
+    },
+    {
+      "name": "Wylsacom",
+      "handle": "Wylsacom",
+      "topic": "tech",
+      "lang": "ru"
+    },
+    {
+      "name": "Kurzgesagt на русском",
+      "handle": "kurzgesagt_ru",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "Veritasium на русском",
+      "handle": "VeritasiumRU",
+      "topic": "science",
+      "lang": "ru"
+    },
+    {
+      "name": "Т—Ж",
+      "handle": "tinkoffjournal",
+      "topic": "save",
+      "lang": "ru"
+    },
+    {
+      "name": "Клуб Ведущих Руководителей",
+      "handle": "bizzone",
+      "topic": "earn",
+      "lang": "ru"
+    },
+    {
+      "name": "Daily Dose Of Internet",
+      "id": "UCdC0An4ZPNr_YiFiYoVbwaw",
+      "topic": "fun"
+    },
+    {
+      "name": "Dude Perfect",
+      "id": "UCRijo3ddMTht_IHyNSNXpNQ",
+      "topic": "fun"
+    },
+    {
+      "name": "TED",
+      "id": "UCAuUUnT6oDeKwE6v1NGQxug",
+      "topic": "brain"
     }
   ],
   "rss": [

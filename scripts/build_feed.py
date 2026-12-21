@@ -99,8 +99,19 @@ def item_id(*parts):
     return hashlib.sha1("|".join(parts).encode()).hexdigest()[:12]
 
 
+def channel_id(src):
+    """id канала: либо задан в sources.json, либо находим по @handle на странице канала."""
+    if src.get("id"):
+        return src["id"]
+    page = fetch("https://www.youtube.com/@" + src["handle"].lstrip("@"), headers={"Accept-Language": "ru"}).decode("utf-8", "replace")
+    m = re.search(r'"externalId":"(UC[\w-]{22})"', page) or re.search(r'<link rel="canonical" href="https://www.youtube.com/channel/(UC[\w-]{22})"', page)
+    if not m:
+        raise ValueError("канал не найден")
+    return m.group(1)
+
+
 def read_youtube(src):
-    url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + src["id"]
+    url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + channel_id(src)
     root = ET.fromstring(fetch(url))
     out = []
     for e in root.findall("atom:entry", NS):
@@ -114,6 +125,7 @@ def read_youtube(src):
             "orig_title": clean(title, 200), "orig_text": clean(desc, 900),
             "source_title": src["name"], "source_url": "https://www.youtube.com/watch?v=" + vid,
             "date": parse_date(e.findtext("atom:published", "", NS)), "topic": src["topic"],
+            "lang": src.get("lang", "en"),
         })
     return out
 
