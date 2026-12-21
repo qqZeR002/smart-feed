@@ -144,9 +144,12 @@ function sprinkle(list,fun){
 /* ролик минимум каждые 3 карточки (если ролики есть); серии не разрываем */
 function withVideos(list){
   const all=list.filter(x=>x.kind==="video"&&!x.series&&x.topic!=="fun"),rest=list.filter(x=>!all.includes(x)),out=[];let gap=0;
-  // основа — короткие ролики; длинные чаще не чем каждым третьим роликом
+  // видео: и короткие, и длинные
   const sh=all.filter(x=>x.short),lo=all.filter(x=>!x.short),vids=[];let n=0;
-  while(sh.length||lo.length){vids.push((n++%3===2&&lo.length)||!sh.length?lo.shift():sh.shift())}
+  // короткие и длинные поровну, русские ролики вперемешку с иностранными
+  const ru=a=>a.filter(x=>x.lang==="ru"),en=a=>a.filter(x=>x.lang!=="ru"),mix=(a,b)=>{const o=[];while(a.length||b.length){if(a.length)o.push(a.shift());if(b.length)o.push(b.shift())}return o};
+  const S=mix(ru(sh),en(sh)),L=mix(ru(lo),en(lo));
+  while(S.length||L.length){vids.push((n++%2===1&&L.length)||!S.length?L.shift():S.shift())}
   for(const it of rest){
     if(gap>=2&&vids.length&&!(it.series&&it.series===out[out.length-1]?.series)){out.push(vids.shift());gap=0}
     out.push(it);gap=it.kind==="video"?0:gap+1;

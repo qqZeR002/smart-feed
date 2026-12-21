@@ -1,607 +1,751 @@
 {
-  "_comment": "Источники ленты. youtube: id канала (UC...). rss: адрес RSS/Atom-ленты. topic: ключ темы из приложения. Сломанный источник просто пропускается. telegram: открытый канал, поле channel — его имя без @.",
-  "youtube": [
-    {
-      "name": "Two Minute Papers",
-      "id": "UCbfYPyITQ-7l4upoX8nvctg",
-      "topic": "ai"
-    },
-    {
-      "name": "AI Explained",
-      "id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
-      "topic": "ai"
-    },
-    {
-      "name": "Andrej Karpathy",
-      "id": "UCXUPKJO5MZQN11PqgIvyuvQ",
-      "topic": "ai"
-    },
-    {
-      "name": "Fireship",
-      "id": "UCsBjURrPoezykLs9EqgamOA",
-      "topic": "code"
-    },
-    {
-      "name": "3Blue1Brown",
-      "id": "UCYO_jab_esuFRV4b17AJtAw",
-      "topic": "science"
-    },
-    {
-      "name": "Veritasium",
-      "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
-      "topic": "science"
-    },
-    {
-      "name": "Kurzgesagt",
-      "id": "UCsXVk37bltHxD1rDPwtNM8Q",
-      "topic": "science"
-    },
-    {
-      "name": "TED-Ed",
-      "id": "UCsooa4yRKGN_zEE8iknghZA",
-      "topic": "brain"
-    },
-    {
-      "name": "Y Combinator",
-      "id": "UCcefcZRL2oaA_uBNeo5UOWg",
-      "topic": "startup"
-    },
-    {
-      "name": "NASA",
-      "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
-      "topic": "space"
-    },
-    {
-      "name": "BBC Learning English",
-      "id": "UCHaHD477h-FeBbVh9Sh7syA",
-      "topic": "english"
-    },
-    {
-      "name": "English with Lucy",
-      "id": "UCz4tgANd4yy8Oe0iXCdSWfA",
-      "topic": "english"
-    },
-    {
-      "name": "VOA Learning English",
-      "id": "UCKyTokYo0nK2OA-az-sDijA",
-      "topic": "english"
-    },
-    {
-      "name": "Vsauce",
-      "id": "UC6nSFpj9HTCZ5t-N3Rm3-HA",
-      "topic": "science"
-    },
-    {
-      "name": "Mark Rober",
-      "id": "UCY1kMZp36IQSyNx_9h4mpCg",
-      "topic": "science"
-    },
-    {
-      "name": "CGP Grey",
-      "id": "UC2C_jShtL725hvbm1arSV9w",
-      "topic": "history"
-    },
-    {
-      "name": "Johnny Harris",
-      "id": "UCmGSJVG3mCRXVOP4yZrU1Dw",
-      "topic": "history"
-    },
-    {
-      "name": "Wendover Productions",
-      "id": "UC9RM-iSvTu1uPJb8X5yp3EQ",
-      "topic": "tech"
-    },
-    {
-      "name": "Ali Abdaal",
-      "id": "UCoOae5nYA7VqaXzerajD0lg",
-      "topic": "brain"
-    },
-    {
-      "name": "Matt Wolfe",
-      "id": "UChpleBmo18P08aKCIgti38g",
-      "topic": "ai"
-    },
-    {
-      "name": "MKBHD",
-      "id": "UCBJycsmduvYEL83R_U4JriQ",
-      "topic": "tech"
-    },
-    {
-      "name": "ПостНаука",
-      "handle": "postnauka",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
-      "name": "SciOne",
-      "handle": "SciOne",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
-      "name": "Утопия Шоу",
-      "handle": "UtopiaShow",
-      "topic": "history",
-      "lang": "ru"
-    },
-    {
-      "name": "Физика от Побединского",
-      "handle": "pobedinsky",
-      "topic": "science",
-      "lang": "ru"
-    },
-    {
-      "name": "Wylsacom",
-      "handle": "Wylsacom",
-      "topic": "tech",
-      "lang": "ru"
-    },
-    {
-      "name": "Т—Ж",
-      "handle": "tinkoffjournal",
-      "topic": "save",
-      "lang": "ru"
-    },
-    {
-      "name": "Daily Dose Of Internet",
-      "id": "UCdC0An4ZPNr_YiFiYoVbwaw",
-      "topic": "fun"
-    },
-    {
-      "name": "Dude Perfect",
-      "id": "UCRijo3ddMTht_IHyNSNXpNQ",
-      "topic": "fun"
-    },
-    {
-      "name": "TED",
-      "id": "UCAuUUnT6oDeKwE6v1NGQxug",
-      "topic": "brain"
-    },
-    {
-      "name": "Dwarkesh Patel",
-      "id": "UCXl4i9dYBrFOabk0xGmbkRA",
-      "topic": "ai",
-      "podcast": true
-    },
-    {
-      "name": "Lex Fridman",
-      "id": "UCSHZKyawb77ixDdsGog4iWA",
-      "topic": "ai",
-      "podcast": true
-    },
-    {
-      "name": "Anthropic",
-      "id": "UCrDwWp7EBBv4NwvScIpBDOA",
-      "topic": "ai",
-      "podcast": true
-    },
-    {
-      "name": "Google DeepMind",
-      "id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
-      "topic": "ai",
-      "podcast": true
-    },
-    {
-      "name": "OpenAI",
-      "id": "UCXZCJLdBC09xxGZ6gcdrc6A",
-      "topic": "ai",
-      "podcast": true
-    },
-    {
-      "name": "All-In Podcast",
-      "handle": "theallinpod",
-      "topic": "startup",
-      "podcast": true
-    },
-    {
-      "name": "a16z",
-      "handle": "a16z",
-      "topic": "startup",
-      "podcast": true
-    },
-    {
-      "name": "No Priors",
-      "handle": "NoPriorsPodcast",
-      "topic": "ai",
-      "podcast": true
-    },
-    {
-      "name": "Huberman Lab",
-      "handle": "hubermanlab",
-      "topic": "health",
-      "podcast": true
-    },
-    {
-      "name": "The Diary Of A CEO",
-      "handle": "TheDiaryOfACEO",
-      "topic": "earn",
-      "podcast": true
-    },
-    {
-      "name": "Vox",
-      "handle": "Vox",
-      "topic": "history",
-      "podcast": true
-    },
-    {
-      "name": "The Economist",
-      "handle": "TheEconomist",
-      "topic": "history",
-      "podcast": true
-    },
-    {
-      "name": "Bloomberg Originals",
-      "handle": "business",
-      "topic": "earn",
-      "podcast": true
-    },
-    {
-      "name": "CNBC",
-      "handle": "CNBC",
-      "topic": "earn",
-      "podcast": true
-    },
-    {
-      "name": "Cleo Abram",
-      "handle": "CleoAbram",
-      "topic": "tech",
-      "podcast": true
-    },
-    {
-      "name": "Netflix Is A Joke",
-      "handle": "netflixisajoke",
-      "topic": "comedy",
-      "lang": "en"
-    },
-    {
-      "name": "Doctor Mike",
-      "handle": "DoctorMike",
-      "topic": "health",
-      "lang": "en"
-    },
-    {
-      "name": "What I've Learned",
-      "handle": "WhatIveLearned",
-      "topic": "food",
-      "lang": "en"
-    },
-    {
-      "name": "Joshua Weissman",
-      "handle": "JoshuaWeissman",
-      "topic": "cooking",
-      "lang": "en"
-    },
-    {
-      "name": "Nick DiGiovanni",
-      "handle": "NickDiGiovanni",
-      "topic": "cooking",
-      "lang": "en"
-    },
-    {
-      "name": "Орёл и решка",
-      "handle": "orelireshka",
-      "topic": "travel",
-      "lang": "ru"
-    },
-    {
-      "name": "Kara and Nate",
-      "handle": "karaandnate",
-      "topic": "travel",
-      "lang": "en"
-    },
-    {
-      "name": "Drew Binsky",
-      "handle": "drewbinsky",
-      "topic": "travel",
-      "lang": "en"
-    },
-    {
-      "name": "ESPN",
-      "handle": "ESPN",
-      "topic": "sport",
-      "lang": "en"
-    },
-    {
-      "name": "Jeff Nippard",
-      "handle": "JeffNippard",
-      "topic": "fitness",
-      "lang": "en"
-    },
-    {
-      "name": "Олимпийские игры",
-      "handle": "olympics",
-      "topic": "sport",
-      "lang": "en"
-    },
-    {
-      "name": "Кино Огонь",
-      "handle": "KinoOgon",
-      "topic": "film",
-      "lang": "ru"
-    },
-    {
-      "name": "Screen Junkies",
-      "handle": "screenjunkies",
-      "topic": "film",
-      "lang": "en"
-    },
-    {
-      "name": "Zach Choi ASMR",
-      "handle": "ZachChoi",
-      "topic": "mukbang",
-      "lang": "en"
-    },
-    {
-      "name": "Bayashi",
-      "handle": "BayashiTV_",
-      "topic": "mukbang",
-      "lang": "en"
-    },
-    {
-      "name": "Matt Stonie",
-      "handle": "MattStonie",
-      "topic": "mukbang",
-      "lang": "en"
-    },
-    {
-      "name": "Gordon Ramsay",
-      "handle": "gordonramsay",
-      "topic": "cooking",
-      "lang": "en"
-    },
-    {
-      "name": "ATHLEAN-X",
-      "handle": "athleanx",
-      "topic": "fitness",
-      "lang": "en"
-    },
-    {
-      "name": "B/R Football",
-      "handle": "brfootball",
-      "topic": "sport",
-      "lang": "en"
-    },
-    {
-      "name": "NBA",
-      "handle": "NBA",
-      "topic": "sport",
-      "lang": "en"
-    },
-    {
-      "name": "UFC",
-      "handle": "UFC",
-      "topic": "sport",
-      "lang": "en"
-    },
-    {
-      "name": "Doug DeMuro",
-      "handle": "DougDeMuro",
-      "topic": "cars",
-      "lang": "en"
-    },
-    {
-      "name": "Top Gear",
-      "handle": "TopGear",
-      "topic": "cars",
-      "lang": "en"
-    },
-    {
-      "name": "Асафьев Стас",
-      "handle": "AsafevStas",
-      "topic": "cars",
-      "lang": "ru"
-    },
-    {
-      "name": "IGN",
-      "handle": "IGN",
-      "topic": "gaming",
-      "lang": "en"
-    },
-    {
-      "name": "Куплинов",
-      "handle": "KuplinovPlay",
-      "topic": "gaming",
-      "lang": "ru"
-    },
-    {
-      "name": "Rick Beato",
-      "handle": "RickBeato",
-      "topic": "music",
-      "lang": "en"
-    },
-    {
-      "name": "Genius",
-      "handle": "Genius",
-      "topic": "music",
-      "lang": "en"
-    },
-    {
-      "name": "Graham Stephan",
-      "handle": "GrahamStephan",
-      "topic": "invest",
-      "lang": "en"
-    },
-    {
-      "name": "Andrei Jikh",
-      "handle": "AndreiJikh",
-      "topic": "invest",
-      "lang": "en"
-    },
-    {
-      "name": "Saturday Night Live",
-      "handle": "SaturdayNightLive",
-      "topic": "comedy",
-      "lang": "en"
-    },
-    {
-      "name": "Key & Peele",
-      "handle": "KeyAndPeele",
-      "topic": "comedy",
-      "lang": "en"
-    },
-    {
-      "name": "Mark Wiens",
-      "handle": "MarkWiens",
-      "topic": "travel",
-      "lang": "en"
-    },
-    {
-      "name": "Netflix",
-      "handle": "Netflix",
-      "topic": "film",
-      "lang": "en"
-    },
-    {
-      "name": "Mike Chen (Strictly Dumpling)",
-      "handle": "StrictlyDumpling",
-      "topic": "mukbang",
-      "lang": "en"
-    },
-    {
-      "name": "Best Ever Food Review Show",
-      "handle": "BestEverFoodReviewShow",
-      "topic": "mukbang",
-      "lang": "en"
-    },
-    {
-      "name": "Jamie Oliver",
-      "handle": "JamieOliver",
-      "topic": "cooking",
-      "lang": "en"
-    },
-    {
-      "name": "Andy Cooks",
-      "handle": "andy_cooks",
-      "topic": "cooking",
-      "lang": "en"
-    },
-    {
-      "name": "Mind Pump TV",
-      "handle": "MindPumpTV",
-      "topic": "fitness",
-      "lang": "en"
-    },
-    {
-      "name": "Renaissance Periodization",
-      "handle": "RenaissancePeriodization",
-      "topic": "fitness",
-      "lang": "en"
-    },
-    {
-      "name": "Chloe Ting",
-      "handle": "ChloeTing",
-      "topic": "fitness",
-      "lang": "en"
-    },
-    {
-      "name": "Smosh",
-      "handle": "smosh",
-      "topic": "fun",
-      "lang": "en"
-    }
-  ],
-  "rss": [
-    {
-      "name": "The Verge AI",
-      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-      "topic": "ai"
-    },
-    {
-      "name": "TechCrunch AI",
-      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
-      "topic": "ai"
-    },
-    {
-      "name": "Хабр: ИИ",
-      "url": "https://habr.com/ru/rss/hub/artificial_intelligence/all/?fl=ru",
-      "topic": "ai"
-    },
-    {
-      "name": "Hacker News",
-      "url": "https://hnrss.org/frontpage?points=300",
-      "topic": "tech"
-    },
-    {
-      "name": "TechCrunch Startups",
-      "url": "https://techcrunch.com/category/startups/feed/",
-      "topic": "startup"
-    },
-    {
-      "name": "ScienceDaily",
-      "url": "https://www.sciencedaily.com/rss/top/science.xml",
-      "topic": "science"
-    },
-    {
-      "name": "NASA",
-      "url": "https://www.nasa.gov/news-release/feed/",
-      "topic": "space"
-    },
-    {
-      "name": "Psychology Today",
-      "url": "https://www.psychologytoday.com/us/front/feed",
-      "topic": "psy"
-    }
-  ],
-  "telegram": [
-    {
-      "name": "Сиолошная",
-      "channel": "seeallochnaya",
-      "topic": "ai"
-    },
-    {
-      "name": "эйай ньюз",
-      "channel": "ai_newz",
-      "topic": "ai"
-    },
-    {
-      "name": "Denis Sexy IT",
-      "channel": "denissexy",
-      "topic": "ai"
-    },
-    {
-      "name": "gonzo-обзоры ML",
-      "channel": "gonzo_ML",
-      "topic": "ai"
-    },
-    {
-      "name": "Data Secrets",
-      "channel": "data_secrets",
-      "topic": "ai"
-    },
-    {
-      "name": "Addmeto",
-      "channel": "addmeto",
-      "topic": "tech"
-    },
-    {
-      "name": "TechSparks",
-      "channel": "techsparks",
-      "topic": "tech"
-    },
-    {
-      "name": "N + 1",
-      "channel": "nplusone",
-      "topic": "science"
-    },
-    {
-      "name": "ПостНаука",
-      "channel": "postnauka",
-      "topic": "science"
-    },
-    {
-      "name": "Наука и техника",
-      "channel": "naukatehnika",
-      "topic": "science"
-    },
-    {
-      "name": "vc.ru",
-      "channel": "vcnews",
-      "topic": "startup"
-    },
-    {
-      "name": "Т—Ж",
-      "channel": "tinkoffjournal",
-      "topic": "save"
-    }
-  ]
+ "_comment": "Источники ленты. youtube: id канала (UC...). rss: адрес RSS/Atom-ленты. topic: ключ темы из приложения. Сломанный источник просто пропускается. telegram: открытый канал, поле channel — его имя без @.",
+ "youtube": [
+  {
+   "name": "Two Minute Papers",
+   "id": "UCbfYPyITQ-7l4upoX8nvctg",
+   "topic": "ai"
+  },
+  {
+   "name": "AI Explained",
+   "id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
+   "topic": "ai"
+  },
+  {
+   "name": "Andrej Karpathy",
+   "id": "UCXUPKJO5MZQN11PqgIvyuvQ",
+   "topic": "ai"
+  },
+  {
+   "name": "Fireship",
+   "id": "UCsBjURrPoezykLs9EqgamOA",
+   "topic": "code"
+  },
+  {
+   "name": "3Blue1Brown",
+   "id": "UCYO_jab_esuFRV4b17AJtAw",
+   "topic": "science"
+  },
+  {
+   "name": "Veritasium",
+   "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
+   "topic": "science"
+  },
+  {
+   "name": "Kurzgesagt",
+   "id": "UCsXVk37bltHxD1rDPwtNM8Q",
+   "topic": "science"
+  },
+  {
+   "name": "TED-Ed",
+   "id": "UCsooa4yRKGN_zEE8iknghZA",
+   "topic": "brain"
+  },
+  {
+   "name": "Y Combinator",
+   "id": "UCcefcZRL2oaA_uBNeo5UOWg",
+   "topic": "startup"
+  },
+  {
+   "name": "NASA",
+   "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+   "topic": "space"
+  },
+  {
+   "name": "BBC Learning English",
+   "id": "UCHaHD477h-FeBbVh9Sh7syA",
+   "topic": "english"
+  },
+  {
+   "name": "English with Lucy",
+   "id": "UCz4tgANd4yy8Oe0iXCdSWfA",
+   "topic": "english"
+  },
+  {
+   "name": "VOA Learning English",
+   "id": "UCKyTokYo0nK2OA-az-sDijA",
+   "topic": "english"
+  },
+  {
+   "name": "Vsauce",
+   "id": "UC6nSFpj9HTCZ5t-N3Rm3-HA",
+   "topic": "science"
+  },
+  {
+   "name": "Mark Rober",
+   "id": "UCY1kMZp36IQSyNx_9h4mpCg",
+   "topic": "science"
+  },
+  {
+   "name": "CGP Grey",
+   "id": "UC2C_jShtL725hvbm1arSV9w",
+   "topic": "history"
+  },
+  {
+   "name": "Johnny Harris",
+   "id": "UCmGSJVG3mCRXVOP4yZrU1Dw",
+   "topic": "history"
+  },
+  {
+   "name": "Wendover Productions",
+   "id": "UC9RM-iSvTu1uPJb8X5yp3EQ",
+   "topic": "tech"
+  },
+  {
+   "name": "Ali Abdaal",
+   "id": "UCoOae5nYA7VqaXzerajD0lg",
+   "topic": "brain"
+  },
+  {
+   "name": "Matt Wolfe",
+   "id": "UChpleBmo18P08aKCIgti38g",
+   "topic": "ai"
+  },
+  {
+   "name": "MKBHD",
+   "id": "UCBJycsmduvYEL83R_U4JriQ",
+   "topic": "tech"
+  },
+  {
+   "name": "ПостНаука",
+   "handle": "postnauka",
+   "topic": "science",
+   "lang": "ru"
+  },
+  {
+   "name": "SciOne",
+   "handle": "SciOne",
+   "topic": "science",
+   "lang": "ru"
+  },
+  {
+   "name": "Утопия Шоу",
+   "handle": "UtopiaShow",
+   "topic": "history",
+   "lang": "ru"
+  },
+  {
+   "name": "Физика от Побединского",
+   "handle": "pobedinsky",
+   "topic": "science",
+   "lang": "ru"
+  },
+  {
+   "name": "Wylsacom",
+   "handle": "Wylsacom",
+   "topic": "tech",
+   "lang": "ru"
+  },
+  {
+   "name": "Т—Ж",
+   "handle": "tinkoffjournal",
+   "topic": "save",
+   "lang": "ru"
+  },
+  {
+   "name": "Daily Dose Of Internet",
+   "id": "UCdC0An4ZPNr_YiFiYoVbwaw",
+   "topic": "fun"
+  },
+  {
+   "name": "Dude Perfect",
+   "id": "UCRijo3ddMTht_IHyNSNXpNQ",
+   "topic": "fun"
+  },
+  {
+   "name": "TED",
+   "id": "UCAuUUnT6oDeKwE6v1NGQxug",
+   "topic": "brain"
+  },
+  {
+   "name": "Dwarkesh Patel",
+   "id": "UCXl4i9dYBrFOabk0xGmbkRA",
+   "topic": "ai",
+   "podcast": true
+  },
+  {
+   "name": "Lex Fridman",
+   "id": "UCSHZKyawb77ixDdsGog4iWA",
+   "topic": "ai",
+   "podcast": true
+  },
+  {
+   "name": "Anthropic",
+   "id": "UCrDwWp7EBBv4NwvScIpBDOA",
+   "topic": "ai",
+   "podcast": true
+  },
+  {
+   "name": "Google DeepMind",
+   "id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+   "topic": "ai",
+   "podcast": true
+  },
+  {
+   "name": "OpenAI",
+   "id": "UCXZCJLdBC09xxGZ6gcdrc6A",
+   "topic": "ai",
+   "podcast": true
+  },
+  {
+   "name": "All-In Podcast",
+   "handle": "theallinpod",
+   "topic": "startup",
+   "podcast": true
+  },
+  {
+   "name": "a16z",
+   "handle": "a16z",
+   "topic": "startup",
+   "podcast": true
+  },
+  {
+   "name": "No Priors",
+   "handle": "NoPriorsPodcast",
+   "topic": "ai",
+   "podcast": true
+  },
+  {
+   "name": "Huberman Lab",
+   "handle": "hubermanlab",
+   "topic": "health",
+   "podcast": true
+  },
+  {
+   "name": "The Diary Of A CEO",
+   "handle": "TheDiaryOfACEO",
+   "topic": "earn",
+   "podcast": true
+  },
+  {
+   "name": "Vox",
+   "handle": "Vox",
+   "topic": "history",
+   "podcast": true
+  },
+  {
+   "name": "The Economist",
+   "handle": "TheEconomist",
+   "topic": "history",
+   "podcast": true
+  },
+  {
+   "name": "Bloomberg Originals",
+   "handle": "business",
+   "topic": "earn",
+   "podcast": true
+  },
+  {
+   "name": "CNBC",
+   "handle": "CNBC",
+   "topic": "earn",
+   "podcast": true
+  },
+  {
+   "name": "Cleo Abram",
+   "handle": "CleoAbram",
+   "topic": "tech",
+   "podcast": true
+  },
+  {
+   "name": "Netflix Is A Joke",
+   "handle": "netflixisajoke",
+   "topic": "comedy",
+   "lang": "en"
+  },
+  {
+   "name": "Doctor Mike",
+   "handle": "DoctorMike",
+   "topic": "health",
+   "lang": "en"
+  },
+  {
+   "name": "What I've Learned",
+   "handle": "WhatIveLearned",
+   "topic": "food",
+   "lang": "en"
+  },
+  {
+   "name": "Joshua Weissman",
+   "handle": "JoshuaWeissman",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Nick DiGiovanni",
+   "handle": "NickDiGiovanni",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Орёл и решка",
+   "handle": "orelireshka",
+   "topic": "travel",
+   "lang": "ru"
+  },
+  {
+   "name": "Kara and Nate",
+   "handle": "karaandnate",
+   "topic": "travel",
+   "lang": "en"
+  },
+  {
+   "name": "Drew Binsky",
+   "handle": "drewbinsky",
+   "topic": "travel",
+   "lang": "en"
+  },
+  {
+   "name": "ESPN",
+   "handle": "ESPN",
+   "topic": "sport",
+   "lang": "en"
+  },
+  {
+   "name": "Jeff Nippard",
+   "handle": "JeffNippard",
+   "topic": "fitness",
+   "lang": "en"
+  },
+  {
+   "name": "Олимпийские игры",
+   "handle": "olympics",
+   "topic": "sport",
+   "lang": "en"
+  },
+  {
+   "name": "Кино Огонь",
+   "handle": "KinoOgon",
+   "topic": "film",
+   "lang": "ru"
+  },
+  {
+   "name": "Screen Junkies",
+   "handle": "screenjunkies",
+   "topic": "film",
+   "lang": "en"
+  },
+  {
+   "name": "Zach Choi ASMR",
+   "handle": "ZachChoi",
+   "topic": "mukbang",
+   "lang": "en"
+  },
+  {
+   "name": "Bayashi",
+   "handle": "BayashiTV_",
+   "topic": "mukbang",
+   "lang": "en"
+  },
+  {
+   "name": "Matt Stonie",
+   "handle": "MattStonie",
+   "topic": "mukbang",
+   "lang": "en"
+  },
+  {
+   "name": "Gordon Ramsay",
+   "handle": "gordonramsay",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "ATHLEAN-X",
+   "handle": "athleanx",
+   "topic": "fitness",
+   "lang": "en"
+  },
+  {
+   "name": "B/R Football",
+   "handle": "brfootball",
+   "topic": "sport",
+   "lang": "en"
+  },
+  {
+   "name": "NBA",
+   "handle": "NBA",
+   "topic": "sport",
+   "lang": "en"
+  },
+  {
+   "name": "UFC",
+   "handle": "UFC",
+   "topic": "sport",
+   "lang": "en"
+  },
+  {
+   "name": "Doug DeMuro",
+   "handle": "DougDeMuro",
+   "topic": "cars",
+   "lang": "en"
+  },
+  {
+   "name": "Top Gear",
+   "handle": "TopGear",
+   "topic": "cars",
+   "lang": "en"
+  },
+  {
+   "name": "Асафьев Стас",
+   "handle": "AsafevStas",
+   "topic": "cars",
+   "lang": "ru"
+  },
+  {
+   "name": "IGN",
+   "handle": "IGN",
+   "topic": "gaming",
+   "lang": "en"
+  },
+  {
+   "name": "Куплинов",
+   "handle": "KuplinovPlay",
+   "topic": "gaming",
+   "lang": "ru"
+  },
+  {
+   "name": "Rick Beato",
+   "handle": "RickBeato",
+   "topic": "music",
+   "lang": "en"
+  },
+  {
+   "name": "Genius",
+   "handle": "Genius",
+   "topic": "music",
+   "lang": "en"
+  },
+  {
+   "name": "Graham Stephan",
+   "handle": "GrahamStephan",
+   "topic": "invest",
+   "lang": "en"
+  },
+  {
+   "name": "Andrei Jikh",
+   "handle": "AndreiJikh",
+   "topic": "invest",
+   "lang": "en"
+  },
+  {
+   "name": "Saturday Night Live",
+   "handle": "SaturdayNightLive",
+   "topic": "comedy",
+   "lang": "en"
+  },
+  {
+   "name": "Key & Peele",
+   "handle": "KeyAndPeele",
+   "topic": "comedy",
+   "lang": "en"
+  },
+  {
+   "name": "Mark Wiens",
+   "handle": "MarkWiens",
+   "topic": "travel",
+   "lang": "en"
+  },
+  {
+   "name": "Netflix",
+   "handle": "Netflix",
+   "topic": "film",
+   "lang": "en"
+  },
+  {
+   "name": "Mike Chen (Strictly Dumpling)",
+   "handle": "StrictlyDumpling",
+   "topic": "mukbang",
+   "lang": "en"
+  },
+  {
+   "name": "Best Ever Food Review Show",
+   "handle": "BestEverFoodReviewShow",
+   "topic": "mukbang",
+   "lang": "en"
+  },
+  {
+   "name": "Jamie Oliver",
+   "handle": "JamieOliver",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Andy Cooks",
+   "handle": "andy_cooks",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Mind Pump TV",
+   "handle": "MindPumpTV",
+   "topic": "fitness",
+   "lang": "en"
+  },
+  {
+   "name": "Renaissance Periodization",
+   "handle": "RenaissancePeriodization",
+   "topic": "fitness",
+   "lang": "en"
+  },
+  {
+   "name": "Chloe Ting",
+   "handle": "ChloeTing",
+   "topic": "fitness",
+   "lang": "en"
+  },
+  {
+   "name": "Smosh",
+   "handle": "smosh",
+   "topic": "fun",
+   "lang": "en"
+  },
+  {
+   "name": "вДудь",
+   "handle": "vdud",
+   "topic": "startup",
+   "lang": "ru"
+  },
+  {
+   "name": "Варламов",
+   "handle": "varlamov",
+   "topic": "history",
+   "lang": "ru"
+  },
+  {
+   "name": "AlexGyver",
+   "handle": "AlexGyverShow",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Редакция",
+   "handle": "redakciya",
+   "topic": "history",
+   "lang": "ru"
+  },
+  {
+   "name": "Что было дальше?",
+   "handle": "chtobylodalshe",
+   "topic": "comedy",
+   "lang": "ru"
+  },
+  {
+   "name": "Мастерская Настроения",
+   "handle": "MasterskayaNastroeniya",
+   "topic": "science",
+   "lang": "ru"
+  },
+  {
+   "name": "Объясняем",
+   "handle": "obyasnyaem",
+   "topic": "science",
+   "lang": "ru"
+  },
+  {
+   "name": "Droider Show",
+   "handle": "DroiderShow",
+   "topic": "tech",
+   "lang": "ru"
+  },
+  {
+   "name": "Хайтек",
+   "handle": "hi-tech_mail",
+   "topic": "tech",
+   "lang": "ru"
+  },
+  {
+   "name": "Мозговой штурм",
+   "handle": "brainstorm",
+   "topic": "brain",
+   "lang": "ru"
+  },
+  {
+   "name": "Борис Цацулин",
+   "handle": "tsatsulin",
+   "topic": "cars",
+   "lang": "ru"
+  },
+  {
+   "name": "Лаборатория Гимонди",
+   "handle": "gimondi",
+   "topic": "science",
+   "lang": "ru"
+  },
+  {
+   "name": "Обед бесплатно",
+   "handle": "obedbesplatno",
+   "topic": "cooking",
+   "lang": "ru"
+  },
+  {
+   "name": "Бородатый повар",
+   "handle": "borodatiypovar",
+   "topic": "cooking",
+   "lang": "ru"
+  },
+  {
+   "name": "Сергей Бадюк",
+   "handle": "badyuk",
+   "topic": "fitness",
+   "lang": "ru"
+  },
+  {
+   "name": "Мухтар Гусенгаджиев",
+   "handle": "mukhtargusengadzhiev",
+   "topic": "fitness",
+   "lang": "ru"
+  },
+  {
+   "name": "Сыендук",
+   "handle": "syenduk",
+   "topic": "gaming",
+   "lang": "ru"
+  },
+  {
+   "name": "Обычный Парень",
+   "handle": "ObichniyParen",
+   "topic": "fun",
+   "lang": "ru"
+  },
+  {
+   "name": "Stand-Up Club #1",
+   "handle": "StandUpClub1",
+   "topic": "comedy",
+   "lang": "ru"
+  },
+  {
+   "name": "Импровизация",
+   "handle": "improvizaciya",
+   "topic": "comedy",
+   "lang": "ru"
+  },
+  {
+   "name": "Сыграй мне",
+   "handle": "PROSTO_PIONER",
+   "topic": "music",
+   "lang": "ru"
+  },
+  {
+   "name": "Блог Ильи Мэддисона",
+   "handle": "maddyson",
+   "topic": "gaming",
+   "lang": "ru"
+  },
+  {
+   "name": "Жиза",
+   "handle": "zhiza",
+   "topic": "fun",
+   "lang": "ru"
+  },
+  {
+   "name": "РБК",
+   "handle": "tvrbc",
+   "topic": "earn",
+   "lang": "ru"
+  }
+ ],
+ "rss": [
+  {
+   "name": "The Verge AI",
+   "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+   "topic": "ai"
+  },
+  {
+   "name": "TechCrunch AI",
+   "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+   "topic": "ai"
+  },
+  {
+   "name": "Хабр: ИИ",
+   "url": "https://habr.com/ru/rss/hub/artificial_intelligence/all/?fl=ru",
+   "topic": "ai"
+  },
+  {
+   "name": "Hacker News",
+   "url": "https://hnrss.org/frontpage?points=300",
+   "topic": "tech"
+  },
+  {
+   "name": "TechCrunch Startups",
+   "url": "https://techcrunch.com/category/startups/feed/",
+   "topic": "startup"
+  },
+  {
+   "name": "ScienceDaily",
+   "url": "https://www.sciencedaily.com/rss/top/science.xml",
+   "topic": "science"
+  },
+  {
+   "name": "NASA",
+   "url": "https://www.nasa.gov/news-release/feed/",
+   "topic": "space"
+  },
+  {
+   "name": "Psychology Today",
+   "url": "https://www.psychologytoday.com/us/front/feed",
+   "topic": "psy"
+  }
+ ],
+ "telegram": [
+  {
+   "name": "Сиолошная",
+   "channel": "seeallochnaya",
+   "topic": "ai"
+  },
+  {
+   "name": "эйай ньюз",
+   "channel": "ai_newz",
+   "topic": "ai"
+  },
+  {
+   "name": "Denis Sexy IT",
+   "channel": "denissexy",
+   "topic": "ai"
+  },
+  {
+   "name": "gonzo-обзоры ML",
+   "channel": "gonzo_ML",
+   "topic": "ai"
+  },
+  {
+   "name": "Data Secrets",
+   "channel": "data_secrets",
+   "topic": "ai"
+  },
+  {
+   "name": "Addmeto",
+   "channel": "addmeto",
+   "topic": "tech"
+  },
+  {
+   "name": "TechSparks",
+   "channel": "techsparks",
+   "topic": "tech"
+  },
+  {
+   "name": "N + 1",
+   "channel": "nplusone",
+   "topic": "science"
+  },
+  {
+   "name": "ПостНаука",
+   "channel": "postnauka",
+   "topic": "science"
+  },
+  {
+   "name": "Наука и техника",
+   "channel": "naukatehnika",
+   "topic": "science"
+  },
+  {
+   "name": "vc.ru",
+   "channel": "vcnews",
+   "topic": "startup"
+  },
+  {
+   "name": "Т—Ж",
+   "channel": "tinkoffjournal",
+   "topic": "save"
+  }
+ ]
 }
