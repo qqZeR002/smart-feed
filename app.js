@@ -94,6 +94,7 @@ function score(it){
   for(const f of P.formats)if((FMT_KIND[f]||[]).includes(it.kind))v+=1.5;
   // любимые авторы и похожие на них (всё считается только на этом устройстве)
   const ch=it.source_title;if(ch&&P.chW){const w=P.chW[ch];if(w!=null)v+=Math.max(-6,Math.min(8,w))*.9;else v+=simAuthor(ch)}
+  v+=wishBoost(it);
   if(P.disliked.some(d=>d.id===it.id))v-=100;
   return v;
 }
@@ -122,9 +123,24 @@ function arrange(list){
   return out;
 }
 const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title)||(k==="english"&&((it.kind==="video"&&(it.lang||"en")!=="ru"&&it.topic!=="fun")||!!it.en));
+/* ---------- поиск (на устройстве) и вишлист ---------- */
+let sq="";
+const SYN=[[/антропик|anthropic|клод|claude/,"anthropic|антропик|claude|клод|амоде"],[/амоде|amodei|дарио/,"амоде|amodei|anthropic"],[/\bсео\b|\bceo\b|гендир|глав[аы]|основател/,"ceo|глава|основател|гендиректор|сео"],
+ [/openai|опенаи|чатгпт|chatgpt|альтман|altman/,"openai|chatgpt|gpt|альтман|altman"],[/маск|musk|tesla|тесла|spacex/,"маск|musk|tesla|spacex|тесл"],[/интервью|подкаст|interview|podcast/,"интервью|подкаст|разговор|interview|podcast|беседа"],
+ [/космос|space|nasa|наса/,"космос|космич|nasa|вселен|планет|звёзд|space"],[/деньг|финанс|money/,"деньг|финанс|доход|бюджет|инвест|money"]];
+const QSTOP=new Set("про как что это для или где когда видео ролик статья статьи ролики видосы покажи найди хочу the and about with".split(" "));
+function qTerms(q){q=q.toLowerCase();const ws=(q.match(/[a-zа-яё0-9]{2,}/gi)||[]).filter(w=>!QSTOP.has(w));const groups=ws.map(w=>{const st=w.length>5?w.slice(0,w.length-2):w;return new RegExp(st.replace(/[^a-zа-яё0-9]/gi,""),"i")});
+  for(const[re,alt]of SYN)if(re.test(q))groups.push(new RegExp(alt,"i"));for(const[n]of INTS)if(INTRE[n].test(" "+q+" "))groups.push(INTRE[n]);return groups}
+function searchScore(it,G){if(!G.length)return 0;const T=(it.title||"")+" "+(it.en_title||""),B=(it.body||"")+" "+(it.more||"")+" "+(it.hook||""),X=(it.tags||[]).join(" ")+" "+(it.source_title||"")+" "+(TOPICS[it.topic]?.n||"");
+  let v=0,hit=0,strong=0,hasStrong=0;for(const g of G){const weak=WEAK.test(g.source);if(!weak)hasStrong=1;let h=0;if(g.test(T)){v+=3;h=1}if(g.test(X)){v+=2;h=1}if(g.test(B)){v+=1;h=1}hit+=h;if(h&&!weak)strong++}
+  if(hasStrong&&!strong)return 0;return hit>=Math.min(2,G.length)?v+hit*2:0}
+const WEAK=/^(интерв|подка|разгов|ceo|глав|сео|ролик|видео|стат|новост)/;
+function searchList(q){const G=qTerms(q);return ALL.filter(it=>!P.disliked.some(d=>d.id===it.id)).map(it=>[searchScore(it,G),it]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+function wishBoost(it){if(!P.wish?.length)return 0;let v=0;for(const w of P.wish){const G=w.G||(w.G=qTerms(w.q));if(searchScore(it,G)>=6)v+=4}return Math.min(8,v)}
 function pass(it){const on=topicsOn();if(P.disliked.some(d=>d.id===it.id))return false;if(filter==="saved")return !!P.saves[it.id];return !seen.has(it.id)&&(filter==="for"?(it.topic==="fun"||on.some(k=>k!=="english"&&inT(it,k))||(on.includes("english")&&it.topic==="english")):inT(it,filter))}
 function buildOrder(){
   sPos=new Map();
+  if(filter==="search")return withVideos(searchList(sq).slice(0,120));
   const on=new Set(topicsOn());
   let pool=ALL.filter(pass);
   if(filter!=="for")return sprinkle(withVideos(arrange(pool)),[]);
@@ -234,6 +250,9 @@ function cardHTML(it){
   <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
 function endHTML(){
+  if(filter==="search"){const n=order.length;
+    return `<article class="card end" id="endCard"><h2>${n?"Это всё, что нашлось":"Пока ничего не нашёл"}</h2><p>По запросу «${esc(sq)}» ${n?`нашлось ${n}`:"в ленте пока нет карточек"}. Я добавил запрос в твой вишлист: как только похожие ролики и статьи появятся, они встанут в ленту «Для тебя» повыше.</p>
+    ${(P.wish||[]).length?`<p class="meta">Вишлист: ${(P.wish||[]).map(w=>"«"+esc(w.q)+"»").join(", ")}</p>`:""}<button class="btn" data-a="home">В ленту</button><button class="btn ghost" data-a="clrwish">Очистить вишлист</button></article>`}
   const nm=filter==="saved";
   const next="";
   if(!nm)return `<article class="card end" id="endCard"><h2>Ты посмотрел всё новое</h2><p>Уже прочитанное я не повторяю. Свежая порция приходит раз в день, утром. Можно заглянуть в другие ленты сверху.</p><button class="btn" data-a="reload">Проверить новое</button><button class="btn ghost" data-a="replay">Повторить квизы</button></article>`;
@@ -250,7 +269,7 @@ function render(){
 /* бесконечная лента без повторов: когда в своих темах всё просмотрено, добираем непросмотренное из соседних тем.
    Уже прочитанное не повторяем. Новое приходит раз в день. */
 function refill(){
-  if(filter==="saved")return;
+  if(filter==="saved"||filter==="search")return;
   const inOrder=new Set(order.map(x=>x.id));
   const extra=ALL.filter(it=>!inOrder.has(it.id)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id))
     .sort((a,b)=>score(b)-score(a)).slice(0,30).map(x=>Object.assign({},x,{nb:1}));
@@ -258,14 +277,14 @@ function refill(){
 }
 function more(){
   const end=$("endCard");if(!end)return;
-  if(shown>=order.length&&filter!=="saved")refill();
+  if(shown>=order.length&&filter!=="saved"&&filter!=="search")refill();
   const chunk=order.slice(shown,shown+PAGE);shown+=chunk.length;
   end.insertAdjacentHTML("beforebegin",chunk.map(cardHTML).join(""));
   document.querySelectorAll("#feed .card[data-id]:not([data-o])").forEach(c=>{c.dataset.o=1;io.observe(c)});
 }
 function chips(){
   const ks=Object.keys(TOPICS).sort((a,b)=>(P.topics.includes(b)-P.topics.includes(a))||(score({topic:b})-score({topic:a})));
-  const all=[["for","Для тебя"],...ks.map(k=>[k,TOPICS[k].n]),["saved","Сохранённое и книги"]];
+  const all=[...(filter==="search"?[["search","Поиск: "+sq.slice(0,24)]]:[]),["for","Для тебя"],...ks.map(k=>[k,TOPICS[k].n]),["saved","Сохранённое и книги"]];
   $("chips").innerHTML=all.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${esc(n)}</button>`).join("");
 }
 const cards=()=>[...document.querySelectorAll("#feed .card")];
@@ -342,11 +361,14 @@ $("snd").onclick=()=>{soundOn=!soundOn;LS.set("sf.sound",soundOn);drawSnd();for(
 
 /* ---------- что сейчас на экране: время чтения, автоплей, подгрузка ---------- */
 let activeCard=null,dwell=null;
-function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id);if(it&&sec>10){P.score[it.topic]=(P.score[it.topic]||0)+Math.min(.6,sec/60);if(it.kind==="video"&&it.source_title){P.chW=P.chW||{};P.chW[it.source_title]=(P.chW[it.source_title]||0)+Math.min(1,sec/90);simCache.clear()}save()}dwell=null}
+function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id);
+  // видео: какую часть досмотрел. Досмотрел почти до конца — плюс автору и теме, пролистал в первые секунды — небольшой минус
+  try{const p=dwell.card&&players.get(dwell.card);if(it&&p&&p.getDuration){const d=p.getDuration()||0,t=p.getCurrentTime()||0;if(d>0){const fr=t/d;P.chW=P.chW||{};const ch=it.source_title;
+    const dv=fr>=.8?1.5:fr>=.5?.7:(sec<4?-.4:0);if(ch&&dv){P.chW[ch]=(P.chW[ch]||0)+dv;simCache.clear()}P.score[it.topic]=(P.score[it.topic]||0)+dv*.4;for(const g of it.tags||[]){const k=g.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+dv*.3}}}}catch{}if(it&&sec>10){P.score[it.topic]=(P.score[it.topic]||0)+Math.min(.6,sec/60);if(it.kind==="video"&&it.source_title){P.chW=P.chW||{};P.chW[it.source_title]=(P.chW[it.source_title]||0)+Math.min(1,sec/90);simCache.clear()}save()}dwell=null}
 const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
-    activeCard=card;leave();dwell={id,t:Date.now()};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
+    activeCard=card;leave();dwell={id,t:Date.now(),card};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
     if(card.classList.contains("vid"))startVideo(card);
     // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
     const list=cards(),i=list.indexOf(card),nx=list.slice(i+1,i+3).find(c=>c.classList.contains("vid"));
@@ -367,6 +389,8 @@ $("feed").addEventListener("click",e=>{
   if(a==="reload")return loadFeed(true);
   if(a==="replay"){const qs=ALL.filter(x=>x.kind==="quiz");qs.forEach(q=>seen.delete(q.id));filter="for";order=arrange(qs.slice());shown=0;$("feed").innerHTML=endHTML();more();return}
   if(a==="game"){window.openGame?.(card.dataset.g);return}
+  if(a==="home"){filter="for";chips();render();return}
+  if(a==="clrwish"){P.wish=[];save();toast("Вишлист очищен");return}
   if(!it)return;
   if(a==="tr"){const en=card.querySelector(".lang-en"),ru=card.querySelector(".lang-ru");const show=ru.hidden;ru.hidden=!show;en.hidden=show;b.textContent=show?"Показать оригинал":"Перевод на русский";return}
   if(a==="desc"){const sh=card.querySelector(".dsc");if(sh)sh.hidden=false;return}
@@ -387,6 +411,12 @@ $("feed").addEventListener("click",e=>{
     bump(it,.3);save();
   }
 });
+function doSearch(q){q=q.trim().slice(0,80);if(!q)return;sq=q;filter="search";
+  P.wish=(P.wish||[]).filter(w=>w.q.toLowerCase()!==q.toLowerCase());P.wish.unshift({q,t:Date.now()});P.wish=P.wish.slice(0,20).map(({q,t})=>({q,t}));save();
+  $("sbar").hidden=true;chips();render();const n=order.length;toast(n?`Нашлось: ${n}`:"Пока ничего, добавил в вишлист")}
+$("srch").onclick=()=>{const b=$("sbar");b.hidden=!b.hidden;if(!b.hidden){$("sq").value=sq;$("sq").focus()}};
+$("sq").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch(e.target.value);if(e.key==="Escape")$("sbar").hidden=true});
+$("sgo").onclick=()=>doSearch($("sq").value);
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;chips();render();b.scrollIntoView({inline:"center",block:"nearest"})});
 addEventListener("keydown",e=>{if($("onb").classList.contains("on")||/TEXTAREA|INPUT/.test(e.target.tagName))return;const f=$("feed");if(e.key==="ArrowDown"){e.preventDefault();f.scrollTo({top:(cur()+1)*f.clientHeight,behavior:"smooth"})}if(e.key==="ArrowUp"){e.preventDefault();f.scrollTo({top:Math.max(0,cur()-1)*f.clientHeight,behavior:"smooth"})}});
 $("feed").addEventListener("scroll",()=>{$("hint").style.opacity=0},{once:true,passive:true});

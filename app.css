@@ -249,3 +249,9 @@ textarea{min-height:110px;resize:vertical}
 .top{background:linear-gradient(#000d 60%,#0000)}
 .card.ext .seekw{display:none}.card.ext .vbox{bottom:118px}
 .pf{position:absolute;left:12px;top:66px;z-index:3;font-size:11px;font-weight:700;background:#000a;border-radius:99px;padding:3px 9px}
+/* поиск */
+.sbar{position:absolute;left:0;right:0;top:62px;z-index:8;display:flex;gap:8px;padding:8px 12px;background:#000e;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sbar[hidden]{display:none}
+.sbar input{flex:1;min-width:0;border:1px solid var(--line);background:#ffffff12;color:var(--ink);border-radius:99px;padding:10px 16px;font-size:16px}
+.sbar .btn{padding:10px 18px;min-height:0}
+.top .ib{width:40px;height:40px}
