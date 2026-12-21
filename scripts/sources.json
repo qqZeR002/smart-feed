@@ -614,12 +614,6 @@
    "lang": "en"
   },
   {
-   "name": "Babish",
-   "handle": "babishculinaryuniverse",
-   "topic": "cooking",
-   "lang": "en"
-  },
-  {
    "name": "Bon Appétit",
    "handle": "bonappetit",
    "topic": "cooking",
@@ -692,21 +686,9 @@
    "lang": "en"
   },
   {
-   "name": "Мишин Учит",
-   "handle": "mishinuchit",
-   "topic": "save",
-   "lang": "ru"
-  },
-  {
    "name": "Сергей Минаев",
    "handle": "minaevlive",
    "topic": "history",
-   "lang": "ru"
-  },
-  {
-   "name": "Ностальгирующий критик",
-   "handle": "NostalgiaCriticRu",
-   "topic": "film",
    "lang": "ru"
   }
  ],
