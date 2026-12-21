@@ -80,7 +80,8 @@ function arrange(list){
   const day=t=>Math.floor((t||0)/864e5);
   list.sort((a,b)=>(seen.has(a.id)-seen.has(b.id))||(day(b.ts)-day(a.ts))||(score(b)-score(a))||((b.ts||0)-(a.ts||0)));
   const out=[],used=new Set();
-  for(const it of list){if(used.has(it.id))continue;
+  const ids=new Set(list.map(x=>x.id));
+  for(const it of list){if(used.has(it.id)||(it.related&&ids.has(it.related)&&!used.has(it.related)))continue;
     // серия: связанные карточки подряд (книга → применение → квиз; новость → квиз по ней)
     const grp=it.series?list.filter(x=>x.series===it.series&&x.topic===it.topic):[it,...list.filter(x=>x.related===it.id)];
     grp.sort((x,y)=>((x.kind==="quiz")-(y.kind==="quiz"))||((y.ts||0)-(x.ts||0)));
@@ -89,12 +90,12 @@ function arrange(list){
   return out;
 }
 const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title);
-function pass(it){const on=topicsOn();return !P.disliked.some(d=>d.id===it.id)&&(filter==="saved"?!!P.saves[it.id]:filter==="for"?on.some(k=>inT(it,k)):inT(it,filter))}
+function pass(it){const on=topicsOn();if(P.disliked.some(d=>d.id===it.id))return false;if(filter==="saved")return !!P.saves[it.id];return !seen.has(it.id)&&(filter==="for"?on.some(k=>inT(it,k)):inT(it,filter))}
 function buildOrder(){
   sPos=new Map();
   const on=new Set(topicsOn());
   let pool=ALL.filter(pass);
-  if(filter!=="for")return arrange(pool);
+  if(filter!=="for")return withVideos(arrange(pool));
   // «Для тебя»: блоки по 3 карточки одной темы, темы по интересу; каждая 5-я тема смежная, для кругозора
   const by={};for(const it of pool)(by[it.topic]??=[]).push(it);
   const qs=Object.keys(by).sort((a,b)=>score({topic:b})-score({topic:a})).map(k=>arrange(by[k]));
@@ -107,7 +108,16 @@ function buildOrder(){
       if(++round%5===0&&other.length)out.push(other.shift());
     }
   }
-  return out;
+  return withVideos(out);
+}
+/* ролик минимум каждые 3 карточки (если ролики есть); серии не разрываем */
+function withVideos(list){
+  const vids=list.filter(x=>x.kind==="video"&&!x.series),rest=list.filter(x=>!vids.includes(x)),out=[];let gap=0;
+  for(const it of rest){
+    if(gap>=2&&vids.length&&!(it.series&&it.series===out[out.length-1]?.series)){out.push(vids.shift());gap=0}
+    out.push(it);gap=it.kind==="video"?0:gap+1;
+  }
+  return out.concat(vids);
 }
 
 /* ---------- отрисовка ---------- */
@@ -120,32 +130,33 @@ function actions(it,T){
    ${filter!==it.topic?`<button class="act" data-a="topic">Лента «${esc(T.n)}»</button>`:""}
   </div>`;
 }
+const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
-  const meta=[sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
+  const meta=[esc(T.n),sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
   const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
   const more=it.more?`<details><summary>Подробнее</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
   if(it.kind==="video"&&okVid(it.video_id)){
     return `<article class="card vid" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div></div>
-    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></article>`;
+    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></article>`;
   }
   if(it.kind==="book"&&it.book_title){
     return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="art bookart">${art(it)}<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b>${it.year?`<span>${esc(it.year)}</span>`:""}</div><div class="kind">Книга</div></div>
-    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${it.hook?`<p class="hook">${esc(it.hook)}</p>`:""}<p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
+    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
   }
   const body=it.kind==="quiz"&&Array.isArray(it.options)
     ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
     :`<p>${esc(it.body)}</p>${vocab}${more}`;
   return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-  <div class="art">${art(it)}<div class="big">${esc(T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.again?(it.kind==="quiz"?"Проверь себя":"Повторение"):esc(KIND[it.kind]||"")}</div></div>
+  <div class="art">${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div></div>
   <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
 function endHTML(){
   const nm=filter==="saved";
   const next=updated?new Date(new Date(updated).getTime()+4*36e5).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
-  if(!nm)return `<article class="card end" id="endCard"><h2>Подбираю ещё…</h2><p>Свежие карточки появляются каждые 4 часа, а пока лента продолжится повторением.</p><button class="btn" data-a="reload">Проверить новое</button></article>`;
+  if(!nm)return `<article class="card end" id="endCard"><h2>Ты посмотрел всё новое</h2><p>Уже прочитанное я не повторяю. Свежая порция придёт${next?` примерно в ${next}`:" в течение 4 часов"}. Можно заглянуть в другие ленты сверху.</p><button class="btn" data-a="reload">Проверить новое</button><button class="btn ghost" data-a="replay">Повторить квизы</button></article>`;
   return `<article class="card end" id="endCard"><h2>${nm?"Это всё сохранённое":"Ты посмотрел всё свежее"}</h2>
   <p>${nm?"Сохраняй карточки кнопкой «Сохранить», и они появятся здесь.":`Лента обновляется сама каждые 4 часа${next?`, следующее обновление примерно в ${next}`:""}. А пока загляни в другие ленты сверху или повтори квизы.`}</p>
   <button class="btn" data-a="reload">Проверить новое</button>${nm?"":`<button class="btn ghost" data-a="replay">Повторить квизы</button>`}</article>`;
@@ -156,13 +167,14 @@ function render(){
   order=buildOrder();byId=new Map(ALL.map(x=>[x.id,x]));shown=0;
   $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
 }
-/* бесконечная лента: когда новое закончилось, повторяем давно виденное и квизы, пока не придут свежие карточки */
+/* бесконечная лента без повторов: когда в своих темах всё просмотрено, добираем непросмотренное из соседних тем.
+   Уже прочитанное не повторяем. Новое приходит каждые 4 часа. */
 function refill(){
-  const pool=ALL.filter(pass),recent=new Set(cards().slice(-Math.min(40,Math.floor(pool.length/2))).map(c=>c.dataset.id));
-  const again=pool.filter(it=>!recent.has(it.id))
-    .map(it=>({it,k:score(it)+(it.kind==="quiz"?3:0)+(P.likes[it.id]?2:0)+Math.random()*4}))
-    .sort((a,b)=>b.k-a.k).slice(0,20).map(x=>Object.assign({},x.it,{again:1}));
-  order=order.concat(again);
+  if(filter==="saved")return;
+  const inOrder=new Set(order.map(x=>x.id));
+  const extra=ALL.filter(it=>!inOrder.has(it.id)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id))
+    .sort((a,b)=>score(b)-score(a)).slice(0,30).map(x=>Object.assign({},x,{nb:1}));
+  order=order.concat(withVideos(extra));
 }
 function more(){
   const end=$("endCard");if(!end)return;
@@ -208,7 +220,7 @@ function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.ge
 const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
-    activeCard=card;leave();dwell={id,t:Date.now()};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-1500)),800);
+    activeCard=card;leave();dwell={id,t:Date.now()};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
     if(card.classList.contains("vid"))startVideo(card);
     // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
     const list=cards(),i=list.indexOf(card),nx=list.slice(i+1,i+3).find(c=>c.classList.contains("vid"));

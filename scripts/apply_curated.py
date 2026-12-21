@@ -5,7 +5,7 @@
 curated.json — {"items": [...], "extra": [...]}:
 - items: по одной записи на каждую обработанную запись из pending.json:
   {"id": id из pending, "skip": true}  — если запись бесполезна, или
-  {"id", "title", "body", "more", "tags", "topic", "vocab"?}  — готовая русская карточка.
+  {"id", "hook", "title", "body", "more", "tags", "topic", "vocab"?}  — готовая русская карточка.
 - extra: новые карточки без источника (книги, квизы, факты, уроки английского) в формате feed.json.
 Обработанные записи убираются из pending.json.
 """
@@ -55,6 +55,8 @@ def main(path):
             it["video_id"], it["short"] = p["video_id"], bool(p.get("short"))
         if c.get("vocab"):
             it["vocab"] = [{"en": text(v.get("en"), 60), "ru": text(v.get("ru"), 80)} for v in c["vocab"][:8] if isinstance(v, dict)]
+        if c.get("hook"):
+            it["hook"] = text(c["hook"], 140)
         if c.get("series"):
             it["series"] = text(c["series"], 80)
         feed["items"].append(it)
