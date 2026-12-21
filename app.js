@@ -76,7 +76,7 @@ function art(it){
 }
 
 /* ---------- профиль (резюме) и состояние ---------- */
-const DEF={done:false,topics:[],who:"",about:"",goals:"",books:"",level:"",formats:[],interests:[],score:{},tagW:{},likes:{},saves:{},liked:[],disliked:[]};
+const DEF={done:false,chW:{},topics:[],who:"",about:"",goals:"",books:"",level:"",formats:[],interests:[],score:{},tagW:{},likes:{},saves:{},liked:[],disliked:[]};
 let P=Object.assign({},DEF,LS.get("sf.profile",{}));
 let ALL=[],updated="",seen=new Set(LS.get("sf.seen",[])),filter="for",order=[],shown=0,soundOn=LS.get("sf.sound",true);
 const save=()=>LS.set("sf.profile",P);
@@ -92,8 +92,20 @@ function score(it){
   for(const t of it.tags||[])v+=(P.tagW[t.toLowerCase()]||0)*.7;
   if(P.interests.length){const txt=(it.title+" "+(it.body||"")+" "+(it.tags||[]).join(" ")).toLowerCase();let m=0;for(const w of P.interests){if(INTRE[w]){if(INTRE[w].test(txt))m++;continue}const k=String(w).toLowerCase().slice(0,6);if(k.length>3&&txt.includes(k))m++}v+=Math.min(4,m*1.5)}
   for(const f of P.formats)if((FMT_KIND[f]||[]).includes(it.kind))v+=1.5;
+  // любимые авторы и похожие на них (всё считается только на этом устройстве)
+  const ch=it.source_title;if(ch&&P.chW){const w=P.chW[ch];if(w!=null)v+=Math.max(-6,Math.min(8,w))*.9;else v+=simAuthor(ch)}
   if(P.disliked.some(d=>d.id===it.id))v-=100;
   return v;
+}
+/* «похожие авторы»: у каналов, которые ты не видел, ищем общие темы и теги с твоими любимыми каналами */
+let chTags=null;const simCache=new Map();
+function simAuthor(ch){
+  const fav=Object.entries(P.chW||{}).filter(([,w])=>w>=2).map(([c])=>c);if(!fav.length)return 0;
+  const key=ch+"|"+fav.length;if(simCache.has(key))return simCache.get(key);
+  if(!chTags){chTags=new Map();for(const x of ALL){if(!x.source_title)continue;let t=chTags.get(x.source_title);if(!t)chTags.set(x.source_title,t=new Set());t.add("#"+x.topic);for(const g of x.tags||[])t.add(g.toLowerCase())}}
+  const me=chTags.get(ch);let best=0;
+  if(me)for(const f of fav){const o=chTags.get(f);if(!o)continue;let c=0;for(const t of me)if(o.has(t))c++;best=Math.max(best,c/Math.max(3,Math.min(me.size,o.size)))}
+  const r=Math.min(3,best*4);simCache.set(key,r);return r;
 }
 let sPos=new Map();
 function arrange(list){
@@ -330,7 +342,7 @@ $("snd").onclick=()=>{soundOn=!soundOn;LS.set("sf.sound",soundOn);drawSnd();for(
 
 /* ---------- что сейчас на экране: время чтения, автоплей, подгрузка ---------- */
 let activeCard=null,dwell=null;
-function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id);if(it&&sec>10){P.score[it.topic]=(P.score[it.topic]||0)+Math.min(.6,sec/60);save()}dwell=null}
+function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id);if(it&&sec>10){P.score[it.topic]=(P.score[it.topic]||0)+Math.min(.6,sec/60);if(it.kind==="video"&&it.source_title){P.chW=P.chW||{};P.chW[it.source_title]=(P.chW[it.source_title]||0)+Math.min(1,sec/90);simCache.clear()}save()}dwell=null}
 const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
@@ -345,7 +357,7 @@ const io=new IntersectionObserver(es=>{
 },{threshold:.6});
 
 /* ---------- действия ---------- */
-function bump(it,d){P.score[it.topic]=(P.score[it.topic]||0)+d;for(const t of it.tags||[]){const k=t.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+d}}
+function bump(it,d){P.score[it.topic]=(P.score[it.topic]||0)+d;if(it.source_title){P.chW=P.chW||{};P.chW[it.source_title]=(P.chW[it.source_title]||0)+d*2;simCache.clear()}for(const t of it.tags||[]){const k=t.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+d}}
 $("feed").addEventListener("click",e=>{
   const w=e.target.closest(".gw,.sn");
   if(w){const card=w.closest(".card");card.querySelectorAll(".tip").forEach(x=>x.remove());
@@ -510,7 +522,7 @@ async function loadFeed(manual){
     const r=await fetch("feed.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
     const items=(d.items||[]).filter(x=>x&&x.id&&x.title&&x.topic&&x.translated!==false);
     const before=new Set(ALL.map(x=>x.id)),fresh=items.filter(x=>!before.has(x.id)).length;
-    ALL=items;updated=d.updated||"";
+    ALL=items;chTags=null;simCache.clear();updated=d.updated||"";
     if(!before.size||manual){chips();render();if(manual)toast(fresh?`Новых карточек: ${fresh}`:"Пока ничего нового")}
     else if(fresh){order=buildOrder().filter(x=>!document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`));shown=0;toast(`Свежее: ${fresh} новых карточек`)}
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}

@@ -114,8 +114,16 @@ def channel_id(src):
         return src["id"]
     h = src["handle"].lstrip("@").lower()
     if h in YT_IDS:
+        if not YT_IDS[h]:
+            raise ValueError("канала нет (запомнено)")
         return YT_IDS[h]
-    YT_IDS[h] = _resolve(src)
+    try:
+        YT_IDS[h] = _resolve(src)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:  # канала не существует: запоминаем и больше не спрашиваем
+            YT_IDS[h] = None
+            json.dump(YT_IDS, open(IDS_FILE, "w", encoding="utf-8"), indent=0, sort_keys=True)
+        raise
     json.dump(YT_IDS, open(IDS_FILE, "w", encoding="utf-8"), indent=0, sort_keys=True)
     return YT_IDS[h]
 
