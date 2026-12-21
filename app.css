@@ -143,3 +143,5 @@ textarea{min-height:110px;resize:vertical}
 .en .sn{cursor:pointer;border-radius:4px}.en .sn:hover{background:#ffffff14}
 .en .gw{font-weight:600;color:var(--k);border-bottom:1px dashed var(--k);cursor:pointer}
 .tip{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:#0008;border-left:3px solid var(--lime);font-size:15px;color:#e9f1ec}
+
+.sub.grp{margin:6px 0 -6px;font-weight:700;color:var(--lime);font-size:14px;text-transform:uppercase;letter-spacing:.04em}

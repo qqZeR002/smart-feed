@@ -16,8 +16,25 @@ const TOPICS={
   psy:{n:"Психология",c:"#4a2550",k:"#f3dcff",a:"#ffe08a"},
   health:{n:"Здоровье",c:"#0f4a4a",k:"#d2fbf7",a:"#ff8a6b"},
   english:{n:"Английский",c:"#7a1f2b",k:"#ffe1e4",a:"#8fd3ff"},
-  fun:{n:"Разрядка",c:"#5b2a86",k:"#fff0b8",a:"#7ee0c3"}
+  fun:{n:"Смешные видео",c:"#5b2a86",k:"#fff0b8",a:"#7ee0c3"},
+  comedy:{n:"Стендап и юмористы",c:"#7a2a52",k:"#ffd9ec",a:"#ffd166"},
+  mukbang:{n:"Мукбанг и еда-шоу",c:"#7a3a12",k:"#ffe6cc",a:"#9be7ff"},
+  cooking:{n:"Рецепты",c:"#6b2a12",k:"#ffe0cc",a:"#7ee0c3"},
+  food:{n:"Правильное питание",c:"#3f5a12",k:"#efffcc",a:"#ff8a6b"},
+  fitness:{n:"Фитнес и тело",c:"#12483a",k:"#d2fff0",a:"#ffb648"},
+  sport:{n:"Спорт",c:"#1d4d2a",k:"#d8ffd9",a:"#ffb648"},
+  cars:{n:"Авто",c:"#2e2e38",k:"#e6e6f5",a:"#ff6f59"},
+  gaming:{n:"Видеоигры",c:"#2a1f5e",k:"#e2dcff",a:"#7ee0c3"},
+  film:{n:"Кино и сериалы",c:"#2a2a5e",k:"#e2e2ff",a:"#ff6f59"},
+  music:{n:"Музыка",c:"#4a1f5e",k:"#f5dcff",a:"#ffd166"},
+  travel:{n:"Путешествия",c:"#0f4560",k:"#d6f3ff",a:"#ff9f68"},
+  invest:{n:"Инвестиции",c:"#14402e",k:"#d9ffe9",a:"#ffcf5c"}
 };
+/* группы тем для знакомства */
+const GROUPS=[["Знания",["ai","tech","science","space","brain","history","psy","health","code","books","english"]],
+  ["Деньги и карьера",["earn","save","invest","startup"]],
+  ["Юмор и отдых",["fun","comedy","film","gaming","music","travel"]],
+  ["Еда и тело",["mukbang","cooking","food","fitness","sport","cars"]]];
 const KIND={game:"Мини-игра",video:"Видео",news:"Новость",article:"Мини-статья",fact:"Факт",quiz:"Квиз",book:"Книга"};
 const LEVELS=["Новичок","Немного разбираюсь","Профи"];
 const FORMATS=["Видео","Свежие новости","Объяснения и статьи","Короткие факты","Квизы","Книги"];
@@ -73,6 +90,7 @@ function score(it){
   for(const t of it.tags||[])v+=(P.tagW[t.toLowerCase()]||0)*.7;
   if(P.interests.length){const txt=(it.title+" "+(it.body||"")+" "+(it.tags||[]).join(" ")).toLowerCase();let m=0;for(const w of P.interests){const k=String(w).toLowerCase().slice(0,6);if(k.length>3&&txt.includes(k))m++}v+=Math.min(4,m*1.5)}
   for(const f of P.formats)if((FMT_KIND[f]||[]).includes(it.kind))v+=1.5;
+  if((P.creators||[]).includes(it.source_title))v+=3;
   if(P.disliked.some(d=>d.id===it.id))v-=100;
   return v;
 }
@@ -332,13 +350,13 @@ function keywords(text){
   return [...quoted,...Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])].slice(0,14);
 }
 let step=0,draft=null;
-const N=6;
+const N=7;
 function startOnb(at=0){draft=JSON.parse(JSON.stringify(P));step=at;$("onb").classList.add("on");drawOnb()}
 function dots(){return `<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`}
 function drawOnb(){
   const back='<button class="btn ghost" id="obB">Назад</button>',next='<button class="btn" id="obN">Дальше</button>';let h="";
   if(step===0)h=`${dots()}<h1>Давай познакомимся</h1><p class="sub">Несколько вопросов, и я соберу твоё резюме интересов. По нему и по твоим лайкам лента будет подбирать видео и статьи. Для начала: что хочешь узнавать?</p>
-   <div class="pick">${Object.entries(TOPICS).map(([k,t])=>`<button class="chip" data-t="${k}" aria-pressed="${draft.topics.includes(k)}">${esc(t.n)}</button>`).join("")}</div>
+   ${GROUPS.map(([g,ks])=>`<p class="sub grp">${g}</p><div class="pick">${ks.filter(k=>TOPICS[k]).map(k=>`<button class="chip" data-t="${k}" aria-pressed="${draft.topics.includes(k)}">${esc(TOPICS[k].n)}</button>`).join("")}</div>`).join("")}
    <div class="row"><button class="btn" id="obN" ${draft.topics.length?"":"disabled"}>Дальше</button></div>`;
   if(step===1)h=`${dots()}<h1>Кто ты?</h1><p class="sub">Чем занимаешься: учёба, работа, проекты.</p>
    <textarea id="who" placeholder="Например: студент, учусь на программиста, подрабатываю дизайном">${esc(draft.who)}</textarea>
@@ -355,17 +373,24 @@ function drawOnb(){
    <div class="pick">${FORMATS.map(f=>`<button class="chip" data-m="${f}" aria-pressed="${draft.formats.includes(f)}">${f}</button>`).join("")}</div>
    <div class="row">${back}${next}</div>`;
   if(step===4){
+    const cr=creators(draft.topics);draft.creators=draft.creators||[];
+    h=`${dots()}<h1>За кем интересно наблюдать?</h1><p class="sub">Выбери авторов и каналы, которые нравятся. Их ролики будут попадаться чаще. Можно пропустить.</p>
+    ${cr.length?cr.map(([k,names])=>`<p class="sub grp">${esc(TOPICS[k]?.n||k)}</p><div class="pick">${names.map(n=>`<button class="chip" data-cr="${esc(n)}" aria-pressed="${draft.creators.includes(n)}">${esc(n)}</button>`).join("")}</div>`).join(""):`<p class="sub">Список авторов ещё загружается. Можно пропустить этот шаг.</p>`}
+    <div class="row">${back}${next}</div>`;
+  }
+  if(step===5){
     if(!draft.interests.length)draft.interests=[...new Set([...keywords([draft.about,draft.goals,draft.books,draft.who].join(" ")),...draft.topics.map(k=>TOPICS[k].n.toLowerCase())])].slice(0,14);
     h=`${dots()}<h1>Ключевые интересы</h1><p class="sub">Я выделил их из твоих ответов. Нажми на лишнее, чтобы убрать, или добавь своё.</p>
     <div class="pick" id="ints">${draft.interests.map((x,i)=>`<button class="chip" data-x="${i}" aria-pressed="true">${esc(x)} ✕</button>`).join("")}</div>
     <input type="text" id="addInt" placeholder="Добавить интерес и нажать Enter">
     <div class="row">${back}<button class="btn" id="obN">Готово</button></div>`;
   }
-  if(step===5){
+  if(step===6){
     const R=draft.done?draft:P;
     h=`${dots()}<h1>Твоё резюме</h1><div class="resume">
       ${R.who?`<p><b>Кто ты:</b> ${esc(R.who)}</p>`:""}${R.about?`<p><b>Увлечения:</b> ${esc(R.about)}</p>`:""}${R.goals?`<p><b>Цели:</b> ${esc(R.goals)}</p>`:""}${R.books?`<p><b>Книги:</b> ${esc(R.books)}</p>`:""}
       <p><b>Темы:</b> ${esc(R.topics.map(k=>TOPICS[k]?.n).filter(Boolean).join(", ")||"все")}</p>
+      ${(R.creators||[]).length?`<p><b>Любимые авторы:</b> ${esc(R.creators.join(", "))}</p>`:""}
       ${R.interests.length?`<p><b>Ключевые интересы:</b> ${esc(R.interests.join(", "))}</p>`:""}
       ${R.liked.length?`<p><b>Последние лайки:</b> ${esc(R.liked.slice(-5).map(x=>x.t).join("; "))}</p>`:""}
     </div>
@@ -375,12 +400,18 @@ function drawOnb(){
   }
   $("ob").innerHTML=h;
   $("obB")&&($("obB").onclick=()=>{readOnb();step--;drawOnb()});
-  $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===5)finish();drawOnb()});
+  $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===6)finish();drawOnb()});
   $("obGo")&&($("obGo").onclick=()=>{$("onb").classList.remove("on");chips();render()});
   $("obRe")&&($("obRe").onclick=()=>{draft=JSON.parse(JSON.stringify(P));draft.interests=[];step=0;drawOnb()});
   $("obCopy")&&($("obCopy").onclick=async()=>{const R=P;const txt=JSON.stringify({topics:R.topics,who:R.who,about:R.about,goals:R.goals,books:R.books,level:R.level,formats:R.formats,interests:R.interests,liked:R.liked.slice(-20).map(x=>x.t)},null,1);
     try{await navigator.clipboard.writeText(txt);toast("Резюме скопировано")}catch{toast("Не удалось скопировать")}});
   const ai=$("addInt");if(ai)ai.onkeydown=e=>{if(e.key==="Enter"&&ai.value.trim()){draft.interests.push(ai.value.trim().slice(0,40));drawOnb();$("addInt").focus()}};
+}
+/* авторы из ленты по выбранным темам: самые частые сначала */
+function creators(ts){
+  const by={};for(const it of ALL){if(it.kind!=="video"||!it.source_title)continue;(by[it.topic]??={})[it.source_title]=(by[it.topic][it.source_title]||0)+1}
+  const order=[...ts,...Object.keys(by).filter(k=>!ts.includes(k))];
+  return order.filter(k=>by[k]).map(k=>[k,Object.entries(by[k]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,12)]);
 }
 function readOnb(){for(const k of["who","about","goals","books"])if($(k))draft[k]=$(k).value.trim().slice(0,600)}
 $("ob").addEventListener("click",e=>{
@@ -388,6 +419,7 @@ $("ob").addEventListener("click",e=>{
   if(b.dataset.t){const k=b.dataset.t,i=draft.topics.indexOf(k);i<0?draft.topics.push(k):draft.topics.splice(i,1);b.setAttribute("aria-pressed",i<0);$("obN").disabled=!draft.topics.length}
   if(b.dataset.l){draft.level=b.dataset.l;drawOnb()}
   if(b.dataset.m){const k=b.dataset.m,i=draft.formats.indexOf(k);i<0?draft.formats.push(k):draft.formats.splice(i,1);b.setAttribute("aria-pressed",i<0)}
+  if(b.dataset.cr){const k=b.dataset.cr,i=draft.creators.indexOf(k);i<0?draft.creators.push(k):draft.creators.splice(i,1);b.setAttribute("aria-pressed",i<0)}
   if(b.dataset.x!=null){draft.interests.splice(+b.dataset.x,1);drawOnb()}
 });
 function finish(){

@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOPICS = {"fun", "ai", "tech", "science", "space", "brain", "history", "books", "code", "save", "earn", "startup", "psy", "health", "english"}
+TOPICS = {"fun", "comedy", "mukbang", "cooking", "food", "fitness", "sport", "cars", "gaming", "film", "music", "travel", "invest", "ai", "tech", "science", "space", "brain", "history", "books", "code", "save", "earn", "startup", "psy", "health", "english"}
 KINDS = {"video", "news", "article", "fact", "quiz", "book"}
 
 

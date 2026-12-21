@@ -246,6 +246,246 @@
       "handle": "CleoAbram",
       "topic": "tech",
       "podcast": true
+    },
+    {
+      "name": "Stand-Up Club #1",
+      "handle": "standupclub1",
+      "topic": "comedy",
+      "lang": "ru"
+    },
+    {
+      "name": "StandUp ТНТ",
+      "handle": "StandUpTNT",
+      "topic": "comedy",
+      "lang": "ru"
+    },
+    {
+      "name": "Comedy Central Stand-Up",
+      "handle": "ComedyCentralStandUp",
+      "topic": "comedy",
+      "lang": "en"
+    },
+    {
+      "name": "Netflix Is A Joke",
+      "handle": "netflixisajoke",
+      "topic": "comedy",
+      "lang": "en"
+    },
+    {
+      "name": "Doctor Mike",
+      "handle": "DoctorMike",
+      "topic": "health",
+      "lang": "en"
+    },
+    {
+      "name": "What I've Learned",
+      "handle": "WhatIveLearned",
+      "topic": "food",
+      "lang": "en"
+    },
+    {
+      "name": "Joshua Weissman",
+      "handle": "JoshuaWeissman",
+      "topic": "cooking",
+      "lang": "en"
+    },
+    {
+      "name": "Nick DiGiovanni",
+      "handle": "NickDiGiovanni",
+      "topic": "cooking",
+      "lang": "en"
+    },
+    {
+      "name": "Орёл и решка",
+      "handle": "orelireshka",
+      "topic": "travel",
+      "lang": "ru"
+    },
+    {
+      "name": "Kara and Nate",
+      "handle": "karaandnate",
+      "topic": "travel",
+      "lang": "en"
+    },
+    {
+      "name": "Drew Binsky",
+      "handle": "drewbinsky",
+      "topic": "travel",
+      "lang": "en"
+    },
+    {
+      "name": "ESPN",
+      "handle": "ESPN",
+      "topic": "sport",
+      "lang": "en"
+    },
+    {
+      "name": "Jeff Nippard",
+      "handle": "JeffNippard",
+      "topic": "fitness",
+      "lang": "en"
+    },
+    {
+      "name": "Олимпийские игры",
+      "handle": "olympics",
+      "topic": "sport",
+      "lang": "en"
+    },
+    {
+      "name": "Нигма",
+      "handle": "nigmacinema",
+      "topic": "film",
+      "lang": "ru"
+    },
+    {
+      "name": "Кино Огонь",
+      "handle": "KinoOgon",
+      "topic": "film",
+      "lang": "ru"
+    },
+    {
+      "name": "Screen Junkies",
+      "handle": "screenjunkies",
+      "topic": "film",
+      "lang": "en"
+    },
+    {
+      "name": "Zach Choi ASMR",
+      "handle": "ZachChoi",
+      "topic": "mukbang",
+      "lang": "en"
+    },
+    {
+      "name": "Bayashi",
+      "handle": "BayashiTV_",
+      "topic": "mukbang",
+      "lang": "en"
+    },
+    {
+      "name": "Matt Stonie",
+      "handle": "MattStonie",
+      "topic": "mukbang",
+      "lang": "en"
+    },
+    {
+      "name": "Илья Лазерсон",
+      "handle": "lazerson",
+      "topic": "cooking",
+      "lang": "ru"
+    },
+    {
+      "name": "Gordon Ramsay",
+      "handle": "gordonramsay",
+      "topic": "cooking",
+      "lang": "en"
+    },
+    {
+      "name": "ATHLEAN-X",
+      "handle": "athleanx",
+      "topic": "fitness",
+      "lang": "en"
+    },
+    {
+      "name": "B/R Football",
+      "handle": "brfootball",
+      "topic": "sport",
+      "lang": "en"
+    },
+    {
+      "name": "NBA",
+      "handle": "NBA",
+      "topic": "sport",
+      "lang": "en"
+    },
+    {
+      "name": "UFC",
+      "handle": "UFC",
+      "topic": "sport",
+      "lang": "en"
+    },
+    {
+      "name": "Doug DeMuro",
+      "handle": "DougDeMuro",
+      "topic": "cars",
+      "lang": "en"
+    },
+    {
+      "name": "Top Gear",
+      "handle": "TopGear",
+      "topic": "cars",
+      "lang": "en"
+    },
+    {
+      "name": "Асафьев Стас",
+      "handle": "AsafevStas",
+      "topic": "cars",
+      "lang": "ru"
+    },
+    {
+      "name": "IGN",
+      "handle": "IGN",
+      "topic": "gaming",
+      "lang": "en"
+    },
+    {
+      "name": "Куплинов",
+      "handle": "KuplinovPlay",
+      "topic": "gaming",
+      "lang": "ru"
+    },
+    {
+      "name": "Rick Beato",
+      "handle": "RickBeato",
+      "topic": "music",
+      "lang": "en"
+    },
+    {
+      "name": "Genius",
+      "handle": "Genius",
+      "topic": "music",
+      "lang": "en"
+    },
+    {
+      "name": "Graham Stephan",
+      "handle": "GrahamStephan",
+      "topic": "invest",
+      "lang": "en"
+    },
+    {
+      "name": "Andrei Jikh",
+      "handle": "AndreiJikh",
+      "topic": "invest",
+      "lang": "en"
+    },
+    {
+      "name": "Saturday Night Live",
+      "handle": "SaturdayNightLive",
+      "topic": "comedy",
+      "lang": "en"
+    },
+    {
+      "name": "Key & Peele",
+      "handle": "KeyAndPeele",
+      "topic": "comedy",
+      "lang": "en"
+    },
+    {
+      "name": "Comedy Club",
+      "handle": "comedyclubru",
+      "topic": "comedy",
+      "lang": "ru"
+    },
+    {
+      "name": "Mark Wiens",
+      "handle": "MarkWiens",
+      "topic": "travel",
+      "lang": "en"
+    },
+    {
+      "name": "Netflix",
+      "handle": "Netflix",
+      "topic": "film",
+      "lang": "en"
     }
   ],
   "rss": [
