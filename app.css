@@ -244,3 +244,6 @@ textarea{min-height:110px;resize:vertical}
 .seek{flex:1;accent-color:var(--lime);height:28px;margin:0;cursor:pointer}
 .tm{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
 @media(max-width:440px){.ra small{display:none}}
+/* фоновые фигуры не заходят под вкладки и кнопки сверху */
+.art svg{-webkit-mask-image:linear-gradient(transparent 0,transparent 58px,#000 120px);mask-image:linear-gradient(transparent 0,transparent 58px,#000 120px)}
+.top{background:linear-gradient(#000d 60%,#0000)}

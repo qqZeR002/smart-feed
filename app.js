@@ -179,7 +179,7 @@ function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
   const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
   const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
-  const more=it.more?`<details><summary>Подробнее</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
+  const more=it.more?`<details><summary>${it.reveal==="Показать ответ"?"Показать ответ":"Подробнее"}</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
   if(it.kind==="game"){
     const best=window.gameBest?.(it.game)?.b;
     return `<article class="card gamecard" data-id="${esc(it.id)}" data-g="${esc(it.game)}" style="--c:${T.c};--k:${T.k}">

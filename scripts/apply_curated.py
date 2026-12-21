@@ -68,6 +68,8 @@ def main(path):
             it["vocab"] = [{"en": text(v.get("en"), 60), "ru": text(v.get("ru"), 80)} for v in c["vocab"][:8] if isinstance(v, dict)]
         if c.get("hook"):
             it["hook"] = text(c["hook"], 140)
+        if c.get("reveal") == "Показать ответ":
+            it["reveal"] = "Показать ответ"  # головоломка: ответ спрятан в «Подробнее»
         if c.get("series"):
             it["series"] = text(c["series"], 80)
         feed["items"].append(it)
