@@ -264,10 +264,20 @@ async function startVideo(card,preload=false){
   const cc=foreign&&!subs?{cc_load_policy:1,cc_lang_pref:"ru",hl:"ru"}:{cc_load_policy:0,hl:"ru"};
   const p=new YT.Player(host,{host:"https://www.youtube-nocookie.com",videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,autoplay:preload?0:1,mute:soundOn?0:1,...cc},
     events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo();else e.target.cueVideoById?.(box.dataset.v)}catch{}},
-            onStateChange:e=>{if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
+            onStateChange:e=>{if(e.data===1&&cc.cc_load_policy===1&&!p._cc){p._cc=1;ruCaptions(p)}if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
   players.set(card,p);
   if(subs)subTimers.set(card,setInterval(()=>{if(activeCard!==card)return;let t=0;try{t=p.getCurrentTime?.()||0}catch{}
     const el=box.querySelector(".sub"),ln=subs.find(l=>t>=l[0]&&t<l[1]);if(!el)return;el.hidden=!ln;if(ln&&el.textContent!==ln[2])el.textContent=ln[2]},200));
+}
+/* стандартные субтитры YouTube: русская дорожка, а если её нет — автоперевод на русский; шрифт поменьше */
+function ruCaptions(p){
+  try{p.loadModule?.("captions");p.loadModule?.("cc")}catch{}
+  setTimeout(()=>{try{
+    const list=p.getOption("captions","tracklist")||[],ru=list.find(x=>/^ru/.test(x.languageCode));
+    if(ru)p.setOption("captions","track",{languageCode:ru.languageCode});
+    else{const src=list.find(x=>/^en/.test(x.languageCode))||list[0];if(src)p.setOption("captions","track",{languageCode:src.languageCode,translationLanguage:{languageCode:"ru",languageName:"Русский"}})}
+    p.setOption("captions","fontSize",0);
+  }catch{}},800);
 }
 const subCache=new Map(),subTimers=new Map();
 async function loadSubs(v){
