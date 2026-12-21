@@ -65,6 +65,46 @@
       "name": "VOA Learning English",
       "id": "UCKyTokYo0nK2OA-az-sDijA",
       "topic": "english"
+    },
+    {
+      "name": "Vsauce",
+      "id": "UC6nSFpj9HTCZ5t-N3Rm3-HA",
+      "topic": "science"
+    },
+    {
+      "name": "Mark Rober",
+      "id": "UCY1kMZp36IQSyNx_9h4mpCg",
+      "topic": "science"
+    },
+    {
+      "name": "CGP Grey",
+      "id": "UC2C_jShtL725hvbm1arSV9w",
+      "topic": "history"
+    },
+    {
+      "name": "Johnny Harris",
+      "id": "UCmGSJVG3mCRXVOP4yZrU1Dw",
+      "topic": "history"
+    },
+    {
+      "name": "Wendover Productions",
+      "id": "UC9RM-iSvTu1uPJb8X5yp3EQ",
+      "topic": "tech"
+    },
+    {
+      "name": "Ali Abdaal",
+      "id": "UCoOae5nYA7VqaXzerajD0lg",
+      "topic": "brain"
+    },
+    {
+      "name": "Matt Wolfe",
+      "id": "UChpleBmo18P08aKCIgti38g",
+      "topic": "ai"
+    },
+    {
+      "name": "MKBHD",
+      "id": "UCBJycsmduvYEL83R_U4JriQ",
+      "topic": "tech"
     }
   ],
   "rss": [
@@ -169,21 +209,6 @@
       "name": "Т—Ж",
       "channel": "tinkoffjournal",
       "topic": "save"
-    },
-    {
-      "name": "Бизнес-секреты",
-      "channel": "bizsecrets",
-      "topic": "earn"
-    },
-    {
-      "name": "Книжный клуб Фрая",
-      "channel": "friday_books",
-      "topic": "books"
-    },
-    {
-      "name": "Psychology",
-      "channel": "psy_ru",
-      "topic": "psy"
     }
   ]
 }

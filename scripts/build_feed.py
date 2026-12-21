@@ -26,8 +26,10 @@ SOURCES = os.path.join(ROOT, "scripts", "sources.json")
 PENDING = os.path.join(ROOT, "pending.json")
 
 KEEP_DAYS = 45          # сколько дней хранить карточки
-MAX_ITEMS = 700         # максимум карточек в feed.json
-PER_SOURCE = 3          # сколько новых записей брать из одного источника за запуск
+MAX_ITEMS = 1500        # максимум карточек в feed.json
+PER_SOURCE = 4          # сколько новых записей брать из одного источника за запуск
+PER_VIDEO_SOURCE = 8    # с YouTube-канала: познавательные ролики не устаревают
+VIDEO_MAX_AGE_DAYS = 400
 MAX_AGE_DAYS = 10       # не брать записи старше
 
 NS = {
@@ -162,23 +164,26 @@ def main():
             except Exception as e:
                 log(f"skip {src['name']}: {type(e).__name__}: {e}")
                 continue
-            got = [g for g in got if g["source_url"] not in known_urls and (not g["date"] or now - g["date"] < timedelta(days=MAX_AGE_DAYS))]
+            age = VIDEO_MAX_AGE_DAYS if kind == "youtube" else MAX_AGE_DAYS
+            limit = PER_VIDEO_SOURCE if kind == "youtube" else PER_SOURCE
+            got = [g for g in got if g["source_url"] not in known_urls and (not g["date"] or now - g["date"] < timedelta(days=age))]
             got.sort(key=lambda g: g["date"] or now, reverse=True)
-            for g in got[:PER_SOURCE]:
+            got = got[:limit]
+            for g in got:
                 g["id"] = item_id(g["source_url"])
                 g["ts"] = int((g["date"] or now).timestamp() * 1000)
                 g["date"] = iso(g["date"])
                 pending["items"].append(g)
                 known_urls.add(g["source_url"])
                 added += 1
-            log(f"{src['name']}: {len(got[:PER_SOURCE])} new")
+            log(f"{src['name']}: {len(got)} new")
 
-    # не копим бесконечно: только свежие 150 записей
+    # не копим бесконечно: свежие новости и ролики, всего до 400 записей
     pending["items"].sort(key=lambda x: x.get("ts", 0), reverse=True)
-    pending["items"] = pending["items"][:150]
+    pending["items"] = pending["items"][:400]
     # старые карточки ленты удаляем (книги и знания оставляем)
     cutoff = (now - timedelta(days=KEEP_DAYS)).timestamp() * 1000
-    feed["items"] = [x for x in feed["items"] if x.get("ts", 0) >= cutoff or x.get("kind") in ("book", "fact", "article", "quiz")][:MAX_ITEMS]
+    feed["items"] = [x for x in feed["items"] if x.get("ts", 0) >= cutoff or x.get("kind") in ("book", "fact", "article", "quiz", "video")][:MAX_ITEMS]
     with open(PENDING, "w", encoding="utf-8") as f:
         json.dump(pending, f, ensure_ascii=False, indent=0)
     with open(FEED, "w", encoding="utf-8") as f:
