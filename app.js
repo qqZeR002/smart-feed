@@ -14,7 +14,8 @@ const TOPICS={
   earn:{n:"Как зарабатывать",c:"#5a2a12",k:"#ffe2cf",a:"#8fe3b0"},
   startup:{n:"Стартапы",c:"#123f52",k:"#d3f1ff",a:"#ffcf5c"},
   psy:{n:"Психология",c:"#4a2550",k:"#f3dcff",a:"#ffe08a"},
-  health:{n:"Здоровье",c:"#0f4a4a",k:"#d2fbf7",a:"#ff8a6b"}
+  health:{n:"Здоровье",c:"#0f4a4a",k:"#d2fbf7",a:"#ff8a6b"},
+  english:{n:"Английский",c:"#7a1f2b",k:"#ffe1e4",a:"#8fd3ff"}
 };
 const KIND={video:"Видео",news:"Новость",article:"Мини-статья",fact:"Факт",quiz:"Квиз",book:"Книга"};
 const LEVELS=["Новичок","Немного разбираюсь","Профи"];
@@ -87,11 +88,11 @@ function arrange(list){
   }
   return out;
 }
+const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title);
+function pass(it){const on=topicsOn();return !P.disliked.some(d=>d.id===it.id)&&(filter==="saved"?!!P.saves[it.id]:filter==="for"?on.some(k=>inT(it,k)):inT(it,filter))}
 function buildOrder(){
   sPos=new Map();
   const on=new Set(topicsOn());
-  const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title);
-  const pass=it=>!P.disliked.some(d=>d.id===it.id)&&(filter==="saved"?!!P.saves[it.id]:filter==="for"?[...on].some(k=>inT(it,k)):inT(it,filter));
   let pool=ALL.filter(pass);
   if(filter!=="for")return arrange(pool);
   // «Для тебя»: блоки по 3 карточки одной темы, темы по интересу; каждая 5-я тема смежная, для кругозора
@@ -122,11 +123,12 @@ function actions(it,T){
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
   const meta=[sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
+  const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
   const more=it.more?`<details><summary>Подробнее</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
   if(it.kind==="video"&&okVid(it.video_id)){
     return `<article class="card vid" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
     <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div></div>
-    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
+    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></article>`;
   }
   if(it.kind==="book"&&it.book_title){
     return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
@@ -135,14 +137,15 @@ function cardHTML(it){
   }
   const body=it.kind==="quiz"&&Array.isArray(it.options)
     ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
-    :`<p>${esc(it.body)}</p>${more}`;
+    :`<p>${esc(it.body)}</p>${vocab}${more}`;
   return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-  <div class="art">${art(it)}<div class="big">${esc(T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":esc(KIND[it.kind]||"")}</div></div>
+  <div class="art">${art(it)}<div class="big">${esc(T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.again?(it.kind==="quiz"?"Проверь себя":"Повторение"):esc(KIND[it.kind]||"")}</div></div>
   <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
 function endHTML(){
   const nm=filter==="saved";
   const next=updated?new Date(new Date(updated).getTime()+4*36e5).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
+  if(!nm)return `<article class="card end" id="endCard"><h2>Подбираю ещё…</h2><p>Свежие карточки появляются каждые 4 часа, а пока лента продолжится повторением.</p><button class="btn" data-a="reload">Проверить новое</button></article>`;
   return `<article class="card end" id="endCard"><h2>${nm?"Это всё сохранённое":"Ты посмотрел всё свежее"}</h2>
   <p>${nm?"Сохраняй карточки кнопкой «Сохранить», и они появятся здесь.":`Лента обновляется сама каждые 4 часа${next?`, следующее обновление примерно в ${next}`:""}. А пока загляни в другие ленты сверху или повтори квизы.`}</p>
   <button class="btn" data-a="reload">Проверить новое</button>${nm?"":`<button class="btn ghost" data-a="replay">Повторить квизы</button>`}</article>`;
@@ -153,8 +156,17 @@ function render(){
   order=buildOrder();byId=new Map(ALL.map(x=>[x.id,x]));shown=0;
   $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
 }
+/* бесконечная лента: когда новое закончилось, повторяем давно виденное и квизы, пока не придут свежие карточки */
+function refill(){
+  const pool=ALL.filter(pass),recent=new Set(cards().slice(-Math.min(40,Math.floor(pool.length/2))).map(c=>c.dataset.id));
+  const again=pool.filter(it=>!recent.has(it.id))
+    .map(it=>({it,k:score(it)+(it.kind==="quiz"?3:0)+(P.likes[it.id]?2:0)+Math.random()*4}))
+    .sort((a,b)=>b.k-a.k).slice(0,20).map(x=>Object.assign({},x.it,{again:1}));
+  order=order.concat(again);
+}
 function more(){
   const end=$("endCard");if(!end)return;
+  if(shown>=order.length&&filter!=="saved")refill();
   const chunk=order.slice(shown,shown+PAGE);shown+=chunk.length;
   end.insertAdjacentHTML("beforebegin",chunk.map(cardHTML).join(""));
   document.querySelectorAll("#feed .card[data-id]:not([data-o])").forEach(c=>{c.dataset.o=1;io.observe(c)});
@@ -198,7 +210,7 @@ const io=new IntersectionObserver(es=>{
     activeCard=card;leave();dwell={id,t:Date.now()};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-1500)),800);
     if(card.classList.contains("vid"))startVideo(card);
     prunePlayers();
-    if(cards().length-cards().indexOf(card)<=4&&shown<order.length)more();
+    if(cards().length-cards().indexOf(card)<=4)more();
   }
 },{threshold:.6});
 
@@ -319,7 +331,7 @@ function finish(){
 async function loadFeed(manual){
   try{
     const r=await fetch("feed.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
-    const items=(d.items||[]).filter(x=>x&&x.id&&x.title&&x.topic);
+    const items=(d.items||[]).filter(x=>x&&x.id&&x.title&&x.topic&&x.translated!==false);
     const before=new Set(ALL.map(x=>x.id)),fresh=items.filter(x=>!before.has(x.id)).length;
     ALL=items;updated=d.updated||"";
     if(!before.size||manual){chips();render();if(manual)toast(fresh?`Новых карточек: ${fresh}`:"Пока ничего нового")}

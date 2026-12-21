@@ -95,3 +95,5 @@ textarea{min-height:110px;resize:vertical}
 .bookart .cover span{font-size:12px;font-weight:600;opacity:.8}
 .hook{font-style:italic;color:#e9f1ec;border-left:3px solid var(--k);padding-left:10px}
 .resume p{margin:0}
+.vocab{display:grid;gap:6px;background:#0005;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+.vocab b{color:var(--lime);font-weight:600}

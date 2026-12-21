@@ -1,25 +1,113 @@
 {
-  "_comment": "Источники ленты. youtube: id канала (UC...). rss: адрес RSS/Atom-ленты. topic: ключ темы из приложения. Сломанный источник просто пропускается.",
+  "_comment": "Источники ленты. youtube: id канала (UC...). rss: адрес RSS/Atom-ленты. topic: ключ темы из приложения. Сломанный источник просто пропускается. telegram: открытый канал, поле channel — его имя без @.",
   "youtube": [
-    {"name": "Two Minute Papers", "id": "UCbfYPyITQ-7l4upoX8nvctg", "topic": "ai"},
-    {"name": "AI Explained", "id": "UCNJ1Ymd5yFuUPtn21xtRbbw", "topic": "ai"},
-    {"name": "Andrej Karpathy", "id": "UCXUPKJO5MZQN11PqgIvyuvQ", "topic": "ai"},
-    {"name": "Fireship", "id": "UCsBjURrPoezykLs9EqgamOA", "topic": "code"},
-    {"name": "3Blue1Brown", "id": "UCYO_jab_esuFRV4b17AJtAw", "topic": "science"},
-    {"name": "Veritasium", "id": "UCHnyfMqiRRG1u-2MsSQLbXA", "topic": "science"},
-    {"name": "Kurzgesagt", "id": "UCsXVk37bltHxD1rDPwtNM8Q", "topic": "science"},
-    {"name": "TED-Ed", "id": "UCsooa4yRKGN_zEE8iknghZA", "topic": "brain"},
-    {"name": "Y Combinator", "id": "UCcefcZRL2oaA_uBNeo5UOWg", "topic": "startup"},
-    {"name": "NASA", "id": "UCLA_DiR1FfKNvjuUpBHmylQ", "topic": "space"}
+    {
+      "name": "Two Minute Papers",
+      "id": "UCbfYPyITQ-7l4upoX8nvctg",
+      "topic": "ai"
+    },
+    {
+      "name": "AI Explained",
+      "id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
+      "topic": "ai"
+    },
+    {
+      "name": "Andrej Karpathy",
+      "id": "UCXUPKJO5MZQN11PqgIvyuvQ",
+      "topic": "ai"
+    },
+    {
+      "name": "Fireship",
+      "id": "UCsBjURrPoezykLs9EqgamOA",
+      "topic": "code"
+    },
+    {
+      "name": "3Blue1Brown",
+      "id": "UCYO_jab_esuFRV4b17AJtAw",
+      "topic": "science"
+    },
+    {
+      "name": "Veritasium",
+      "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
+      "topic": "science"
+    },
+    {
+      "name": "Kurzgesagt",
+      "id": "UCsXVk37bltHxD1rDPwtNM8Q",
+      "topic": "science"
+    },
+    {
+      "name": "TED-Ed",
+      "id": "UCsooa4yRKGN_zEE8iknghZA",
+      "topic": "brain"
+    },
+    {
+      "name": "Y Combinator",
+      "id": "UCcefcZRL2oaA_uBNeo5UOWg",
+      "topic": "startup"
+    },
+    {
+      "name": "NASA",
+      "id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "topic": "space"
+    },
+    {
+      "name": "BBC Learning English",
+      "id": "UCHaHD477h-FeBbVh9Sh7syA",
+      "topic": "english"
+    },
+    {
+      "name": "English with Lucy",
+      "id": "UCz4tgANd4yy8Oe0iXCdSWfA",
+      "topic": "english"
+    },
+    {
+      "name": "VOA Learning English",
+      "id": "UCKyTokYo0nK2OA-az-sDijA",
+      "topic": "english"
+    }
   ],
   "rss": [
-    {"name": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "topic": "ai"},
-    {"name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "topic": "ai"},
-    {"name": "Хабр: ИИ", "url": "https://habr.com/ru/rss/hub/artificial_intelligence/all/?fl=ru", "topic": "ai"},
-    {"name": "Hacker News", "url": "https://hnrss.org/frontpage?points=300", "topic": "tech"},
-    {"name": "TechCrunch Startups", "url": "https://techcrunch.com/category/startups/feed/", "topic": "startup"},
-    {"name": "ScienceDaily", "url": "https://www.sciencedaily.com/rss/top/science.xml", "topic": "science"},
-    {"name": "NASA", "url": "https://www.nasa.gov/news-release/feed/", "topic": "space"},
-    {"name": "Psychology Today", "url": "https://www.psychologytoday.com/us/front/feed", "topic": "psy"}
-  ]
+    {
+      "name": "The Verge AI",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "topic": "ai"
+    },
+    {
+      "name": "TechCrunch AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "topic": "ai"
+    },
+    {
+      "name": "Хабр: ИИ",
+      "url": "https://habr.com/ru/rss/hub/artificial_intelligence/all/?fl=ru",
+      "topic": "ai"
+    },
+    {
+      "name": "Hacker News",
+      "url": "https://hnrss.org/frontpage?points=300",
+      "topic": "tech"
+    },
+    {
+      "name": "TechCrunch Startups",
+      "url": "https://techcrunch.com/category/startups/feed/",
+      "topic": "startup"
+    },
+    {
+      "name": "ScienceDaily",
+      "url": "https://www.sciencedaily.com/rss/top/science.xml",
+      "topic": "science"
+    },
+    {
+      "name": "NASA",
+      "url": "https://www.nasa.gov/news-release/feed/",
+      "topic": "space"
+    },
+    {
+      "name": "Psychology Today",
+      "url": "https://www.psychologytoday.com/us/front/feed",
+      "topic": "psy"
+    }
+  ],
+  "telegram": []
 }
