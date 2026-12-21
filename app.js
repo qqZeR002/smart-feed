@@ -209,10 +209,10 @@ function cardHTML(it){
 }
 function endHTML(){
   const nm=filter==="saved";
-  const next=updated?new Date(new Date(updated).getTime()+4*36e5).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
-  if(!nm)return `<article class="card end" id="endCard"><h2>Ты посмотрел всё новое</h2><p>Уже прочитанное я не повторяю. Свежая порция придёт${next?` примерно в ${next}`:" в течение 4 часов"}. Можно заглянуть в другие ленты сверху.</p><button class="btn" data-a="reload">Проверить новое</button><button class="btn ghost" data-a="replay">Повторить квизы</button></article>`;
+  const next="";
+  if(!nm)return `<article class="card end" id="endCard"><h2>Ты посмотрел всё новое</h2><p>Уже прочитанное я не повторяю. Свежая порция приходит раз в день, утром. Можно заглянуть в другие ленты сверху.</p><button class="btn" data-a="reload">Проверить новое</button><button class="btn ghost" data-a="replay">Повторить квизы</button></article>`;
   return `<article class="card end" id="endCard"><h2>${nm?"Это всё сохранённое":"Ты посмотрел всё свежее"}</h2>
-  <p>${nm?"Сохраняй карточки кнопкой «Сохранить», и они появятся здесь.":`Лента обновляется сама каждые 4 часа${next?`, следующее обновление примерно в ${next}`:""}. А пока загляни в другие ленты сверху или повтори квизы.`}</p>
+  <p>${nm?"Сохраняй карточки кнопкой «Сохранить», и они появятся здесь.":`Лента обновляется сама раз в день, утром. А пока загляни в другие ленты сверху или повтори квизы.`}</p>
   <button class="btn" data-a="reload">Проверить новое</button>${nm?"":`<button class="btn ghost" data-a="replay">Повторить квизы</button>`}</article>`;
 }
 let byId=new Map();
@@ -222,7 +222,7 @@ function render(){
   $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
 }
 /* бесконечная лента без повторов: когда в своих темах всё просмотрено, добираем непросмотренное из соседних тем.
-   Уже прочитанное не повторяем. Новое приходит каждые 4 часа. */
+   Уже прочитанное не повторяем. Новое приходит раз в день. */
 function refill(){
   if(filter==="saved")return;
   const inOrder=new Set(order.map(x=>x.id));
