@@ -332,12 +332,6 @@
       "lang": "en"
     },
     {
-      "name": "Нигма",
-      "handle": "nigmacinema",
-      "topic": "film",
-      "lang": "ru"
-    },
-    {
       "name": "Кино Огонь",
       "handle": "KinoOgon",
       "topic": "film",
@@ -366,12 +360,6 @@
       "handle": "MattStonie",
       "topic": "mukbang",
       "lang": "en"
-    },
-    {
-      "name": "Илья Лазерсон",
-      "handle": "lazerson",
-      "topic": "cooking",
-      "lang": "ru"
     },
     {
       "name": "Gordon Ramsay",
@@ -468,12 +456,6 @@
       "handle": "KeyAndPeele",
       "topic": "comedy",
       "lang": "en"
-    },
-    {
-      "name": "Comedy Club",
-      "handle": "comedyclubru",
-      "topic": "comedy",
-      "lang": "ru"
     },
     {
       "name": "Mark Wiens",
