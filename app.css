@@ -181,3 +181,43 @@ textarea{min-height:110px;resize:vertical}
 /* субтитры крупнее */
 .vbox .sub{font-size:clamp(17px,4.6vw,22px);bottom:7%}
 .dsc .meta{padding-right:52px}
+/* видео на весь экран, подпись поверх видео и свёрнута */
+.card.tt .vbox{top:0;bottom:0}
+.cap{height:auto;min-height:0;background:linear-gradient(#0000,#000c 45%);padding:34px 80px 14px 14px}
+.cap .meta{color:#ddd}
+.cap b{-webkit-line-clamp:1;padding-right:0;text-shadow:0 1px 4px #000}
+.cap .mr{position:static;display:inline;margin-top:2px}
+.rail{bottom:96px}
+
+/* пять разных дизайнов текстовых карточек */
+/* d1: светлая «бумага» с журнальным шрифтом */
+.card.d1{grid-template-rows:minmax(0,30%) minmax(0,1fr)}
+.card.d1 .txt{background:#f5f1e6;color:#16130d}
+.card.d1 h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:0}
+.card.d1 .meta,.card.d1 details p{color:#5d574b}
+.card.d1 .hook,.card.d1 summary{color:var(--c)}
+.card.d1 details{border-color:#0002}
+.card.d1 .act{color:#16130d;background:#0000000a;border-color:#00000024}
+.card.d1 .act[aria-pressed=true]{background:var(--c);color:#fff}
+.card.d1 .acts{background:linear-gradient(#f5f1e600,#f5f1e6 14px)}
+.card.d1 .opt{color:#16130d;border-color:#0003;background:#0000000a}
+/* d2: картинка на всю карточку, текст поверх снизу */
+.card.d2{display:block}
+.card.d2 .art{position:absolute;inset:0}
+.card.d2 .art .big.hk{top:90px;bottom:auto;font-size:clamp(28px,8vw,44px)}
+.card.d2 .art .kind{top:70px;bottom:auto}
+.card.d2 .txt{position:absolute;left:0;right:0;bottom:0;max-height:62%;background:linear-gradient(#0000,#000e 22%);padding-top:44px}
+/* d3: крупная цифра-цитата на цветном фоне, без картинки */
+.card.d3{grid-template-rows:minmax(0,40%) minmax(0,1fr);background:var(--k)}
+.card.d3 .art svg{opacity:.25}
+.card.d3 .art .big,.card.d3 .art .big.hk{color:var(--c);text-shadow:none;font-size:clamp(30px,8.4vw,48px);top:76px;bottom:auto}
+.card.d3 .art .big.hk::before{content:"“";display:block;font-size:2em;line-height:.6;color:var(--a)}
+.card.d3 .txt{background:var(--c)}
+/* d4: текст в плавающей карточке со скруглением */
+.card.d4{grid-template-rows:minmax(0,40%) minmax(0,1fr);background:radial-gradient(120% 70% at 50% 0,var(--c),#000)}
+.card.d4 .txt{margin:0 12px 12px;border-radius:26px;background:#ffffff14;border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card.d4 h2{color:var(--k)}
+.card.d4 .acts{background:none;position:static;margin-bottom:0;padding-bottom:0}
+.card.d1 .meta span:first-child{color:var(--c)}
+.card.d3 .acts{background:linear-gradient(color-mix(in srgb,var(--c) 0%,transparent),var(--c) 14px)}
+.gamecard .acts{position:static;background:none;margin-bottom:0;padding-bottom:0}

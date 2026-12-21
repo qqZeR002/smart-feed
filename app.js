@@ -172,6 +172,9 @@ function enText(it){
   return `<p class="en">${words(it.en)}</p>`;
 }
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
+/* разный дизайн текстовых карточек: соседние никогда не совпадают */
+let lastD=-1;
+function nextDesign(){let d;do{d=Math.floor(Math.random()*5)}while(d===lastD);return lastD=d}
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
   const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
@@ -209,7 +212,8 @@ function cardHTML(it){
   const body=it.kind==="quiz"&&Array.isArray(it.options)
     ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
     :`<p>${esc(it.body)}</p>${vocab}${more}`;
-  return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
+  const d=nextDesign();
+  return `<article class="card d${d}" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k};--a:${T.a||"#ff6f59"}">
   <div class="art">${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div></div>
   <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
@@ -490,5 +494,10 @@ if(P.intV!==2){const f=findInts([P.about,P.goals,P.books,P.who].join(" "));P.int
 if(!P.done)startOnb(0);
 setInterval(()=>{if(document.visibilityState==="visible")loadFeed()},30*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){leave();stopSpeech()}});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){
+  /* вышла новая версия — тихо перезагрузить один раз, чтобы не нужно было жать Cmd+Shift+R */
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+}
 }
