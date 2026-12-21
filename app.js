@@ -1,0 +1,334 @@
+/* Умная лента: познавательная лента в стиле TikTok.
+   Карточки берутся из feed.json (его обновляет GitHub Actions), подбор и профиль хранятся на телефоне. */
+{
+const TOPICS={
+  ai:{n:"Нейросети",c:"#00463c",k:"#e6f5c8",a:"#ff6f59"},
+  tech:{n:"Технологии",c:"#12355b",k:"#cfe6ff",a:"#ffb648"},
+  science:{n:"Наука",c:"#3b2a6b",k:"#e4dcff",a:"#7ee0c3"},
+  space:{n:"Космос",c:"#0d1b3d",k:"#d9e4ff",a:"#ffd166"},
+  brain:{n:"Мозг и обучение",c:"#6b1d3f",k:"#ffd9e8",a:"#9be7ff"},
+  history:{n:"История",c:"#6a3b0c",k:"#ffe7c7",a:"#9fd4ff"},
+  books:{n:"Книги",c:"#4b2e1e",k:"#ffe9d6",a:"#7fd1ff"},
+  code:{n:"Программирование",c:"#1f3a2a",k:"#d6ffd9",a:"#ff9f68"},
+  save:{n:"Экономия денег",c:"#2b3a12",k:"#eef7c8",a:"#ff7aa2"},
+  earn:{n:"Как зарабатывать",c:"#5a2a12",k:"#ffe2cf",a:"#8fe3b0"},
+  startup:{n:"Стартапы",c:"#123f52",k:"#d3f1ff",a:"#ffcf5c"},
+  psy:{n:"Психология",c:"#4a2550",k:"#f3dcff",a:"#ffe08a"},
+  health:{n:"Здоровье",c:"#0f4a4a",k:"#d2fbf7",a:"#ff8a6b"}
+};
+const KIND={video:"Видео",news:"Новость",article:"Мини-статья",fact:"Факт",quiz:"Квиз",book:"Книга"};
+const LEVELS=["Новичок","Немного разбираюсь","Профи"];
+const FORMATS=["Видео","Свежие новости","Объяснения и статьи","Короткие факты","Квизы","Книги"];
+const FMT_KIND={"Видео":["video"],"Свежие новости":["news"],"Объяснения и статьи":["article"],"Короткие факты":["fact"],"Квизы":["quiz"],"Книги":["book"]};
+
+/* ---------- утилиты ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl=u=>typeof u==="string"&&/^https:\/\//.test(u);
+const okVid=v=>typeof v==="string"&&/^[\w-]{6,20}$/.test(v);
+const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||"");if(!m)return"";return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString("ru-RU",{day:"numeric",month:"long"})};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ICON={
+ like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+ save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+ on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
+ off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
+};
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+
+/* обложка текстовой карточки: узор, одинаковый для одной карточки */
+function art(it){
+  const T=TOPICS[it.topic]||TOPICS.ai;let s=hash(it.id||it.title);
+  const r=()=>(s=Math.imul(s^(s>>>15),2246822507)>>>0,(s%10000)/10000);
+  let g="";const kind=hash(it.topic)%3;
+  for(let i=0;i<7;i++){
+    const x=r()*400,y=r()*260,R=20+r()*110,col=i%3===0?T.a:T.k,op=(.12+r()*.35).toFixed(2);
+    if(kind===0)g+=`<circle cx="${x|0}" cy="${y|0}" r="${R|0}" fill="none" stroke="${col}" stroke-width="${(2+r()*10)|0}" opacity="${op}"/>`;
+    else if(kind===1)g+=`<rect x="${x|0}" y="${y|0}" width="${R|0}" height="${(R*.6)|0}" rx="${(R*.3)|0}" fill="${col}" opacity="${op}" transform="rotate(${(r()*60-30)|0} ${x|0} ${y|0})"/>`;
+    else g+=`<path d="M${x|0} ${y|0} q ${R|0} ${(-R)|0} ${(R*2)|0} 0" fill="none" stroke="${col}" stroke-width="${(3+r()*12)|0}" stroke-linecap="round" opacity="${op}"/>`;
+  }
+  g+=`<circle cx="${(300+r()*80)|0}" cy="${(40+r()*60)|0}" r="${(18+r()*26)|0}" fill="${T.a}"/>`;
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${T.c}"/>${g}</svg>`;
+}
+
+/* ---------- профиль (резюме) и состояние ---------- */
+const DEF={done:false,topics:[],who:"",about:"",goals:"",books:"",level:"",formats:[],interests:[],score:{},tagW:{},likes:{},saves:{},liked:[],disliked:[]};
+let P=Object.assign({},DEF,LS.get("sf.profile",{}));
+let ALL=[],updated="",seen=new Set(LS.get("sf.seen",[])),filter="for",order=[],shown=0,soundOn=false;
+const save=()=>LS.set("sf.profile",P);
+const topicsOn=()=>P.topics.length?P.topics:Object.keys(TOPICS);
+
+/* ---------- алгоритм рекомендаций ----------
+   оценка = интерес к теме (выбор + лайки + время чтения)
+          + интерес к тегам (лайки/«не интересно»)
+          + совпадения с ключевыми словами из резюме
+          + любимые форматы; свежее и непросмотренное выше. */
+function score(it){
+  let v=(P.score[it.topic]||0)+(P.topics.includes(it.topic)?3:0);
+  for(const t of it.tags||[])v+=(P.tagW[t.toLowerCase()]||0)*.7;
+  if(P.interests.length){const txt=(it.title+" "+(it.body||"")+" "+(it.tags||[]).join(" ")).toLowerCase();let m=0;for(const w of P.interests){const k=String(w).toLowerCase().slice(0,6);if(k.length>3&&txt.includes(k))m++}v+=Math.min(4,m*1.5)}
+  for(const f of P.formats)if((FMT_KIND[f]||[]).includes(it.kind))v+=1.5;
+  if(P.disliked.some(d=>d.id===it.id))v-=100;
+  return v;
+}
+let sPos=new Map();
+function arrange(list){
+  const day=t=>Math.floor((t||0)/864e5);
+  list.sort((a,b)=>(seen.has(a.id)-seen.has(b.id))||(day(b.ts)-day(a.ts))||(score(b)-score(a))||((b.ts||0)-(a.ts||0)));
+  const out=[],used=new Set();
+  for(const it of list){if(used.has(it.id))continue;
+    // серия: связанные карточки подряд (книга → применение → квиз; новость → квиз по ней)
+    const grp=it.series?list.filter(x=>x.series===it.series&&x.topic===it.topic):[it,...list.filter(x=>x.related===it.id)];
+    grp.sort((x,y)=>((x.kind==="quiz")-(y.kind==="quiz"))||((y.ts||0)-(x.ts||0)));
+    grp.forEach((x,i)=>{if(used.has(x.id))return;used.add(x.id);if(it.series&&grp.length>1)sPos.set(x.id,`${x.series} · ${i+1} из ${grp.length}`);out.push(x)});
+  }
+  return out;
+}
+function buildOrder(){
+  sPos=new Map();
+  const on=new Set(topicsOn());
+  const inT=(it,k)=>it.topic===k||(k==="books"&&!!it.book_title);
+  const pass=it=>!P.disliked.some(d=>d.id===it.id)&&(filter==="saved"?!!P.saves[it.id]:filter==="for"?[...on].some(k=>inT(it,k)):inT(it,filter));
+  let pool=ALL.filter(pass);
+  if(filter!=="for")return arrange(pool);
+  // «Для тебя»: блоки по 3 карточки одной темы, темы по интересу; каждая 5-я тема смежная, для кругозора
+  const by={};for(const it of pool)(by[it.topic]??=[]).push(it);
+  const qs=Object.keys(by).sort((a,b)=>score({topic:b})-score({topic:a})).map(k=>arrange(by[k]));
+  const other=arrange(ALL.filter(it=>!on.has(it.topic)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id)));
+  const out=[];let round=0;
+  while(qs.some(q=>q.length)){
+    for(const q of qs){
+      if(!q.length)continue;let n=0;
+      while(q.length&&(n<3||(q[0].series&&q[0].series===out[out.length-1]?.series)||q[0].related===out[out.length-1]?.id)){out.push(q.shift());n++}
+      if(++round%5===0&&other.length)out.push(other.shift());
+    }
+  }
+  return out;
+}
+
+/* ---------- отрисовка ---------- */
+function actions(it,T){
+  return `<div class="acts">
+   <button class="act" data-a="like" aria-pressed="${!!P.likes[it.id]}">${ICON.like}Интересно</button>
+   <button class="act" data-a="nope">Не интересно</button>
+   <button class="act" data-a="save" aria-pressed="${!!P.saves[it.id]}">${ICON.save}${it.kind==="book"?"Хочу прочитать":"Сохранить"}</button>
+   ${it.kind!=="video"&&"speechSynthesis" in window?`<button class="act" data-a="listen">${ICON.play}Слушать</button>`:""}
+   ${filter!==it.topic?`<button class="act" data-a="topic">Лента «${esc(T.n)}»</button>`:""}
+  </div>`;
+}
+function cardHTML(it){
+  const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
+  const meta=[sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
+  const more=it.more?`<details><summary>Подробнее</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
+  if(it.kind==="video"&&okVid(it.video_id)){
+    return `<article class="card vid" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
+    <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}"><div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div></div>
+    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
+  }
+  if(it.kind==="book"&&it.book_title){
+    return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
+    <div class="art bookart">${art(it)}<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b>${it.year?`<span>${esc(it.year)}</span>`:""}</div><div class="kind">Книга</div></div>
+    <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${it.hook?`<p class="hook">${esc(it.hook)}</p>`:""}<p>${esc(it.body)}</p>${more}${actions(it,T)}</div></article>`;
+  }
+  const body=it.kind==="quiz"&&Array.isArray(it.options)
+    ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
+    :`<p>${esc(it.body)}</p>${more}`;
+  return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
+  <div class="art">${art(it)}<div class="big">${esc(T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":esc(KIND[it.kind]||"")}</div></div>
+  <div class="txt"><div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
+}
+function endHTML(){
+  const nm=filter==="saved";
+  const next=updated?new Date(new Date(updated).getTime()+4*36e5).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
+  return `<article class="card end" id="endCard"><h2>${nm?"Это всё сохранённое":"Ты посмотрел всё свежее"}</h2>
+  <p>${nm?"Сохраняй карточки кнопкой «Сохранить», и они появятся здесь.":`Лента обновляется сама каждые 4 часа${next?`, следующее обновление примерно в ${next}`:""}. А пока загляни в другие ленты сверху или повтори квизы.`}</p>
+  <button class="btn" data-a="reload">Проверить новое</button>${nm?"":`<button class="btn ghost" data-a="replay">Повторить квизы</button>`}</article>`;
+}
+let byId=new Map();
+const PAGE=10;
+function render(){
+  order=buildOrder();byId=new Map(ALL.map(x=>[x.id,x]));shown=0;
+  $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
+}
+function more(){
+  const end=$("endCard");if(!end)return;
+  const chunk=order.slice(shown,shown+PAGE);shown+=chunk.length;
+  end.insertAdjacentHTML("beforebegin",chunk.map(cardHTML).join(""));
+  document.querySelectorAll("#feed .card[data-id]:not([data-o])").forEach(c=>{c.dataset.o=1;io.observe(c)});
+}
+function chips(){
+  const ks=Object.keys(TOPICS).sort((a,b)=>(P.topics.includes(b)-P.topics.includes(a))||(score({topic:b})-score({topic:a})));
+  const all=[["for","Для тебя"],...ks.map(k=>[k,TOPICS[k].n]),["saved","Сохранённое и книги"]];
+  $("chips").innerHTML=all.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${esc(n)}</button>`).join("");
+}
+const cards=()=>[...document.querySelectorAll("#feed .card")];
+const cur=()=>Math.round($("feed").scrollTop/Math.max(1,$("feed").clientHeight));
+
+/* ---------- видео: официальный плеер YouTube прямо в карточке ---------- */
+let ytReady=null;const players=new Map();
+function loadYT(){
+  if(ytReady)return ytReady;
+  ytReady=new Promise(res=>{window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>res();document.head.appendChild(s)});
+  return ytReady;
+}
+async function startVideo(card){
+  const box=card.querySelector(".vbox");if(!box)return;
+  if(players.has(card)){const p=players.get(card);try{soundOn?p.unMute():p.mute();p.playVideo()}catch{}return}
+  await loadYT();if(!window.YT?.Player){ytReady=null;box.querySelector(".ph").innerHTML='<p>Видео не загрузилось. Проверь интернет.</p>';return}
+  const host=document.createElement("div");box.querySelector(".ph").replaceWith(host);
+  const p=new YT.Player(host,{videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1,mute:soundOn?0:1},
+    events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo()}catch{}},
+            onStateChange:e=>{if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
+  players.set(card,p);
+}
+function pauseVideo(card){const p=players.get(card);try{p?.pauseVideo()}catch{}}
+function prunePlayers(){const list=cards(),c=cur();for(const [card,p] of players){const i=list.indexOf(card);if(i<0||Math.abs(i-c)>2){try{p.destroy()}catch{}players.delete(card);const box=card.querySelector(".vbox");if(box&&!box.querySelector(".ph"))box.innerHTML=`<div class="ph"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div>`}}}
+function drawSnd(){const b=$("snd");b.innerHTML=soundOn?ICON.on:ICON.off;b.setAttribute("aria-label",soundOn?"Выключить звук":"Включить звук")}
+$("snd").onclick=()=>{soundOn=!soundOn;drawSnd();for(const p of players.values()){try{soundOn?p.unMute():p.mute()}catch{}}toast(soundOn?"Звук включён":"Звук выключен")};
+
+/* ---------- что сейчас на экране: время чтения, автоплей, подгрузка ---------- */
+let activeCard=null,dwell=null;
+function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id);if(it&&sec>10){P.score[it.topic]=(P.score[it.topic]||0)+Math.min(.6,sec/60);save()}dwell=null}
+const io=new IntersectionObserver(es=>{
+  for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
+    if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
+    activeCard=card;leave();dwell={id,t:Date.now()};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-1500)),800);
+    if(card.classList.contains("vid"))startVideo(card);
+    prunePlayers();
+    if(cards().length-cards().indexOf(card)<=4&&shown<order.length)more();
+  }
+},{threshold:.6});
+
+/* ---------- действия ---------- */
+function bump(it,d){P.score[it.topic]=(P.score[it.topic]||0)+d;for(const t of it.tags||[]){const k=t.toLowerCase();P.tagW[k]=(P.tagW[k]||0)+d}}
+$("feed").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const card=b.closest(".card"),it=byId.get(card?.dataset.id),a=b.dataset.a;
+  if(a==="reload")return loadFeed(true);
+  if(a==="replay"){const qs=ALL.filter(x=>x.kind==="quiz");qs.forEach(q=>seen.delete(q.id));filter="for";order=arrange(qs.slice());shown=0;$("feed").innerHTML=endHTML();more();return}
+  if(!it)return;
+  if(a==="playv"){soundOn=true;drawSnd();startVideo(card);return}
+  if(a==="like"){const on=!P.likes[it.id];if(on)P.likes[it.id]=1;else delete P.likes[it.id];bump(it,on?1:-1);
+    P.liked=P.liked.filter(x=>x.id!==it.id);if(on){P.liked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.liked=P.liked.slice(-60)}
+    b.setAttribute("aria-pressed",on);save();if(on)toast("Покажу больше похожего")}
+  if(a==="nope"){bump(it,-1.5);P.disliked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.disliked=P.disliked.slice(-200);save();toast("Понял, такого будет меньше");
+    pauseVideo(card);const nx=card.nextElementSibling;card.style.transition="opacity .3s";card.style.opacity=0;setTimeout(()=>{players.get(card)?.destroy?.();players.delete(card);card.remove();nx&&$("feed").scrollTo({top:nx.offsetTop})},300);return}
+  if(a==="save"){const on=!P.saves[it.id];if(on)P.saves[it.id]=1;else delete P.saves[it.id];b.setAttribute("aria-pressed",on);save()}
+  if(a==="listen")listen(it,b);
+  if(a==="topic"){filter=it.topic;chips();render();return}
+  if(b.dataset.q!=null&&!card.dataset.done){
+    card.dataset.done=1;const ok=+b.dataset.q===it.answer;
+    card.querySelectorAll(".opt").forEach((o,i)=>{if(i===it.answer)o.classList.add("ok");else if(o===b)o.classList.add("bad")});
+    const qa=card.querySelector(".qa");qa.hidden=false;qa.textContent=(ok?"Верно! ":"Не совсем. ")+(it.more||"");
+    bump(it,.3);save();
+  }
+});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;chips();render();b.scrollIntoView({inline:"center",block:"nearest"})});
+addEventListener("keydown",e=>{if($("onb").classList.contains("on")||/TEXTAREA|INPUT/.test(e.target.tagName))return;const f=$("feed");if(e.key==="ArrowDown"){e.preventDefault();f.scrollTo({top:(cur()+1)*f.clientHeight,behavior:"smooth"})}if(e.key==="ArrowUp"){e.preventDefault();f.scrollTo({top:Math.max(0,cur()-1)*f.clientHeight,behavior:"smooth"})}});
+$("feed").addEventListener("scroll",()=>{$("hint").style.opacity=0},{once:true,passive:true});
+$("prefs").onclick=()=>startOnb(P.done?5:0);
+
+/* «Слушать»: озвучка карточки голосом телефона */
+let speaking=null;
+function stopSpeech(){if(!speaking)return;speechSynthesis.cancel();speaking.innerHTML=ICON.play+"Слушать";speaking=null}
+function listen(it,btn){
+  if(speaking===btn){stopSpeech();return}stopSpeech();
+  const text=[it.title,it.kind==="quiz"?(it.options||[]).map((o,i)=>`Вариант ${i+1}: ${o}.`).join(" "):it.body,it.kind==="quiz"?"":it.more].filter(Boolean).join(". ");
+  const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;
+  u.onend=()=>{if(speaking===btn)stopSpeech()};speaking=btn;btn.innerHTML=ICON.stop+"Стоп";speechSynthesis.speak(u);
+}
+
+/* ---------- знакомство и резюме ---------- */
+const STOP=new Set("это как что чтобы хочу хотел хотела который которые когда очень просто можно нужно сейчас буду будет быть есть было также тоже потом чтото какие какой какая всего всех меня мной мне свой свою своё своих тебе себя через после перед между только если или либо даже ещё уже например работаю учусь занимаюсь интересно нравится люблю".split(" "));
+function keywords(text){
+  const w=(text.toLowerCase().match(/[a-zа-яё0-9+#]{4,}/gi)||[]).filter(x=>!STOP.has(x));
+  const quoted=(text.match(/«[^»]{2,60}»/g)||[]);
+  const cnt={};for(const x of w)cnt[x]=(cnt[x]||0)+1;
+  return [...quoted,...Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])].slice(0,14);
+}
+let step=0,draft=null;
+const N=6;
+function startOnb(at=0){draft=JSON.parse(JSON.stringify(P));step=at;$("onb").classList.add("on");drawOnb()}
+function dots(){return `<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`}
+function drawOnb(){
+  const back='<button class="btn ghost" id="obB">Назад</button>',next='<button class="btn" id="obN">Дальше</button>';let h="";
+  if(step===0)h=`${dots()}<h1>Давай познакомимся</h1><p class="sub">Несколько вопросов, и я соберу твоё резюме интересов. По нему и по твоим лайкам лента будет подбирать видео и статьи. Для начала: что хочешь узнавать?</p>
+   <div class="pick">${Object.entries(TOPICS).map(([k,t])=>`<button class="chip" data-t="${k}" aria-pressed="${draft.topics.includes(k)}">${esc(t.n)}</button>`).join("")}</div>
+   <div class="row"><button class="btn" id="obN" ${draft.topics.length?"":"disabled"}>Дальше</button></div>`;
+  if(step===1)h=`${dots()}<h1>Кто ты?</h1><p class="sub">Чем занимаешься: учёба, работа, проекты.</p>
+   <textarea id="who" placeholder="Например: студент, учусь на программиста, подрабатываю дизайном">${esc(draft.who)}</textarea>
+   <p class="sub">Чем увлекаешься и что тебе сейчас интересно?</p>
+   <textarea id="about" placeholder="Например: нейросети, спорт, хочу разобраться в инвестициях">${esc(draft.about)}</textarea>
+   <div class="row">${back}${next}</div>`;
+  if(step===2)h=`${dots()}<h1>Куда двигаешься?</h1><p class="sub">Что хочешь делать в будущем, чему научиться, чего добиться?</p>
+   <textarea id="goals" placeholder="Например: запустить свой проект с ИИ, начать зарабатывать на фрилансе">${esc(draft.goals)}</textarea>
+   <p class="sub">Какие книги, авторы или блогеры тебе по душе? Или какую книгу хотел бы прочитать?</p>
+   <textarea id="books" placeholder="Например: «Атомные привычки», Талеб, научпоп про космос">${esc(draft.books)}</textarea>
+   <div class="row">${back}${next}</div>`;
+  if(step===3)h=`${dots()}<h1>Как подавать?</h1><p class="sub">Насколько ты в теме?</p><div class="pick">${LEVELS.map(l=>`<button class="chip" data-l="${l.toLowerCase()}" aria-pressed="${draft.level===l.toLowerCase()}">${l}</button>`).join("")}</div>
+   <p class="sub">Что показывать чаще? Можно несколько.</p>
+   <div class="pick">${FORMATS.map(f=>`<button class="chip" data-m="${f}" aria-pressed="${draft.formats.includes(f)}">${f}</button>`).join("")}</div>
+   <div class="row">${back}${next}</div>`;
+  if(step===4){
+    if(!draft.interests.length)draft.interests=[...new Set([...keywords([draft.about,draft.goals,draft.books,draft.who].join(" ")),...draft.topics.map(k=>TOPICS[k].n.toLowerCase())])].slice(0,14);
+    h=`${dots()}<h1>Ключевые интересы</h1><p class="sub">Я выделил их из твоих ответов. Нажми на лишнее, чтобы убрать, или добавь своё.</p>
+    <div class="pick" id="ints">${draft.interests.map((x,i)=>`<button class="chip" data-x="${i}" aria-pressed="true">${esc(x)} ✕</button>`).join("")}</div>
+    <input type="text" id="addInt" placeholder="Добавить интерес и нажать Enter">
+    <div class="row">${back}<button class="btn" id="obN">Готово</button></div>`;
+  }
+  if(step===5){
+    const R=draft.done?draft:P;
+    h=`${dots()}<h1>Твоё резюме</h1><div class="resume">
+      ${R.who?`<p><b>Кто ты:</b> ${esc(R.who)}</p>`:""}${R.about?`<p><b>Увлечения:</b> ${esc(R.about)}</p>`:""}${R.goals?`<p><b>Цели:</b> ${esc(R.goals)}</p>`:""}${R.books?`<p><b>Книги:</b> ${esc(R.books)}</p>`:""}
+      <p><b>Темы:</b> ${esc(R.topics.map(k=>TOPICS[k]?.n).filter(Boolean).join(", ")||"все")}</p>
+      ${R.interests.length?`<p><b>Ключевые интересы:</b> ${esc(R.interests.join(", "))}</p>`:""}
+      ${R.liked.length?`<p><b>Последние лайки:</b> ${esc(R.liked.slice(-5).map(x=>x.t).join("; "))}</p>`:""}
+    </div>
+    <p class="sub">Лента подбирает карточки по этому резюме и учится на лайках, «Не интересно» и на том, что ты досматриваешь. Чтобы новые видео и статьи тоже искались под тебя, скопируй резюме и пришли его Claude в чат проекта.</p>
+    <div class="row"><button class="btn ghost" id="obCopy">Скопировать резюме</button><button class="btn" id="obGo">В ленту</button></div>
+    <button class="btn ghost" id="obRe">Пройти знакомство заново</button>`;
+  }
+  $("ob").innerHTML=h;
+  $("obB")&&($("obB").onclick=()=>{readOnb();step--;drawOnb()});
+  $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===5)finish();drawOnb()});
+  $("obGo")&&($("obGo").onclick=()=>{$("onb").classList.remove("on");chips();render()});
+  $("obRe")&&($("obRe").onclick=()=>{draft=JSON.parse(JSON.stringify(P));draft.interests=[];step=0;drawOnb()});
+  $("obCopy")&&($("obCopy").onclick=async()=>{const R=P;const txt=JSON.stringify({topics:R.topics,who:R.who,about:R.about,goals:R.goals,books:R.books,level:R.level,formats:R.formats,interests:R.interests,liked:R.liked.slice(-20).map(x=>x.t)},null,1);
+    try{await navigator.clipboard.writeText(txt);toast("Резюме скопировано")}catch{toast("Не удалось скопировать")}});
+  const ai=$("addInt");if(ai)ai.onkeydown=e=>{if(e.key==="Enter"&&ai.value.trim()){draft.interests.push(ai.value.trim().slice(0,40));drawOnb();$("addInt").focus()}};
+}
+function readOnb(){for(const k of["who","about","goals","books"])if($(k))draft[k]=$(k).value.trim().slice(0,600)}
+$("ob").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  if(b.dataset.t){const k=b.dataset.t,i=draft.topics.indexOf(k);i<0?draft.topics.push(k):draft.topics.splice(i,1);b.setAttribute("aria-pressed",i<0);$("obN").disabled=!draft.topics.length}
+  if(b.dataset.l){draft.level=b.dataset.l;drawOnb()}
+  if(b.dataset.m){const k=b.dataset.m,i=draft.formats.indexOf(k);i<0?draft.formats.push(k):draft.formats.splice(i,1);b.setAttribute("aria-pressed",i<0)}
+  if(b.dataset.x!=null){draft.interests.splice(+b.dataset.x,1);drawOnb()}
+});
+function finish(){
+  draft.done=true;
+  P=Object.assign({},draft,{likes:P.likes,saves:P.saves,score:P.score,tagW:P.tagW,liked:P.liked,disliked:P.disliked});
+  for(const k of P.topics)P.score[k]=Math.max(P.score[k]||0,0);
+  save();filter="for";
+}
+
+/* ---------- загрузка ленты ---------- */
+async function loadFeed(manual){
+  try{
+    const r=await fetch("feed.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
+    const items=(d.items||[]).filter(x=>x&&x.id&&x.title&&x.topic);
+    const before=new Set(ALL.map(x=>x.id)),fresh=items.filter(x=>!before.has(x.id)).length;
+    ALL=items;updated=d.updated||"";
+    if(!before.size||manual){chips();render();if(manual)toast(fresh?`Новых карточек: ${fresh}`:"Пока ничего нового")}
+    else if(fresh){order=buildOrder().filter(x=>!document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`));shown=0;toast(`Свежее: ${fresh} новых карточек`)}
+  }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
+}
+drawSnd();chips();loadFeed();
+if(!P.done)startOnb(0);
+setInterval(()=>{if(document.visibilityState==="visible")loadFeed()},30*60e3);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){leave();stopSpeech()}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
