@@ -192,6 +192,7 @@ function actions(it,T){
    <button class="act" data-a="nope">Не интересно</button>
    <button class="act" data-a="save" aria-pressed="${!!P.saves[it.id]}">${ICON.save}${it.kind==="book"?"Хочу прочитать":"Сохранить"}</button>
    ${it.kind!=="video"&&"speechSynthesis" in window?`<button class="act" data-a="listen">${ICON.play}Слушать</button>`:""}
+   ${it.long?`<button class="act rd" data-a="read">📖 Читать полностью · ${+it.long||5} мин</button>`:(it.kind==="article"||it.kind==="news"||it.kind==="fact"||it.kind==="book")?`<button class="act" data-a="deeper">${LS.get("sf.deeper",[]).includes(it.id)?"Подробно будет завтра":"Хочу подробнее"}</button>`:""}
    ${filter!==it.topic?`<button class="act" data-a="topic">Лента «${esc(T.n)}»</button>`:""}
   </div>`;
 }
@@ -406,6 +407,10 @@ $("feed").addEventListener("click",e=>{
   if(a==="clrwish"){P.wish=[];save();toast("Вишлист очищен");return}
   if(!it)return;
   if(a==="tr"){const en=card.querySelector(".lang-en"),ru=card.querySelector(".lang-ru");const show=ru.hidden;ru.hidden=!show;en.hidden=show;b.textContent=show?"Показать оригинал":"Перевод на русский";return}
+  if(a==="read"){openReader(it);return}
+  if(a==="deeper"){if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
+    const d=LS.get("sf.deeper",[]);if(!d.includes(it.id)){d.push(it.id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+it.id+" — "+it.title)}
+    b.textContent="Подробно будет завтра";toast("Напишу подробную статью к утру");return}
   if(a==="desc"){const sh=card.querySelector(".dsc");if(sh)sh.hidden=false;return}
   if(a==="undesc"){const sh=card.querySelector(".dsc");if(sh)sh.hidden=true;return}
   if(a==="playv"){soundOn=true;drawSnd();startVideo(card);return}
@@ -424,6 +429,15 @@ $("feed").addEventListener("click",e=>{
     bump(it,.3);save();
   }
 });
+/* подробная статья на несколько экранов: грузится отдельным файлом только при открытии */
+async function openReader(it){const ov=$("reader");ov.innerHTML=`<div class="rd-in"><button class="ib rd-x" data-rx aria-label="Закрыть">${ICON.x}</button><p class="sub">Загружаю…</p></div>`;ov.classList.add("on");
+  try{const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(!r.ok)throw 0;const L=await r.json();
+    ov.innerHTML=`<article class="rd-in"><button class="ib rd-x" data-rx aria-label="Закрыть">${ICON.x}</button><p class="meta">${esc(TOPICS[it.topic]?.n||"")} · ${+it.long||5} мин чтения</p><h1>${esc(L.title||it.title)}</h1>${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}
+    ${(L.sections||[]).map(x=>`${x.h?`<h2>${esc(x.h)}</h2>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}`).join("")}
+    ${L.takeaways?.length?`<div class="tk"><b>Главное</b><ul>${L.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
+    ${L.sources?.length?`<p class="meta">Источники: ${L.sources.map(esc).join("; ")}</p>`:""}<button class="btn" data-rx>Вернуться в ленту</button></article>`;ov.scrollTop=0}
+  catch{ov.querySelector(".sub").textContent="Не удалось загрузить статью. Проверь интернет."}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-rx]"))$("reader").classList.remove("on")});
 /* вишлист у Claude: запрос уходит задачей (issue) в ЗАКРЫТОЕ хранилище, ключ лежит только на устройстве */
 const WREPO="https://api.github.com/repos/qqZeR002/smart-feed-wishes";
 const wh=()=>({"Authorization":"Bearer "+LS.get("sf.wtoken",""),"Accept":"application/vnd.github+json"});

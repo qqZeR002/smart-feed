@@ -78,6 +78,13 @@ def main(path):
         have.add(it["id"])
         added += 1
 
+    # подробные статьи: longreads/<id>.json уже записан, отмечаем карточку (и новые, и старые)
+    for lid, mins in (cur.get("long") or {}).items():
+        if os.path.exists(os.path.join(ROOT, "longreads", f"{lid}.json")):
+            for it in feed["items"]:
+                if it["id"] == lid:
+                    it["long"] = max(2, min(30, int(mins or 5)))
+
     for k, e in enumerate(cur.get("extra", [])):
         if e.get("kind") not in KINDS or not e.get("title"):
             continue
