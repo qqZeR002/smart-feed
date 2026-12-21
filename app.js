@@ -90,7 +90,6 @@ function score(it){
   for(const t of it.tags||[])v+=(P.tagW[t.toLowerCase()]||0)*.7;
   if(P.interests.length){const txt=(it.title+" "+(it.body||"")+" "+(it.tags||[]).join(" ")).toLowerCase();let m=0;for(const w of P.interests){const k=String(w).toLowerCase().slice(0,6);if(k.length>3&&txt.includes(k))m++}v+=Math.min(4,m*1.5)}
   for(const f of P.formats)if((FMT_KIND[f]||[]).includes(it.kind))v+=1.5;
-  if((P.creators||[]).includes(it.source_title))v+=3;
   if(P.disliked.some(d=>d.id===it.id))v-=100;
   return v;
 }
@@ -350,7 +349,7 @@ function keywords(text){
   return [...quoted,...Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])].slice(0,14);
 }
 let step=0,draft=null;
-const N=7;
+const N=6;
 function startOnb(at=0){draft=JSON.parse(JSON.stringify(P));step=at;$("onb").classList.add("on");drawOnb()}
 function dots(){return `<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`}
 function drawOnb(){
@@ -373,24 +372,17 @@ function drawOnb(){
    <div class="pick">${FORMATS.map(f=>`<button class="chip" data-m="${f}" aria-pressed="${draft.formats.includes(f)}">${f}</button>`).join("")}</div>
    <div class="row">${back}${next}</div>`;
   if(step===4){
-    const cr=creators(draft.topics);draft.creators=draft.creators||[];
-    h=`${dots()}<h1>За кем интересно наблюдать?</h1><p class="sub">Выбери авторов и каналы, которые нравятся. Их ролики будут попадаться чаще. Можно пропустить.</p>
-    ${cr.length?cr.map(([k,names])=>`<p class="sub grp">${esc(TOPICS[k]?.n||k)}</p><div class="pick">${names.map(n=>`<button class="chip" data-cr="${esc(n)}" aria-pressed="${draft.creators.includes(n)}">${esc(n)}</button>`).join("")}</div>`).join(""):`<p class="sub">Список авторов ещё загружается. Можно пропустить этот шаг.</p>`}
-    <div class="row">${back}${next}</div>`;
-  }
-  if(step===5){
     if(!draft.interests.length)draft.interests=[...new Set([...keywords([draft.about,draft.goals,draft.books,draft.who].join(" ")),...draft.topics.map(k=>TOPICS[k].n.toLowerCase())])].slice(0,14);
     h=`${dots()}<h1>Ключевые интересы</h1><p class="sub">Я выделил их из твоих ответов. Нажми на лишнее, чтобы убрать, или добавь своё.</p>
     <div class="pick" id="ints">${draft.interests.map((x,i)=>`<button class="chip" data-x="${i}" aria-pressed="true">${esc(x)} ✕</button>`).join("")}</div>
     <input type="text" id="addInt" placeholder="Добавить интерес и нажать Enter">
     <div class="row">${back}<button class="btn" id="obN">Готово</button></div>`;
   }
-  if(step===6){
+  if(step===5){
     const R=draft.done?draft:P;
     h=`${dots()}<h1>Твоё резюме</h1><div class="resume">
       ${R.who?`<p><b>Кто ты:</b> ${esc(R.who)}</p>`:""}${R.about?`<p><b>Увлечения:</b> ${esc(R.about)}</p>`:""}${R.goals?`<p><b>Цели:</b> ${esc(R.goals)}</p>`:""}${R.books?`<p><b>Книги:</b> ${esc(R.books)}</p>`:""}
       <p><b>Темы:</b> ${esc(R.topics.map(k=>TOPICS[k]?.n).filter(Boolean).join(", ")||"все")}</p>
-      ${(R.creators||[]).length?`<p><b>Любимые авторы:</b> ${esc(R.creators.join(", "))}</p>`:""}
       ${R.interests.length?`<p><b>Ключевые интересы:</b> ${esc(R.interests.join(", "))}</p>`:""}
       ${R.liked.length?`<p><b>Последние лайки:</b> ${esc(R.liked.slice(-5).map(x=>x.t).join("; "))}</p>`:""}
     </div>
@@ -400,18 +392,12 @@ function drawOnb(){
   }
   $("ob").innerHTML=h;
   $("obB")&&($("obB").onclick=()=>{readOnb();step--;drawOnb()});
-  $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===6)finish();drawOnb()});
+  $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===5)finish();drawOnb()});
   $("obGo")&&($("obGo").onclick=()=>{$("onb").classList.remove("on");chips();render()});
   $("obRe")&&($("obRe").onclick=()=>{draft=JSON.parse(JSON.stringify(P));draft.interests=[];step=0;drawOnb()});
   $("obCopy")&&($("obCopy").onclick=async()=>{const R=P;const txt=JSON.stringify({topics:R.topics,who:R.who,about:R.about,goals:R.goals,books:R.books,level:R.level,formats:R.formats,interests:R.interests,liked:R.liked.slice(-20).map(x=>x.t)},null,1);
     try{await navigator.clipboard.writeText(txt);toast("Резюме скопировано")}catch{toast("Не удалось скопировать")}});
   const ai=$("addInt");if(ai)ai.onkeydown=e=>{if(e.key==="Enter"&&ai.value.trim()){draft.interests.push(ai.value.trim().slice(0,40));drawOnb();$("addInt").focus()}};
-}
-/* авторы из ленты по выбранным темам: самые частые сначала */
-function creators(ts){
-  const by={};for(const it of ALL){if(it.kind!=="video"||!it.source_title)continue;(by[it.topic]??={})[it.source_title]=(by[it.topic][it.source_title]||0)+1}
-  const order=[...ts,...Object.keys(by).filter(k=>!ts.includes(k))];
-  return order.filter(k=>by[k]).map(k=>[k,Object.entries(by[k]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,12)]);
 }
 function readOnb(){for(const k of["who","about","goals","books"])if($(k))draft[k]=$(k).value.trim().slice(0,600)}
 $("ob").addEventListener("click",e=>{
@@ -419,7 +405,6 @@ $("ob").addEventListener("click",e=>{
   if(b.dataset.t){const k=b.dataset.t,i=draft.topics.indexOf(k);i<0?draft.topics.push(k):draft.topics.splice(i,1);b.setAttribute("aria-pressed",i<0);$("obN").disabled=!draft.topics.length}
   if(b.dataset.l){draft.level=b.dataset.l;drawOnb()}
   if(b.dataset.m){const k=b.dataset.m,i=draft.formats.indexOf(k);i<0?draft.formats.push(k):draft.formats.splice(i,1);b.setAttribute("aria-pressed",i<0)}
-  if(b.dataset.cr){const k=b.dataset.cr,i=draft.creators.indexOf(k);i<0?draft.creators.push(k):draft.creators.splice(i,1);b.setAttribute("aria-pressed",i<0)}
   if(b.dataset.x!=null){draft.interests.splice(+b.dataset.x,1);drawOnb()}
 });
 function finish(){
