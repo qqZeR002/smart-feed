@@ -204,7 +204,7 @@ function enText(it){
   return `<p class="en">${words(it.en)}</p>`;
 }
 /* текст карточки: всё, что влезает на экран, снизу плавно гаснет; нажатие открывает статью целиком */
-const tb=(it,vocab)=>`<div class="tb" data-a="open">${hook(it)}<p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}${vocab}</div><button class="act more" data-a="open">${it.long?"📖 Читать полностью · "+(+it.long||5)+" мин":"Открыть целиком ›"}</button>`;
+const tb=(it,vocab)=>`<div class="tb" data-a="open"><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}${vocab}</div><button class="act more" data-a="open">${it.long?"📖 Читать полностью · "+(+it.long||5)+" мин":"Читать полностью ›"}</button>`;
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* разный дизайн текстовых карточек: соседние никогда не совпадают */
 let lastD=-1;
@@ -384,6 +384,7 @@ function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.ge
 const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
+    if(activeCard&&activeCard!==card&&activeCard.classList.contains("exp"))collapse(activeCard);
     activeCard=card;leave();dwell={id,t:Date.now(),card};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
     if(card.classList.contains("vid"))startVideo(card);
     // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
@@ -400,7 +401,9 @@ $("feed").addEventListener("click",e=>{
   const w=e.target.closest(".gw,.sn");
   if(w){const card=w.closest(".card");card.querySelectorAll(".tip").forEach(x=>x.remove());
     const tip=document.createElement("span");tip.className="tip";tip.textContent=w.dataset.ru;w.after(tip);return}
-  const op=e.target.closest('[data-a="open"]');if(op&&!e.target.closest("a,summary,.gw,.sn")){const it0=byId.get(op.closest(".card")?.dataset.id);if(it0){openReader(it0);return}}
+  const fd=e.target.closest('[data-a="fold"]');if(fd){collapse(fd.closest(".card"));return}
+  if(e.target.closest(".card.exp .tb"))return;
+  const op=e.target.closest('[data-a="open"]');if(op&&!e.target.closest("a,summary,.gw,.sn,[data-deeper]")){const it0=byId.get(op.closest(".card")?.dataset.id);if(it0){openReader(it0);return}}
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".card"),it=byId.get(card?.dataset.id),a=b.dataset.a;
   if(a==="reload")return loadFeed(true);
@@ -433,15 +436,23 @@ $("feed").addEventListener("click",e=>{
   }
 });
 /* подробная статья на несколько экранов: грузится отдельным файлом только при открытии */
-async function openReader(it){const ov=$("reader");ov.innerHTML=`<div class="rd-in"><button class="ib rd-x" data-rx aria-label="Закрыть">${ICON.x}</button><p class="sub">Загружаю…</p></div>`;ov.classList.add("on");
-  try{let L;if(it.long){const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(!r.ok)throw 0;L=await r.json()}
-    else L={title:it.title,lead:it.hook||"",sections:[{p:[it.body,it.more].filter(Boolean)}],takeaways:(it.vocab||[]).map(v=>v.en+" — "+v.ru),sources:it.source_title?[it.source_title]:[],short:1};
-    ov.innerHTML=`<article class="rd-in"><button class="ib rd-x" data-rx aria-label="Закрыть">${ICON.x}</button><p class="meta">${esc(TOPICS[it.topic]?.n||"")} · ${+it.long||5} мин чтения</p><h1>${esc(L.title||it.title)}</h1>${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}
-    ${(L.sections||[]).map(x=>`${x.h?`<h2>${esc(x.h)}</h2>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}`).join("")}
+/* полная статья разворачивается прямо в карточке: картинка сворачивается, текст листается внутри, «Свернуть» возвращает как было */
+async function openReader(it){const card=[...document.querySelectorAll("#feed .card")].find(c=>c.dataset.id===it.id);if(!card)return;
+  const tb=card.querySelector(".tb");if(!tb)return;
+  if(card.classList.contains("exp")){collapse(card);return}
+  let L=null;if(it.long){try{const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(r.ok)L=await r.json()}catch{}}
+  if(!L)L={sections:[{p:[it.body,it.more].filter(Boolean)}],takeaways:(it.vocab||[]).map(v=>v.en+" — "+v.ru),sources:it.source_title?[it.source_title]:[],short:1};
+  tb.dataset.short=tb.innerHTML;
+  tb.innerHTML=`${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}${(L.sections||[]).map(x=>`${x.h?`<h3>${esc(x.h)}</h3>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}`).join("")}
     ${L.takeaways?.length?`<div class="tk"><b>Главное</b><ul>${L.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
-    ${L.sources?.length?`<p class="meta">Источники: ${L.sources.map(esc).join("; ")}</p>`:""}${L.short?`<p class="meta">Это пока короткая версия.</p><button class="btn ghost" data-deeper="${esc(it.id)}">${LS.get("sf.deeper",[]).includes(it.id)?"Подробная статья будет завтра":"Хочу подробную статью"}</button>`:""}<button class="btn" data-rx>Вернуться в ленту</button></article>`;ov.scrollTop=0}
-  catch{ov.querySelector(".sub").textContent="Не удалось загрузить статью. Проверь интернет."}}
-document.addEventListener("click",e=>{if(e.target.closest("[data-rx]"))$("reader").classList.remove("on");
+    ${L.sources?.length?`<p class="meta">Источник: ${L.sources.map(esc).join("; ")}</p>`:""}
+    ${L.short?`<button class="act" data-deeper="${esc(it.id)}">${LS.get("sf.deeper",[]).includes(it.id)?"Подробная статья будет завтра":"Хочу подробную статью"}</button>`:""}
+    <button class="act more" data-a="fold">Свернуть ↑</button>`;
+  card.classList.add("exp");const m=card.querySelector(".act.more[data-a=open]");if(m)m.textContent="Свернуть ↑";
+  card.querySelector(".txt").scrollTop=0}
+function collapse(card){const tb=card.querySelector(".tb");if(tb?.dataset.short!=null){tb.innerHTML=tb.dataset.short;delete tb.dataset.short}
+  card.classList.remove("exp");const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.textContent=it.long?"📖 Читать полностью · "+(+it.long||5)+" мин":"Читать полностью ›";card.querySelector(".txt").scrollTop=0}
+document.addEventListener("click",e=>{
   const dp=e.target.closest("[data-deeper]");if(dp){const id=dp.dataset.deeper,it=byId.get(id);if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
     const d=LS.get("sf.deeper",[]);if(!d.includes(id)){d.push(id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+id+" — "+(it?.title||""))}dp.textContent="Подробная статья будет завтра";toast("Напишу подробную статью к утру")}});
 /* вишлист у Claude: запрос уходит задачей (issue) в ЗАКРЫТОЕ хранилище, ключ лежит только на устройстве */
