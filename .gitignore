@@ -1,1 +1,8 @@
 __pycache__/
+# никогда не хранить ключи и пароли в репозитории
+.env
+.env.*
+*.key
+*.pem
+secrets*
+curated.json

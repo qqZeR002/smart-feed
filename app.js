@@ -192,7 +192,7 @@ async function startVideo(card,preload=false){
   if(players.has(card)){if(preload)return;const p=players.get(card);try{soundOn?p.unMute():p.mute();p.playVideo()}catch{}return}
   await loadYT();if(!window.YT?.Player){ytReady=null;box.querySelector(".ph").innerHTML='<p>Видео не загрузилось. Проверь интернет.</p>';return}
   const host=document.createElement("div");box.querySelector(".ph").replaceWith(host);
-  const p=new YT.Player(host,{videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:preload?0:1,mute:soundOn?0:1},
+  const p=new YT.Player(host,{host:"https://www.youtube-nocookie.com",videoId:box.dataset.v,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:preload?0:1,mute:soundOn?0:1},
     events:{onReady:e=>{try{soundOn?e.target.unMute():e.target.mute();if(activeCard===card)e.target.playVideo();else e.target.cueVideoById?.(box.dataset.v)}catch{}},
             onStateChange:e=>{if(e.data===0){const nx=card.nextElementSibling;nx&&$("feed").scrollTo({top:nx.offsetTop,behavior:"smooth"})}}}});
   players.set(card,p);
