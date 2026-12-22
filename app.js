@@ -554,12 +554,15 @@ let step=0,draft=null;
 const N=6;
 function startOnb(at=0){draft=JSON.parse(JSON.stringify(P));step=at;$("onb").classList.add("on");drawOnb()}
 function dots(){return `<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`}
+const obCount=()=>{const n=draft.topics.length;return n?`Дальше · ${n} ${PLAY.plural(n,"тема","темы","тем")}`:"Выбери темы"};
+/* живая фигура меняется вместе с последней выбранной темой */
+function obArt(k){const e=$("obA");if(!e)return;k=k||draft.topics.at(-1)||"space";e.style.cssText=ART.css(palOf(k,0));e.innerHTML=artOf(k,k);ART.focus(e)}
 function drawOnb(){
-  const back='<button class="btn ghost" id="obB">Назад</button>',next='<button class="btn" id="obN">Дальше</button>';let h="";
-  if(step===0)h=`${dots()}<h1>Давай познакомимся</h1><p class="sub">Несколько вопросов, и я соберу твоё резюме интересов. По нему и по твоим лайкам лента будет подбирать видео и статьи. Для начала: что хочешь узнавать?</p>
+  const skip=!P.done&&(step===1&&!draft.who&&!draft.about||step===2&&!draft.goals&&!draft.books),back='<button class="btn ghost" id="obB">Назад</button>',next=`<button class="btn" id="obN">${skip?"Пропустить":"Дальше"}</button>`;let h="";
+  if(step===0)h=`${dots()}<div class="ob-a" id="obA"></div><h1>Что хочешь узнавать?</h1><p class="sub">Отметь хотя бы три темы, и лента соберётся под тебя. Потом она учится сама: по лайкам и по тому, что ты досматриваешь.</p>
    ${GROUPS.map(([g,ks])=>`<p class="sub grp">${g}</p><div class="pick">${ks.filter(k=>TOPICS[k]).map(k=>`<button class="chip" data-t="${k}" aria-pressed="${draft.topics.includes(k)}">${esc(TOPICS[k].n)}</button>`).join("")}</div>`).join("")}
-   <div class="row"><button class="btn" id="obN" ${draft.topics.length?"":"disabled"}>Дальше</button></div>`;
-  if(step===1)h=`${dots()}<h1>Кто ты?</h1><p class="sub">Чем занимаешься: учёба, работа, проекты.</p>
+   <div class="row stick">${P.done?"":`<button class="btn ghost" id="obQ">Сразу в ленту</button>`}<button class="btn" id="obN" ${draft.topics.length?"":"disabled"}>${obCount()}</button></div>`;
+  if(step===1)h=`${dots()}<h1>Кто ты?</h1><p class="sub">Можно коротко или пропустить. Чем занимаешься: учёба, работа, проекты?</p>
    <textarea id="who" placeholder="Например: студент, учусь на программиста, подрабатываю дизайном">${esc(draft.who)}</textarea>
    <p class="sub">Чем увлекаешься и что тебе сейчас интересно?</p>
    <textarea id="about" placeholder="Например: нейросети, спорт, хочу разобраться в инвестициях">${esc(draft.about)}</textarea>
@@ -593,18 +596,20 @@ function drawOnb(){
     <p class="sub">Лента подбирает карточки по этому резюме и учится на лайках, «Не интересно» и на том, что ты досматриваешь. Резюме хранится только на этом телефоне.</p>
     <div class="row"><button class="btn" id="obGo">В ленту</button></div>
     <button class="btn ghost" id="obRe">Пройти знакомство заново</button>
-    <div class="wkey" id="wkey"><h3>Вишлист: передавать запросы Claude</h3>${LS.get("sf.wtoken","")?`<p class="sub"><b>Ключ подключён.</b></p>`:""}
+    <details class="wkey" id="wkey"${LS.get("sf.wtoken","")?" open":""}><summary>Для владельца: ключ вишлиста</summary>${LS.get("sf.wtoken","")?`<p class="sub"><b>Ключ подключён.</b></p>`:""}
       <p class="sub">Вставь ключ доступа к закрытому хранилищу вишлиста. Он хранится только на этом устройстве. Тогда каждое утро Claude будет искать ролики и статьи по твоим запросам из поиска.</p>
       <input type="password" id="wtok" placeholder="github_pat_…" autocomplete="off" value="${LS.get("sf.wtoken","")?"••••••••":""}">
-      <div class="row"><button class="btn" id="wsave">Сохранить ключ</button><button class="btn ghost" id="wdel">Удалить ключ</button></div></div>`;
+      <div class="row"><button class="btn" id="wsave">Сохранить ключ</button><button class="btn ghost" id="wdel">Удалить ключ</button></div></details>`;
   }
-  $("ob").innerHTML=h;
+  $("ob").innerHTML=h;$("onb").scrollTop=0;obArt();
+  for(const t of $("ob").querySelectorAll("textarea"))t.addEventListener("input",()=>{if(!P.done)$("obN").textContent=[...$("ob").querySelectorAll("textarea")].some(x=>x.value.trim())?"Дальше":"Пропустить"});
+  $("obQ")&&($("obQ").onclick=()=>{draft.interests=[];finish();$("onb").classList.remove("on");go("feed");chips();render()});
   $("obB")&&($("obB").onclick=()=>{readOnb();step--;drawOnb()});
   $("obN")&&($("obN").onclick=()=>{readOnb();step++;if(step===5)finish();drawOnb()});
   $("wsave")&&($("wsave").onclick=async()=>{const v=$("wtok").value.trim();if(!/^(github_pat_|ghp_)[\w]{20,}$/.test(v)){toast("Это не похоже на ключ GitHub");return}
     LS.set("sf.wtoken",v);const ok=await wishPing();toast(ok?"Ключ работает, вишлист подключён":"Ключ сохранён, но хранилище не ответило. Проверь ключ")});
   $("wdel")&&($("wdel").onclick=()=>{localStorage.removeItem("sf.wtoken");$("wtok").value="";toast("Ключ удалён")});
-  $("obGo")&&($("obGo").onclick=()=>{$("onb").classList.remove("on");go("feed");chips();render()});
+  $("obGo")&&($("obGo").onclick=()=>{$("onb").classList.remove("on");ART.focus(null);go("feed");chips();render()});
   $("obRe")&&($("obRe").onclick=()=>{draft=JSON.parse(JSON.stringify(P));draft.interests=[];step=0;drawOnb()});
   $("obCopy")&&($("obCopy").onclick=async()=>{const R=P;const txt=JSON.stringify({topics:R.topics,who:R.who,about:R.about,goals:R.goals,books:R.books,level:R.level,formats:R.formats,interests:R.interests,liked:R.liked.slice(-20).map(x=>x.t)},null,1);
     try{await navigator.clipboard.writeText(txt);toast("Резюме скопировано")}catch{toast("Не удалось скопировать")}});
@@ -613,7 +618,7 @@ function drawOnb(){
 function readOnb(){for(const k of["who","about","goals","books"])if($(k))draft[k]=$(k).value.trim().slice(0,600)}
 $("ob").addEventListener("click",e=>{
   const b=e.target.closest(".chip");if(!b)return;
-  if(b.dataset.t){const k=b.dataset.t,i=draft.topics.indexOf(k);i<0?draft.topics.push(k):draft.topics.splice(i,1);b.setAttribute("aria-pressed",i<0);$("obN").disabled=!draft.topics.length}
+  if(b.dataset.t){const k=b.dataset.t,i=draft.topics.indexOf(k);i<0?draft.topics.push(k):draft.topics.splice(i,1);b.setAttribute("aria-pressed",i<0);$("obN").disabled=!draft.topics.length;$("obN").textContent=obCount();if(i<0)obArt(k)}
   if(b.dataset.l){draft.level=b.dataset.l;drawOnb()}
   if(b.dataset.m){const k=b.dataset.m,i=draft.formats.indexOf(k);i<0?draft.formats.push(k):draft.formats.splice(i,1);b.setAttribute("aria-pressed",i<0)}
   if(b.dataset.x!=null){draft.interests.splice(+b.dataset.x,1);drawOnb()}

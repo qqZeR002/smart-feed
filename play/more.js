@@ -23,14 +23,16 @@ add({id:"sea",t:"logic",n:"Морской бой",d:"Найди и потопи 
  how:"Верхнее поле принадлежит компьютеру: нажми на клетку, чтобы выстрелить. Попал, стреляешь ещё раз. Промахнулся, стреляет компьютер. Корабли стоят прямо и никогда не касаются друг друга. До первого выстрела свои корабли можно переставить.",
  run(box,end,ctx){const N0=ctx.lv<3?8:10,z=ctx.saved||{N:N0,A:place(N0),B:place(N0),a:Array(N0*N0).fill(0),b:Array(N0*N0).fill(0),t:0};ctx.save(z);const N=z.N;let over=false,busy=false;const msg=h("p","p-msg"),left=h("div","sb-l");
   const field=(own)=>{const g=h("div","sb"+(own?" own":""));g.style.setProperty("--n",N);const cs=Array.from({length:N*N},(_,i)=>{const b=own?h("div","sq"):btn("sq","",()=>shoot(i));g.append(b);return b});return[g,cs]},[ga,ca]=field(0),[gb,cb]=field(1);
-  const paint=(cs,S,hit,own)=>cs.forEach((c,i)=>{const s=S.find(x=>x.includes(i)),dead=s&&s.every(j=>hit[j]===2);c.className="sq"+(hit[i]===2?dead?" dead":" hurt":hit[i]?" miss":"")+(s&&(own||over)?" ship":"")});
+  const paint=(cs,S,hit,own)=>cs.forEach((c,i)=>{const s=S.find(x=>x.includes(i)),dead=s&&s.every(j=>hit[j]===2);c.className="sq"+(hit[i]===2?dead?" dead":" hurt":hit[i]?" miss":"")+(s&&(own||over||dead)?` ship ${s.length<2||s[1]-s[0]===1?"hz":"vt"}${i===s[0]?" sa":""}${i===s[s.length-1]?" sz":""}`:"")});
+  /* сколько кораблей осталось: силуэты флота, потопленные гаснут */
+  const fleetRow=(S,hit)=>{const e=h("div","sb-f");S.slice().sort((a,b)=>b.length-a.length).forEach(s=>{const x=h("i",s.every(i=>hit[i]===2)?"off":"");x.style.setProperty("--l",s.length);e.append(x)});return e};let fr=h("div");
   const dead=(S,hit)=>S.filter(s=>s.every(i=>hit[i]===2)).length;
-  const draw=t=>{paint(ca,z.A,z.a,0);paint(cb,z.B,z.b,1);left.textContent=`Ниже твой флот. Кораблей у тебя: ${z.B.length-dead(z.B,z.b)}, у компьютера: ${z.A.length-dead(z.A,z.a)}.`;if(t)msg.textContent=t;mv.hidden=z.a.some(Boolean)};
+  const draw=t=>{paint(ca,z.A,z.a,0);paint(cb,z.B,z.b,1);const f=fleetRow(z.A,z.a);fr.replaceWith(f);fr=f;f.setAttribute("role","img");f.setAttribute("aria-label",`У компьютера осталось кораблей: ${z.A.length-dead(z.A,z.a)}`);left.textContent=`Твой флот: ${z.B.length-dead(z.B,z.b)} из ${z.B.length} на плаву`;if(t)msg.textContent=t;mv.hidden=z.a.some(Boolean)};
   const fin=w=>{over=true;draw(w?"Все корабли компьютера потоплены!":"Компьютер потопил твой флот.");setTimeout(()=>end(w?"Победа на море":"Флот потоплен",null,{win:w,text:w?NEXT:AGAIN}),1500)};
   const shoot=i=>{if(over||busy||z.a[i])return;const r=fire(z.A,z.a,i,N);r?FX.clear(r*2):FX.slide();ctx.save(z);if(r===2&&dead(z.A,z.a)===z.A.length)return fin(true);if(r)return draw(r===2?"Потопил! Стреляй ещё.":"Попал! Стреляй ещё.");busy=true;draw("Мимо. Стреляет компьютер…");setTimeout(comp,750)};
   const comp=()=>{if(over)return;const i=aim(z.B,z.b,N,ctx.lv),r=fire(z.B,z.b,i,N);r?FX.bad():FX.slide();ctx.save(z);if(r===2&&dead(z.B,z.b)===z.B.length)return fin(false);draw(r?r===2?"Компьютер потопил твой корабль и стреляет ещё…":"Компьютер попал и стреляет ещё…":"Компьютер промахнулся. Твой выстрел.");if(r)setTimeout(comp,900);else busy=false};
   const mv=btn("p-b","Переставить мои корабли",()=>{if(z.a.some(Boolean))return;z.B=place(N);ctx.save(z);draw()});
-  box.append(msg,ga,left,gb,bar(mv,twice("Сдаться","Точно сдаться?",()=>{if(!over)fin(false)})));draw("Твой выстрел: нажми на верхнее поле.");return()=>{over=true}}});
+  box.append(msg,fr,ga,left,gb,bar(mv,twice("Сдаться","Точно сдаться?",()=>{if(!over)fin(false)})));draw("Твой выстрел: нажми на верхнее поле.");return()=>{over=true}}});
 
 /* ================= ДОСКИ ДЛЯ ДВОИХ: четыре в ряд и реверси ================= */
 /* поиск с отсечением и пределом времени; сила растёт с уровнем */

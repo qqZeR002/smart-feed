@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}[hidd
 /* лента */
 #feed{overflow-anchor:none;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}#feed::-webkit-scrollbar{display:none}
 .card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:var(--g);color:var(--i)}
-.hint{position:absolute;left:50%;top:38%;background:var(--i);color:var(--g)!important;padding:4px 18px 9px;border-radius:22px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:500;color:var(--i);pointer-events:none;transition:opacity .4s;animation:nudge 1.8s ease-in-out infinite}.hint svg{width:22px;height:22px}@keyframes nudge{50%{transform:translate(-50%,-7px)}}
+.hint{position:absolute;right:16px;bottom:74px;background:var(--i);color:var(--g)!important;padding:5px 11px 5px 6px;border-radius:22px;z-index:4;display:flex;align-items:center;font-size:12.5px;font-weight:500;color:var(--i);pointer-events:none;transition:opacity .4s;animation:nudge 1.8s ease-in-out infinite}.hint svg{width:18px;height:18px}@keyframes nudge{50%{transform:translateY(-7px)}}
 .spin{width:34px;height:34px;border-radius:50%;border:2.5px solid color-mix(in srgb,currentColor 18%,transparent);border-top-color:currentColor;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 /* текстовая карточка */
 .card.story{display:flex;flex-direction:column;--ap:var(--i)}
@@ -143,3 +143,6 @@ textarea,.ob input{width:100%;font:400 16px/1.45 var(--font);color:var(--ink);ba
 .quizc .art{container-type:size;min-height:0;margin-top:calc(var(--sat) + 48px)}.quizc .art canvas.live{top:0;height:100%}.quizc .bar{padding-bottom:10px}@container (max-height:90px){.quizc .art canvas.live{visibility:hidden}}
 /* конец статьи */
 .nx{display:grid;gap:14px;padding-top:26px;border-top:1px solid #14181c1c}.nx h3{margin:6px 0 0}.nx-q{border:0;border-radius:20px;background:var(--g);color:var(--i);text-align:left;padding:17px 18px;display:grid;gap:3px}.nx-q b{font-size:19px;font-weight:600;letter-spacing:-.02em}.nx-q span{font-size:14.5px;opacity:.75}.nx .rw{background:#14181c0d}.nx .rw small{color:#5b666e}
+/* знакомство: живая фигура и кнопка, которая всегда под рукой */
+.ob-a{position:relative;flex:none;height:190px;margin:-4px 0 -14px;border-radius:26px;background:var(--g);color:var(--i);--ap:var(--i);overflow:hidden;transition:background-color .5s}.ob-a canvas{position:absolute;inset:0;width:100%;height:100%}
+.row.stick{position:sticky;bottom:0;z-index:2;margin:0 -20px -28px;padding:26px 20px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0c0f1200,var(--base) 38%)}.row.stick .btn{padding:0 14px;font-size:16px}.row .btn.ghost{background:var(--up2)}details.wkey{border-top:1px solid var(--line);margin-top:8px}
