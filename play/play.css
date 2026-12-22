@@ -173,3 +173,7 @@
 /* рубашка карточек в «Найди пары» */
 .mm i:first-child{background:radial-gradient(circle at 50% 50%,var(--g) 0 8%,var(--s) 9% 19%,#0000 20%),repeating-conic-gradient(from 45deg at 50% 50%,color-mix(in srgb,var(--s) 26%,var(--cell)) 0 25%,color-mix(in srgb,var(--s) 12%,var(--cell)) 0 50%)}
 .pq.wet .o{stroke:#175fae}.pq.wet .eo{fill:#175fae}
+/* невысокий экран: всё управление остаётся на виду */
+@media(max-height:720px){.cd{gap:5px}.cdr b{width:min(44px,calc((100dvh - 400px)/var(--m,8)));border-radius:10px;font-size:19px}.p-pad.cdp .pk{min-height:46px;font-size:22px}.gameov[data-g=code] .g-box{gap:10px}.gameov[data-g=cipher] .cf{gap:10px 16px}.gameov[data-g=cipher] .cl2 b{height:33px}.gameov[data-g=cipher] .g-box{gap:10px}}
+/* детектив на большом экране: слева улики, справа записная книжка */
+@media(min-width:960px){.gameov[data-g=detect] .g-box{max-width:1080px}.dt{display:grid;grid-template-columns:1fr 1.15fr;column-gap:48px;align-items:start}.dt>*{grid-column:1}.dt>.dt-g{grid-column:2;grid-row:1/span 3}.dt>.dt-q,.dt>.dt-s,.dt>.q-next,.dt>.q-fb{grid-column:2}.dt>.dt-i{font-size:20px;font-weight:600}.dt-l{font-size:17px;padding:10px 0}}
