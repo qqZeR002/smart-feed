@@ -92,7 +92,7 @@ async function picture(it){
   try{await Promise.all([600,500].map(w=>document.fonts.load(`${w} 60px Onest`,"Ая")))}catch(e){}
   x.fillStyle=p[0];x.fillRect(0,0,W,H);
   /* живая фигура темы: рисуем её за экраном и переносим готовый кадр */
-  const off=h("div");off.style.cssText=ART.css(p)+`;--ap:${p[1]};position:fixed;left:-2000px;top:0;width:540px;height:400px`;off.innerHTML=ART.html(ART.pick(it.topic,TOPICS[it.topic]?.n,it.id),it.id);const a=off.firstElementChild;a.style.cssText="width:540px;height:400px;display:block";document.body.append(off);
+  const off=h("div");off.style.cssText=ART.css(p)+`;--ap:${p[1]};position:fixed;left:-2000px;top:0;width:540px;height:400px`;off.innerHTML=ART.html(A.formOf(it),it.id);const a=off.firstElementChild;a.style.cssText="width:540px;height:400px;display:block";document.body.append(off);
     const own=it.hook&&it.hook!==it.title,main=own?it.hook:it.title;x.fillStyle=p[1];x.textBaseline="alphabetic";x.font="600 36px Onest,sans-serif";x.fillText(TOPICS[it.topic]?.n||"",M,M+34);
   const [s2,L2]=own?big(x,it.title,W-M*2,500,42,34,3):[0,[]],[s1,L1]=big(x,main,W-M*2,600,104,56,5);const y0=H-M-84-L2.length*s2*1.28-(own?26:0)-(L1.length-1)*s1*1.06;let y=y0;
   /* фигура занимает всё место между темой и заголовком */
@@ -122,7 +122,7 @@ A.radio=()=>{
   /* каждое предложение отдельной фразой: длинный текст браузеры обрывают */
   const say=()=>{const my=++turn;speechSynthesis.cancel();show();if(!on||dead)return;const u=new SpeechSynthesisUtterance(L[k]);u.lang="ru-RU";u.rate=rate;const v=voice();if(v)u.voice=v;u.onend=()=>{if(my!==turn||dead)return;if(k<L.length-1){k++;say()}else{done();open(n+1)}};u.onerror=e=>{if(my===turn&&!/interrupt|cancel/.test(e.error)){on=false;pp()}};speechSynthesis.speak(u)};
   const done=()=>{const it=list[n];A.learned(it,99);seen.add(it.id);LS.set("sf.seen",[...seen].slice(-6000));A.day("c")};
-  const open=i=>{if(i>=list.length){close();return A.toast("Статьи закончились, новые будут утром")}n=Math.max(0,i);k=0;const it=list[n],my=n;el.style.cssText=ART.css(palOf(it.topic,n));art.innerHTML=ART.html(ART.pick(it.topic,TOPICS[it.topic]?.n,it.id),it.id);ART.focus(art);head.innerHTML="";head.append(h("span","",TOPICS[it.topic]?.n||""),h("b","",it.title));
+  const open=i=>{if(i>=list.length){close();return A.toast("Статьи закончились, новые будут утром")}n=Math.max(0,i);k=0;const it=list[n],my=n;el.style.cssText=ART.css(palOf(it.topic,n));art.innerHTML=ART.html(A.formOf(it),it.id);ART.focus(art);head.innerHTML="";head.append(h("span","",TOPICS[it.topic]?.n||""),h("b","",it.title));
     L=[...cut(it.title+(/[.!?…]$/.test(it.title)?"":".")),...cut(it.body),...cut(it.more)];say();
     if(it.long)fetch("longreads/"+encodeURIComponent(it.id)+".json").then(r=>r.ok?r.json():null).then(d=>{if(!d||my!==n||dead)return;const T=[];if(d.lead)T.push(...cut(d.lead));(d.sections||[]).forEach(s=>{if(s.h)T.push(s.h);(s.p||[]).forEach(p=>T.push(...cut(p)))});if(T.length>L.length-1&&k===0){L=[L[0],...T];show()}}).catch(()=>{});
     if(navigator.mediaSession)try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:"Умная лента"})}catch(e){}};

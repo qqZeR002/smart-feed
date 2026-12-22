@@ -37,7 +37,11 @@ for(const t of KNOW)TOPICS[t.k]={n:t.n,h:t.h,c:`hsl(${t.h} 55% 22%)`,k:`hsl(${t.
 const HUE={ai:255,tech:232,science:290,space:272,brain:350,history:55,books:72,code:155,save:112,earn:38,startup:200,psy:322,health:182,english:18,fun:300,comedy:342,mukbang:46,cooking:28,food:130,fitness:165,sport:146,cars:242,gaming:284,film:264,music:310,travel:212,invest:160};
 const hueOf=k=>{const t=TOPICS[k];if(HUE[k]!=null)return HUE[k];if(t?.h!=null)return HUE[k]=+t.h;return HUE[k]=(ART.hash(k)*137)%360};
 const palOf=(k,n)=>ART.palette((hueOf(k)+(n%5-2)*5+360)%360,n);
-const artOf=(k,id)=>ART.html(ART.pick(k,TOPICS[k]?.n,id),id);
+/* фигура по содержанию карточки; если такая недавно была в ленте, берётся другая фигура темы */
+const lastForms=[],formMemo=new Map();
+const formOf=it=>formMemo.get(it.id)||ART.about(it.title+" "+(it.hook||""),(it.tags||[]).join(" "))||ART.pick(it.topic,TOPICS[it.topic]?.n,it.id);
+function feedArt(it){let f=formOf(it);if(!formMemo.has(it.id)){if(lastForms.includes(f))f=ART.forms(it.topic,TOPICS[it.topic]?.n).find(x=>!lastForms.includes(x))||f;formMemo.set(it.id,f);lastForms.push(f);if(lastForms.length>4)lastForms.shift()}return ART.html(f,it.id)}
+const artOf=(k,id,it)=>ART.html(it?formOf(it):ART.pick(k,TOPICS[k]?.n,id),id);
 /* группы тем для знакомства */
 const GROUPS=[["Знания",["ai","tech","science","space","brain","history","psy","health","code","books","english"]],
   ["Деньги и карьера",["earn","save","invest","startup"]],
@@ -245,7 +249,7 @@ function cardHTML(it){
   const n=paletteNo++,pal=palOf(it.topic,n),mark=isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
   const ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
   return `<article class="card story${n%3===1&&!quiz?" alt":""}${quiz?" quizc":""}${(it.hook||"").length>58?" longh":""}" data-id="${esc(it.id)}"${en?' data-en="1"':""} style="${ART.css(pal)}">
-  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover" style="--fs:${coverSize(it.book_title)}cqh"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:artOf(it.topic,it.id)}</div>
+  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover" style="--fs:${coverSize(it.book_title)}cqh"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:feedArt(it)}</div>
   <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${mark||esc(KIND[it.kind]||"")}</span><span>${fmtDate(it.date)}</span></div>
   ${it.hook?`<p class="hk2"${fitW(it.hook)}>${esc(it.hook)}</p>`:""}<h2 ${quiz?"":'data-a="open"'}>${esc(en?it.en_title||it.title:it.title)}</h2></div>
   ${quiz?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
@@ -656,7 +660,7 @@ $("v-explore").addEventListener("click",e=>{const t=e.target.closest("[data-t]")
 $("v-explore").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sq")doSearch(e.target.value)});
 let shelfTab="saved";
 function rowHTML(it){const p=ART.css(palOf(it.topic,ART.hash(it.id)%7)),v=it.kind==="video"&&okVid(it.video_id)&&!it.platform;
-  return `<button class="rw" data-id="${esc(it.id)}"><span class="th" style="${p}${v?`;background-image:url(https://i.ytimg.com/vi/${esc(it.video_id)}/mqdefault.jpg)`:""}">${v?"":artOf(it.topic,it.id)}</span><span><b>${esc(it.book_title||it.title)}</b><small>${esc(TOPICS[it.topic]?.n||"")} · ${esc(KIND[it.kind]||"")}</small></span></button>`}
+  return `<button class="rw" data-id="${esc(it.id)}"><span class="th" style="${p}${v?`;background-image:url(https://i.ytimg.com/vi/${esc(it.video_id)}/mqdefault.jpg)`:""}">${v?"":artOf(it.topic,it.id,it)}</span><span><b>${esc(it.book_title||it.title)}</b><small>${esc(TOPICS[it.topic]?.n||"")} · ${esc(KIND[it.kind]||"")}</small></span></button>`}
 function drawShelf(){
   const L={saved:ALL.filter(x=>P.saves[x.id]&&x.kind!=="book"),books:ALL.filter(x=>P.saves[x.id]&&x.kind==="book"),liked:ALL.filter(x=>P.likes[x.id])},E={saved:["Здесь будет сохранённое","Нажми на закладку под карточкой, и она останется на полке."],books:["Список к прочтению пуст","Сохрани карточку книги, и она появится здесь."],liked:["Пока ничего не отмечено","Сердечко под карточкой говорит ленте, чего показывать больше."]};
   $("v-shelf").innerHTML=`<h1>Полка</h1><div class="wl" style="margin:0 0 16px">${[["saved","Сохранённое"],["books","Книги"],["liked","Понравилось"]].map(([k,n])=>`<button class="pill" data-s="${k}" aria-pressed="${shelfTab===k}">${n}${L[k].length?" "+L[k].length:""}</button>`).join("")}</div>
@@ -703,7 +707,7 @@ async function loadFeed(manual){
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
 /* то, чем пользуется extra.js */
-window.APP={nextHTML:()=>"",radioHTML:()=>"",day,keep:id=>{P.saves[id]=1;save()},closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
+window.APP={formOf,nextHTML:()=>"",radioHTML:()=>"",day,keep:id=>{P.saves[id]=1;save()},closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
   esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,openOne,leave,
   fresh:()=>{const f=filter;filter="for";const o=buildOrder();filter=f;return o}};
 const bigText=()=>document.documentElement.classList.toggle("bigt",!!LS.get("sf.big",0));bigText();
