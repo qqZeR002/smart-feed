@@ -1,5 +1,5 @@
 // Офлайн-кэш: оболочка приложения из кэша, лента всегда сначала из сети.
-const CACHE = "smart-feed-v31";
+const CACHE = "smart-feed-v32";
 const SHELL = ["./", "index.html", "app.js", "games.js", "pics.js", "app.css", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

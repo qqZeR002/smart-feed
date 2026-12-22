@@ -60,21 +60,6 @@ const ICON={
 };
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 
-/* обложка текстовой карточки: узор, одинаковый для одной карточки */
-function art(it){
-  const T=TOPICS[it.topic]||TOPICS.ai;let s=hash(it.id||it.title);
-  const r=()=>(s=Math.imul(s^(s>>>15),2246822507)>>>0,(s%10000)/10000);
-  let g="";const kind=hash(it.topic)%3;
-  for(let i=0;i<7;i++){
-    const x=r()*400,y=r()*260,R=20+r()*110,col=i%3===0?T.a:T.k,op=(.12+r()*.35).toFixed(2);
-    if(kind===0)g+=`<circle cx="${x|0}" cy="${y|0}" r="${R|0}" fill="none" stroke="${col}" stroke-width="${(2+r()*10)|0}" opacity="${op}"/>`;
-    else if(kind===1)g+=`<rect x="${x|0}" y="${y|0}" width="${R|0}" height="${(R*.6)|0}" rx="${(R*.3)|0}" fill="${col}" opacity="${op}" transform="rotate(${(r()*60-30)|0} ${x|0} ${y|0})"/>`;
-    else g+=`<path d="M${x|0} ${y|0} q ${R|0} ${(-R)|0} ${(R*2)|0} 0" fill="none" stroke="${col}" stroke-width="${(3+r()*12)|0}" stroke-linecap="round" opacity="${op}"/>`;
-  }
-  g+=`<circle cx="${(300+r()*80)|0}" cy="${(40+r()*60)|0}" r="${(18+r()*26)|0}" fill="${T.a}"/>`;
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${T.c}"/>${g}</svg>`;
-}
-
 /* ---------- профиль (резюме) и состояние ---------- */
 const DEF={done:false,chW:{},topics:[],who:"",about:"",goals:"",books:"",level:"",formats:[],interests:[],score:{},tagW:{},likes:{},saves:{},liked:[],disliked:[]};
 let P=Object.assign({},DEF,LS.get("sf.profile",{}));
@@ -209,6 +194,8 @@ const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* фон, цвет текста на нём, поддержка, акцент */
 const PALETTES=[["#2350e0","#ffffff","#a9c4ff","#ffd23f"],["#cbe558","#14210a","#4f7a1c","#ff6a3d"],["#5b35d5","#ffffff","#c3b0ff","#ff8fb0"],["#ffcb2e","#231700","#e08a00","#2350e0"],["#12785f","#ffffff","#8fe0c4","#ffcb2e"],["#ff7352","#240600","#ffc9b3","#1c3fbf"]];
 let paletteNo=0;
+/* название на обложке: самое длинное слово должно влезть в строку */
+const coverSize=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return Math.min(34,Math.floor(235/w),t.length>40?21:t.length>16?26:34)};
 const readLabel=(it,en)=>en?"Читать":it.long?"Читать · "+(+it.long||2)+" мин":"Читать";
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
@@ -217,11 +204,11 @@ function cardHTML(it){
   const more=it.more?`<details><summary>${it.reveal==="Показать ответ"?"Показать ответ":"Подробнее"}</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
   if(it.kind==="game"){
     const best=window.gameBest?.(it.game)?.b;
-    return `<article class="card gamecard" data-id="${esc(it.id)}" data-g="${esc(it.game)}" style="--c:${T.c};--k:${T.k}">
-    <div class="art">${art(it)}<div class="gem">${esc(it.e||"🎮")}</div><div class="kind new">Мини-игра</div></div>
-    <div class="txt"><div class="meta"><span>Пауза на пару минут</span></div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>
-    ${best!=null?`<p class="meta">Твой рекорд сохранён. Побьёшь?</p>`:""}
-    <div class="acts"><button class="btn" data-a="game">Играть</button></div><p class="meta">Не хочется? Просто листай дальше.</p></div></article>`;
+    const [g,i,s2,a2]=PALETTES[paletteNo++%PALETTES.length];
+    return `<article class="card story gamecard" data-id="${esc(it.id)}" data-g="${esc(it.game)}" style="--g:${g};--i:${i};--s:${s2};--a:${a2}">
+    <div class="art"><div class="gem"><span>${esc(it.e||"🎮")}</span></div></div>
+    <div class="txt"><div class="head"><div class="meta"><b>Мини-игра</b><span>Пауза на пару минут</span></div><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${best!=null?`<p>Твой рекорд сохранён. Побьёшь?</p>`:""}</div>
+    <div class="bar"><button class="act more" data-a="game">Играть</button></div></div></article>`;
   }
   if(it.kind==="video"&&okVid(it.video_id)){
     const R=(a,ic,lb,pr)=>`<button class="ra" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}"><span>${ic}</span><small>${lb}</small></button>`;
@@ -237,7 +224,7 @@ function cardHTML(it){
   const n=paletteNo++,[g,i,s2,a2]=PALETTES[n%PALETTES.length],mark=isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
   const ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
   return `<article class="card story${n%2&&!quiz?" alt":""}${quiz?" quizc":""}${(it.hook||"").length>58?" longh":""}" data-id="${esc(it.id)}"${en?' data-en="1"':""} style="--g:${g};--i:${i};--s:${s2};--a:${a2};--c:${T.c};--k:${T.k}">
-  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:window.topicPic(it.topic)}</div>
+  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover" style="--fs:${coverSize(it.book_title)}cqw"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:window.topicPic(it.topic)}</div>
   <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${mark||esc(KIND[it.kind]||"")}</span><span>${fmtDate(it.date)}</span></div>
   ${it.hook?`<p class="hk2">${esc(it.hook)}</p>`:""}<h2 ${quiz?"":'data-a="open"'}>${esc(en?it.en_title||it.title:it.title)}</h2></div>
   ${quiz?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
@@ -450,7 +437,7 @@ function expand(card){card.classList.add("exp");const m=card.querySelector(".act
   card.scrollTop=0;card.querySelector(".txt").scrollTop=0;topMode(card)}
 /* верхняя панель подстраивается под цвет текстовой карточки, а во время чтения уходит */
 function topMode(card){const st=card.classList.contains("story"),t=document.querySelector(".top");t.classList.toggle("onstory",st);t.classList.toggle("away",st&&card.classList.contains("exp"));
-  if(st){t.style.setProperty("--g",card.style.getPropertyValue("--g"));t.style.setProperty("--i",card.style.getPropertyValue("--i"))}}
+  if(st)for(const k of["--g","--i"])t.parentElement.style.setProperty(k,card.style.getPropertyValue(k))}
 function collapse(card){const tb=card.querySelector(".tb");if(tb?.dataset.short!=null){tb.innerHTML=tb.dataset.short;delete tb.dataset.short}
   card.classList.remove("exp");const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.textContent=readLabel(it,card.dataset.en);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
 document.addEventListener("click",e=>{
