@@ -93,12 +93,6 @@ const G=[
    const cells=g.map((_,i)=>{const c=h("button","g-cell");c.onclick=()=>{if(over)return;tog(i);mv++;draw();if(!g.some(Boolean)){over=true;setTimeout(()=>end(`Свет погашен, ходов: ${mv}`,null,{p:mv<=4+lv*2?1:.6}),300)}};grid.append(c);return c});
    const draw=()=>{g.forEach((v,i)=>cells[i].classList.toggle("lit",v));head.textContent=`Ходов: ${mv}`};draw();return()=>{over=true}}},
 
-{id:"schulte",t:"fun",e:"🔢",n:"Таблица Шульте",d:"Находи числа по порядку от единицы и нажимай на них как можно быстрее. Тренирует внимание.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Найди: 1"),side=lv<3?4:lv<7?5:6,N=side*side,grid=h("div","g-grid5");grid.style.gridTemplateColumns=`repeat(${side},1fr)`;box.append(head,grid);let n=1,t0=0,over=false;
-   shuffle(Array.from({length:N},(_,i)=>i+1)).forEach(v=>{const c=h("button","g-cell num",String(v));c.onclick=()=>{if(over)return;
-     if(v===n){if(n===1)t0=performance.now();c.classList.add("ok");n++;head.textContent=n>N?"":`Найди: ${n}`;
-       if(n>N){over=true;const s=(performance.now()-t0)/1000;end(`Время: ${s.toFixed(1).replace(".",",")} с`,Math.round(N/s*100),{p:s<N*1.1?1:s<N*1.8?.6:.2})}}
-     else{c.classList.add("bad");setTimeout(()=>c.classList.remove("bad"),250)}};grid.append(c)});return()=>{over=true}}},
 {id:"whack",t:"fun",e:"🔨",n:"Бей крота",d:"За 20 секунд поймай как можно больше зверьков: каждый даёт одно очко. Бомбы не трогай, они отнимают три очка.",
  run:(box,end,{lv})=>{const head=h("div","g-head","Очки: 0"),grid=h("div","g-grid3");box.append(head,grid);let sc=0,over=false,tm;
    const holes=Array.from({length:9},()=>{const c=h("button","g-cell big","");c.onclick=()=>{if(over||!c.dataset.v)return;

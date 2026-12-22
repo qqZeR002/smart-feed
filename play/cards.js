@@ -14,9 +14,29 @@ function layout(lv){const W=Math.min(8,4+Math.ceil(lv/2)),H=Math.min(9,4+Math.fl
   for(let z=1;z<Math.min(5,2+Math.floor(lv/2))&&T.length<max;z++){const o=z%2,sh=o&&rnd(2)?1:0;for(let r=0;r<H-z;r++)for(let c=0;c<W/2;c++){const x=c*2+sh,y=r*2+z,mx=(W-1)*2-x;
       const sup=q=>T.some(t=>t.z===z-1&&over(t,q));if(T.length>=max||x<z-1||x>mx||Math.random()<.2)continue;if(sup({x,y})&&sup({x:mx,y})){if(mx-x>=2){add(x,y,z);add(mx,y,z)}else if(mx===x)add(x,y,z)}}}
   if(T.length%2){const top=T.filter(t=>!T.some(o=>o.z===t.z+1&&over(o,t)));const t=top[rnd(top.length)];T.splice(T.indexOf(t),1)}return T}
+/* фигуры: число говорит, сколько костей лежит стопкой в этом месте */
+const FIG={
+"Мост":["22222222","1......1","13333331","1......1","22222222"],
+"Крест":["..1221..","..1331..","12344321","12344321","..1331..","..1221.."],
+"Башни":["33....33","33222233",".222222.",".222222.","33222233","33....33"],
+"Бабочка":["22....22","23211232","13344331","13344331","23211232","22....22"],
+"Песочные часы":["33333333",".222222.","..2332..","..2332..",".222222.","33333333"],
+"Пирамида":["11111111","12222221","12333321","12344321","12344321","12333321","12222221","11111111"],
+"Паук":["2.1221.2","22133122",".234432.",".234432.",".234432.","22133122","2.1221.2"],
+"Корабль":["...22...","..2332..",".233332.","...33...","44444444",".444444.","..3333.."],
+"Ворота":["34433443","32222223","32....23","33....33","33....33","32....23","32222223","34433443"],
+"Черепаха":["2..44..2","22344322",".345543.","23455432","23455432",".345543.","22344322","2..22..2"],
+"Крепость":["44322344","43222234","22333322","22355322","22355322","22333322","43222234","44322344"],
+"Корона":["4..44..4","43.44.34","43344334","43333334","22444422","23444432","33333333","33333333"],
+"Цветок":["..3333..",".343343.","34433443","33455433","33455433","34433443",".343343.","..3333.."],
+"Дракон":["55....55","54433445","23344332","23455432",".345543.","23455432","23344332","54433445","22....22"],
+"Гора":["11111111","12222221","12333321","12344321","13455431","13455431","12344321","12333321","12222221","11111111"],
+"Лабиринт":["55555555","5......5","5.4444.5","5.4..4.5","5.4..4.5","5.4..4.5","5.4444.5","5......5","55555555"]};
+const FS=Object.entries(FIG).map(([n,g])=>({n,g,c:[...g.join("")].reduce((a,x)=>a+(+x||0),0)})).sort((a,b)=>a.c-b.c);
+function figure(lv){const want=Math.min(FS[FS.length-1].c,26+lv*9),F=FS.slice().sort((a,b)=>Math.abs(a.c-want)-Math.abs(b.c-want)).slice(0,3),f=F[rnd(3)],T=[];f.g.forEach((r,y)=>[...r].forEach((k,x)=>{for(let z=0;z<+k;z++)T.push({x:x*2,y:y*2,z})}));T.n=f.n;return T}
 /* раздаём знаки в порядке, обратном разбору: значит, решение есть всегда */
 function deal(T,faces){for(let k=0;k<80;k++){const L=T.map(t=>({x:t.x,y:t.y,z:t.z,r:t})),f=shuffle(faces);let i=0,ok=true;while(L.length){const F=shuffle(L.filter(t=>free(L,t)));if(F.length<2){ok=false;break}const [a,b]=F;a.r.f=b.r.f=f[i++];L.splice(L.indexOf(a),1);L.splice(L.indexOf(b),1)}if(ok)return true}return false}
-function genMj(lv){for(let k=0;k<60;k++){const T=layout(lv);if(T.length<16)continue;const n=T.length/2,kinds=shuffle([...Array(34).keys()]).slice(0,Math.min(34,Math.max(8,Math.ceil(n/1.6)))),F=Array.from({length:n},(_,i)=>kinds[i%kinds.length]);if(deal(T,F))return{T,un:[],sh:3,hint:0}}return null}
+function genMj(lv){for(let k=0;k<60;k++){const T=lv<4?layout(lv):figure(lv);if(T.length<16)continue;const n=T.length/2,kinds=shuffle([...Array(34).keys()]).slice(0,Math.min(34,Math.max(8,Math.ceil(n/(lv<8?1.6:lv<14?2:2.4))))),F=Array.from({length:n},(_,i)=>kinds[i%kinds.length]);if(deal(T,F))return{T:T.slice(),nm:T.n,un:[],sh:lv<9?3:lv<15?2:1,hint:0}}return null}
 const CN="一二三四五六七八九",WD="東南西北中發";
 const DOT=[[[1,1]],[[1,.4],[1,1.6]],[[.4,.4],[1,1],[1.6,1.6]],[[.5,.4],[1.5,.4],[.5,1.6],[1.5,1.6]],[[.4,.4],[1.6,.4],[1,1],[.4,1.6],[1.6,1.6]],[[.5,.3],[1.5,.3],[.5,1],[1.5,1],[.5,1.7],[1.5,1.7]],[[.3,.25],[1,.5],[1.7,.75],[.5,1.2],[1.5,1.2],[.5,1.75],[1.5,1.75]],[[.5,.2],[1.5,.2],[.5,.73],[1.5,.73],[.5,1.27],[1.5,1.27],[.5,1.8],[1.5,1.8]],[[.3,.3],[1,.3],[1.7,.3],[.3,1],[1,1],[1.7,1],[.3,1.7],[1,1.7],[1.7,1.7]]];
 const C3=["#1b7a4b","#c8322b","#1f4fb8"];
@@ -29,7 +49,7 @@ add({id:"mahjong",t:"logic",n:"Маджонг",d:"Снимай одинаков�
  how:"Найди две одинаковые кости и нажми на них по очереди: они исчезнут. Взять можно только свободную кость: на ней ничего не лежит, и слева или справа от неё пусто. Свободные кости светлые.",
  run(box,end,ctx){const z=ctx.saved||fresh("mahjong",()=>genMj(ctx.lv),g=>g.T.map(t=>[t.x,t.y,t.z,t.f].join()).join(";"));ctx.save(z);let sel=null,fin=false,hi=[];
   const X=Math.max(...z.T.map(t=>t.x))+2,Y=Math.max(...z.T.map(t=>t.y))+2,Z=Math.max(...z.T.map(t=>t.z)),g=h("div","mj"),msg=h("p","p-msg");
-  const size=()=>{const w=Math.min(box.clientWidth-32,500),u=Math.min(w/(X/2+Z*.1),56,Math.max(230,innerHeight*.56)/(Y/2*1.33));g.style.setProperty("--u",u+"px");g.style.width=u*(X/2+Z*.1)+"px";g.style.height=u*1.33*Y/2+Z*u*.12+6+"px"};
+  const size=()=>{const w=Math.min(box.clientWidth-32,500),u=Math.min(w/(X/2+Z*.1),56,Math.max(230,innerHeight*.58)/(Y/2*1.33));g.style.setProperty("--u",u+"px");g.style.width=u*(X/2+Z*.1)+"px";g.style.height=u*1.33*Y/2+Z*u*.12+6+"px"};
   const els=z.T.map(t=>{const b=btn("mt","",()=>tap(t));b.innerHTML=face(t.f);b.style.zIndex=t.z*400+t.y*12+t.x;b.style.left=`calc(var(--u)*${t.x/2+t.z*.1})`;b.style.top=`calc(var(--u)*${t.y/2*1.33+(Z-t.z)*.12})`;g.append(b);return b});
   const pairs=()=>{const F=z.T.filter(t=>!t.off&&free(z.T,t)),o=[];F.forEach((a,i)=>F.slice(i+1).forEach(b=>a.f===b.f&&o.push([a,b])));return o};
   const draw=()=>{z.T.forEach((t,i)=>{const b=els[i];b.classList.toggle("off",!!t.off);const f=!t.off&&free(z.T,t);b.classList.toggle("lock",!f);b.classList.toggle("sel",t===sel);b.classList.toggle("hint",hi.includes(t));b.disabled=!!t.off});
@@ -37,7 +57,7 @@ add({id:"mahjong",t:"logic",n:"Маджонг",d:"Снимай одинаков�
   const tap=t=>{if(fin||t.off)return;hi=[];if(!free(z.T,t)){const b=els[z.T.indexOf(t)];b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),300);return}
     if(sel===t)sel=null;else if(sel&&sel.f===t.f){z.un.push([z.T.indexOf(sel),z.T.indexOf(t)]);sel.off=t.off=1;sel=null;ctx.save(z)}else sel=t;draw();if(z.T.every(x=>x.off)){fin=true;setTimeout(()=>end("Горка разобрана",null,{win:true,text:z.hint?`Подсказок: ${z.hint}.`:"Без подсказок."}),500)}};
   const sb=btn("p-b","Перемешать",()=>{if(fin||!z.sh)return;const L=z.T.filter(t=>!t.off),f=[];const c={};L.forEach(t=>c[t.f]=(c[t.f]||0)+1);for(const k in c)for(let i=0;i<c[k]/2;i++)f.push(+k);if(!deal(L,f))return;z.sh--;z.un=[];sel=null;L.forEach(t=>els[z.T.indexOf(t)].innerHTML=face(t.f));ctx.save(z);draw()});
-  size();addEventListener("resize",size);box.append(g,msg,bar(btn("p-b","Отменить",()=>{const u=z.un.pop();if(!u||fin)return;u.forEach(i=>z.T[i].off=0);sel=null;ctx.save(z);draw()}),btn("p-b","Подсказка",()=>{const p=pairs();if(p.length&&!fin){hi=p[0];z.hint++;sel=null;draw()}}),sb));draw();return()=>{fin=true;removeEventListener("resize",size)}}});
+  size();addEventListener("resize",size);if(z.nm)box.append(h("div","caps","Фигура: "+z.nm));box.append(g,msg,bar(btn("p-b","Отменить",()=>{const u=z.un.pop();if(!u||fin)return;u.forEach(i=>z.T[i].off=0);sel=null;ctx.save(z);draw()}),btn("p-b","Подсказка",()=>{const p=pairs();if(p.length&&!fin){hi=p[0];z.hint++;sel=null;draw()}}),sb));draw();return()=>{fin=true;removeEventListener("resize",size)}}});
 
 /* ================= ПАСЬЯНС ПО АССОЦИАЦИЯМ ================= */
 /* карта: {c: номер категории, w: слово} или {c, k:1} карта категории. Ход: from {t:столбец,n:сколько} | "w" (открытая карта колоды) */

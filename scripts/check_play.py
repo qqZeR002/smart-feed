@@ -23,7 +23,7 @@ def fail(name, n, text):
 
 
 def table(name, cols, key, level=True):
-    """Строки «a|b|c»: число колонок (число или набор), сложность 1–5 в первой, без повторов по колонке key."""
+    """Строки «a|b|c»: число колонок (число или набор), сложность 1–5 (в квизах до 6) в первой, без повторов по колонке key."""
     cols = cols if isinstance(cols, tuple) else (cols,)
     seen = {}
     for n, line in rows(name):
@@ -31,8 +31,8 @@ def table(name, cols, key, level=True):
         if len(p) not in cols or not all(x.strip() for x in p):
             fail(name, n, f"колонок {len(p)}, нужно {cols}, пустых быть не должно")
             continue
-        if level and p[0] not in "12345":
-            fail(name, n, "сложность должна быть от 1 до 5")
+        if level and p[0] not in ("123456" if name in ("fact", "hist", "sci", "riddle", "tf") else "12345"):
+            fail(name, n, "сложность должна быть от 1 до 5 (в квизах до 6)")
         k = norm(p[key])
         if k in seen:
             fail(name, n, f"повтор строки {seen[k]}: {p[key]}")
