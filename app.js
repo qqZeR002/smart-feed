@@ -466,7 +466,8 @@ async function openReader(it){const card=[...document.querySelectorAll("#feed .c
     ${!L.short&&it.vocab?.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:""}
     ${L.sources?.length?`<p class="meta">Источник: ${L.sources.map(esc).join("; ")}</p>`:""}
     ${L.short?`<button class="act" data-deeper="${esc(it.id)}">${LS.get("sf.deeper",[]).includes(it.id)?"Подробная статья будет завтра":"Хочу подробную статью"}</button>`:""}
-`;
+${APP.nextHTML(it)}`;
+  watchArt(tb);
   expand(card)}
 function expand(card){card.classList.add("exp");const m=card.querySelector(".act.more[data-a=open]");if(m)m.textContent="Свернуть";
   if(!$("prog")){const b=document.createElement("div");b.id="prog";b.className="prog";$("v-feed").append(b)}card.onscroll=()=>{const h=card.scrollHeight-card.clientHeight;$("prog").style.transform=`scaleX(${h>0?Math.min(1,card.scrollTop/h):0})`};
@@ -697,8 +698,8 @@ async function loadFeed(manual){
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
 /* то, чем пользуется extra.js */
-window.APP={closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
-  esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,
+window.APP={nextHTML:()=>"",closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
+  esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,openOne,leave,
   fresh:()=>{const f=filter;filter="for";const o=buildOrder();filter=f;return o}};
 const boot=()=>{drawSnd();drawNav();chips();loadFeed().then(()=>setTimeout(restKnow,1500))};
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",boot,{once:true}):boot();
