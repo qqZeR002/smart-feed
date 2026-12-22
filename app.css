@@ -102,9 +102,7 @@ textarea{min-height:110px;resize:vertical}
 .vbox .sub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:88%;width:max-content;text-align:center;pointer-events:none;z-index:2;
   font:600 clamp(14px,3.9vw,18px)/1.3 Inter,sans-serif;color:#fff;background:#0009;padding:4px 10px;border-radius:8px;text-shadow:0 1px 2px #000;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 /* карточка мини-игры */
-.gamecard .gem{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(72px,22vw,120px);filter:drop-shadow(0 10px 30px #0008);animation:bob 2.6s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(-6px) rotate(-4deg)}to{transform:translateY(6px) rotate(4deg)}}
-.gamecard .btn{min-width:180px}
 /* окно игры */
 .gameov{background:radial-gradient(120% 80% at 50% 0,#3b2a6b,#0b1020 70%);z-index:30}
 .g-top{display:flex;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 16px 8px;gap:10px}
@@ -186,7 +184,6 @@ textarea{min-height:110px;resize:vertical}
 .cap .mr{position:static;display:inline;margin-top:2px}
 .rail{bottom:96px}
 
-.gamecard .acts{position:static;background:none;margin-bottom:0;padding-bottom:0}
 /* статья с видео по теме */
 .art .vbox.inart{position:absolute;inset:0;margin:0;width:100%;height:100%;aspect-ratio:auto}
 .vbox.inart .ph{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
@@ -288,7 +285,7 @@ textarea{min-height:110px;resize:vertical}
 .story .art svg.pic{overflow:visible}
 .story.longh .hk2{font-size:clamp(38px,11.4vw,56px)}
 .story .cover{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);height:min(88%,300px);aspect-ratio:2/3;background:#fff;color:#15171c;border-radius:5px 12px 12px 5px;box-shadow:inset 9px 0 0 var(--a),10px 12px 0 #0003;padding:7% 6% 6% 9%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;container-type:size}
-.cover b{font:800 25cqw/.98 "Sofia Sans Extra Condensed",sans-serif}
+.cover b{font:800 var(--fs,25cqw)/.98 "Sofia Sans Extra Condensed",sans-serif}
 .cover span{font-size:max(10px,9.5cqw);font-weight:600;line-height:1.2}
 /* квиз */
 .card.quizc{overflow-y:auto}
@@ -307,3 +304,26 @@ textarea{min-height:110px;resize:vertical}
 /* подсказка не закрывает кнопки и текст карточки */
 .hint{bottom:180px}
 .app:has(.top.onstory) .hint{display:none}
+/* мини-игра */
+.gamecard .gem{position:absolute;inset:0;display:grid;place-items:center}
+.gamecard .gem span{display:grid;place-items:center;height:min(92%,250px);aspect-ratio:1;border-radius:50%;background:var(--s);container-type:size;animation:bob 2.6s ease-in-out infinite alternate}
+.gamecard .gem span{font-size:clamp(56px,24vw,120px);line-height:1}
+.gamecard h2{font:800 clamp(46px,14vw,66px)/.9 "Sofia Sans Extra Condensed","Inter Tight",sans-serif;text-wrap:balance}
+.gamecard .meta b{font-weight:600;padding:6px 0}
+/* мелочи */
+.story h2{text-wrap:balance}
+.story.alt:not(.exp) .art{margin-top:16px}
+.quizc .art{min-height:0}
+.card.story.exp .tb p,.card.story.exp .tb li{font-size:17.5px}
+.card.story.exp .tb p.meta{font-size:14px}
+.story .ia[aria-pressed=true] svg path{fill:currentColor}
+.end h2,.ob h1{font:800 clamp(42px,12vw,58px)/.94 "Sofia Sans Extra Condensed","Inter Tight",sans-serif}
+.toast{width:max-content;max-width:calc(100% - 32px);text-align:center;border-radius:22px}
+.app:has(.top.onstory) .toast{background:#15171c;color:#fff}
+.app:has(.top.onstory) .sbar{background:var(--g);color:var(--i);-webkit-backdrop-filter:none;backdrop-filter:none}
+.app:has(.top.onstory) .sbar input{background:#fff;color:#15171c;border:0}
+.app:has(.top.onstory) .sbar .btn{background:var(--i);color:var(--g)}
+@media(prefers-reduced-motion:reduce){.gamecard .gem span{animation:none}}
+/* телефон боком и очень низкие окна */
+@media(max-height:480px){.story:not(.exp) .art{display:none}.card.story:not(.exp){overflow-y:auto;padding-top:66px}.story.alt:not(.exp) .head{padding-top:0}.story:not(.exp) .txt,.story.alt:not(.exp) .bar{margin-top:auto}
+.story:not(.exp) .hk2,.gamecard h2,.quizc h2{font-size:40px}.story .bar{background:var(--bg)}}
