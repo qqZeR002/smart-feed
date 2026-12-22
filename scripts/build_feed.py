@@ -32,6 +32,12 @@ PER_SOURCE = 4          # сколько новых записей брать и
 PER_VIDEO_SOURCE = 4    # с YouTube-канала: познавательные ролики не устаревают
 VIDEO_MAX_AGE_DAYS = 400
 MAX_AGE_DAYS = 10       # не брать записи старше
+MAX_PENDING = 400       # сколько записей ждут оформления
+
+# Любимые каналы: в sources.json у источника можно указать "priority": true.
+# С них берём все ролики, что есть в RSS (YouTube отдаёт 15), без ограничения по возрасту,
+# и не выбрасываем из очереди, когда она переполнена.
+PER_PRIORITY_SOURCE = 15
 
 NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -249,23 +255,27 @@ def main():
                 log(f"skip {src['name']}: {type(e).__name__}: {e}")
                 continue
             video = kind in ("youtube", "rutube", "vimeo")
+            priority = bool(src.get("priority"))
             age = VIDEO_MAX_AGE_DAYS if video else MAX_AGE_DAYS
-            limit = PER_VIDEO_SOURCE if video else PER_SOURCE
-            got = [g for g in got if g["source_url"] not in known_urls and (not g["date"] or now - g["date"] < timedelta(days=age))]
+            limit = PER_PRIORITY_SOURCE if priority else PER_VIDEO_SOURCE if video else PER_SOURCE
+            got = [g for g in got if g["source_url"] not in known_urls
+                   and (not g["date"] or (priority and video) or now - g["date"] < timedelta(days=age))]
             got.sort(key=lambda g: g["date"] or now, reverse=True)
             got = got[:limit]
             for g in got:
                 g["id"] = item_id(g["source_url"])
                 g["ts"] = int((g["date"] or now).timestamp() * 1000)
                 g["date"] = iso(g["date"])
+                if priority:
+                    g["priority"] = True
                 pending["items"].append(g)
                 known_urls.add(g["source_url"])
                 added += 1
             log(f"{src['name']}: {len(got)} new")
 
-    # не копим бесконечно: свежие новости и ролики, всего до 400 записей
-    pending["items"].sort(key=lambda x: x.get("ts", 0), reverse=True)
-    pending["items"] = pending["items"][:400]
+    # не копим бесконечно: сначала любимые каналы, потом самое свежее
+    pending["items"].sort(key=lambda x: (bool(x.get("priority")), x.get("ts", 0)), reverse=True)
+    pending["items"] = pending["items"][:MAX_PENDING]
     # старые карточки ленты удаляем (книги и знания оставляем)
     cutoff = (now - timedelta(days=KEEP_DAYS)).timestamp() * 1000
     feed["items"] = [x for x in feed["items"] if x.get("ts", 0) >= cutoff or x.get("kind") in ("book", "fact", "article", "quiz", "video")][:MAX_ITEMS]

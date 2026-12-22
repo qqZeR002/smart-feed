@@ -3408,20 +3408,6 @@
 "ts": 1797802102000
 },
 {
-"kind": "video",
-"video_id": "-4GbFu9lzTs",
-"short": false,
-"orig_title": "IT-стартап в 2027 за $20 в месяц. ПОЛНЫЙ ГАЙД",
-"orig_text": "Telegram: https://t.me/magerdev1_live Моё приложение FitFlow (еда и тренировки в одном дневнике): Google Play: https://play.google.com/store/apps/details?id=lol.fitflowai.app Telegram: https://t.me/FitFlow_AIbot ТАЙМКОДЫ 0:00 IT-стартап за $20 в месяц 0:39 Claude Code или Codex 1:23 Что собираем 1:42 Где хранить код 2:29 Как сайт попадает в интернет 3:58 Зачем нужен домен 4:22 Как получить домен бесплатно 5:07 Где хранить данные 6:13 Как отличить одного человека от другого 7:12 Почему не приходит письмо 8:30 Деньги списались. Где доступ? 10:37 Кто работает, пока вы спите 11:15 Как найти поломку 12:36 Во сколько это обойдётся ВСЕ СЕРВИСЫ ИЗ РОЛИКА Нейросеть, которая пишет код Claude Code: https://claude.com/product/claude-code Codex: https://openai.com/codex/ Код и его история Git: https://git-scm.com GitHub: https://github.com Сайт и сервер Cloudflare Workers: https://workers.cloudflare.",
-"source_title": "magerdev1",
-"source_url": "https://www.youtube.com/watch?v=-4GbFu9lzTs",
-"date": "2026-12-20",
-"topic": "code",
-"lang": "ru",
-"id": "053cf3c3a30b",
-"ts": 1797802099000
-},
-{
 "kind": "news",
 "orig_title": "Smart Tourism and Mental Health",
 "orig_text": "Technology and automation for “smart” tourism affect mental health. Mental health specialists and tourism researchers could collaborate more.",
@@ -4809,20 +4795,6 @@
 "lang": "ru",
 "id": "6ef3f98f35f0",
 "ts": 1797661819000
-},
-{
-"kind": "video",
-"video_id": "11cLxmIBLKI",
-"short": false,
-"orig_title": "Я плачу нейросетям, чтобы работать больше...",
-"orig_text": "Telegram: https://t.me/magerdev1_live ТАЙМКОДЫ 0:00 Skydive 0:48 Куда делись мои шесть часов? 1:33 Я же просто отправлю промпт 2:37 Теперь дедлайн в среду 3:38 Теперь вернёмся к Skydive 4:48 Кому я нахрен нужен? 6:19 Сколько стоит своё 7:27 Кто скачал нейросеть 8:36 У вас же есть выбор 9:46 Сколько стоит отказаться 11:00 Что я сделаю в среду #нейросети #ИИ #приватность",
-"source_title": "magerdev1",
-"source_url": "https://www.youtube.com/watch?v=11cLxmIBLKI",
-"date": "2026-12-19",
-"topic": "code",
-"lang": "ru",
-"id": "bb4a272e667b",
-"ts": 1797661809000
 },
 {
 "kind": "news",

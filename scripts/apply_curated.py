@@ -51,6 +51,7 @@ def main(path):
             "title": text(c["title"], 140), "body": text(c.get("body"), 600), "more": text(c.get("more"), 1400),
             "tags": [text(t, 30) for t in c.get("tags", [])][:5], "source_title": p["source_title"],
             "source_url": p["source_url"], "date": p["date"], "ts": p["ts"], "translated": True,
+            "add": int(now.timestamp() * 1000),  # когда попала в ленту: по этому времени её поднимаем наверх
         }
         if p["kind"] != "video" and (p.get("lang") or "en") == "en" and not any("а" <= ch <= "я" for ch in p.get("orig_text", "")[:200].lower()):
             # оригинал на английском: в ленте «Английский» показываем его, с кнопкой перевода
@@ -96,6 +97,7 @@ def main(path):
         e.setdefault("tags", [])
         e.setdefault("date", now.strftime("%Y-%m-%d"))
         e.setdefault("ts", int(now.timestamp() * 1000) - k)
+        e.setdefault("add", int(now.timestamp() * 1000))
         feed["items"].append(e)
         have.add(e["id"])
         added += 1
