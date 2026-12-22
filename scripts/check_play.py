@@ -60,13 +60,15 @@ for name, cols in (("price", 3), ("google", 2), ("people", (2, 3)), ("films", 2)
                    ("mass", (2, 3)), ("speed", (2, 3)), ("kcal", (2, 3)), ("people2", (2, 3)), ("born", (2, 3))):
     for n, p in table(name, cols, 0, level=False):
         number(name, n, p[1])
-for name, cols, key in (("eng", 3, 1), ("emoji", 4, 3), ("phrases", 3, 1), ("mate", 3, 1)):
+for name, cols, key in (("eng", 3, 1), ("emoji", 4, 3), ("phrases", 3, 1), ("mate", 4, 1)):
     for _ in table(name, cols, key):
         pass
 for n, p in table("words", 3, 1):
     if not re.fullmatch(r"[А-Я]{3,11}", norm(p[1])):
         fail("words", n, "слово: 3–11 русских букв без пробелов")
-    if len(p[2]) > 28:
+    if not re.search(r"[А-Яа-я]", p[2]):
+        fail("words", n, "подсказка из одного эмодзи: добавь слова")
+    if len(re.sub(r"^[^\w«]+ ", "", p[2])) > 28:
         fail("words", n, "подсказка длиннее 28 знаков")
 for n, p in table("cats", 3, 1):
     w = [norm(x.strip()) for x in p[2].split(",")]

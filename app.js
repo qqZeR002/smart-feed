@@ -128,7 +128,7 @@ function pass(it){const on=topicsOn();if(P.disliked.some(d=>d.id===it.id))return
 function buildOrder(){
   sPos=new Map();
   if(filter==="search")return withVideos(searchList(sq).slice(0,120));
-  if(filter==="games")return games(20);
+  if(filter==="games")return[{id:"g-list",kind:"gamelist",topic:"fun"},...games(20)];
   const on=new Set(topicsOn());
   let pool=ALL.filter(pass);
   if(filter!=="for")return sprinkle(withVideos(arrange(pool)),[]);
@@ -205,7 +205,7 @@ function cardHTML(it){
   const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
   const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
   const more=it.more?`<details><summary>${it.reveal==="Показать ответ"?"Показать ответ":"Подробнее"}</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
-  if(it.kind==="game"){const [g,i,s2,a2]=PALETTES[paletteNo++%PALETTES.length];return PLAY.cardHTML(it,`--g:${g};--i:${i};--s:${s2};--a:${a2}`,esc)}
+  if(it.kind==="game"||it.kind==="gamelist"){const [g,i,s2,a2]=PALETTES[paletteNo++%PALETTES.length],draw=it.kind==="game"?PLAY.cardHTML:(_,pal,e)=>PLAY.listHTML(pal,e);return draw(it,`--g:${g};--i:${i};--s:${s2};--a:${a2}`,esc)}
   if(it.kind==="video"&&okVid(it.video_id)){
     const R=(a,ic,lb,pr)=>`<button class="ra" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}"><span>${ic}</span><small>${lb}</small></button>`;
     return `<article class="card vid tt" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
@@ -387,6 +387,7 @@ $("feed").addEventListener("click",e=>{
   const card=b.closest(".card"),it=byId.get(card?.dataset.id),a=b.dataset.a;
   if(a==="reload")return loadFeed(true);
   if(a==="game"){openGame(card.dataset.g,card.getAttribute("style"));return}
+  if(a==="pickgame"){openGame(e.target.closest("[data-g]").dataset.g,card.getAttribute("style"));return}
   if(a==="games"){filter="games";chips();render();return}
   if(a==="home"){filter="for";chips();render();return}
   if(a==="clrwish"){P.wish=[];save();toast("Вишлист очищен");return}

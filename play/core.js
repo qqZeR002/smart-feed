@@ -19,8 +19,11 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* w: сила игрока в этом виде игр (0 новичок). Новый вид начинаем не с нуля, а с учётом успехов в остальных */
 const skill=()=>{const a=Object.values(S.k).filter(k=>k.n>1).map(k=>k.w);return a.length>2?Math.min(3,a.reduce((x,y)=>x+y,0)/a.length*.6):0};
 const st=id=>S.k[id]=S.k[id]||{n:0,w:Math.round(skill()*10)/10,u:[]};
-const level=id=>1+Math.floor(st(id).w+1e-6);
-const move=(id,d)=>{const s=st(id);s.w=Math.max(0,Math.min(14,Math.round((s.w+d)*100)/100));store()};
+/* высший уровень: дальше игра уже не умеет становиться труднее, поэтому и число не растёт */
+const MAX={price:7,google:7,people:7,films:7,height:7,peaks:7,mass:7,speed:7,kcal:7,popul:7,born:5,odd:9,match:7,diff:7,nono:8,water:7,mines:9,sudoku:10,mahjong:11,cross:11,scan:12,assoc:10,detect:9,fill:9,mate:9,chess:11,checkers:11,memory:5,lights:5,schulte:7,snake:9};
+const top=id=>MAX[id]||8;
+const level=id=>Math.min(top(id),1+Math.floor(st(id).w+1e-6));
+const move=(id,d)=>{const s=st(id);s.w=Math.max(0,Math.min(top(id)-.5,Math.round((s.w+d)*100)/100));store()};
 const usedSets={};
 const usedSet=id=>usedSets[id]=usedSets[id]||new Set(st(id).u);
 const isUsed=(id,x)=>usedSet(id).has(hash(x));
@@ -42,8 +45,9 @@ let geoP;const geo=()=>geoP=geoP||Promise.all([text("geo.json"),rows("countries"
 /* n заданий, которых ещё не было, вокруг уровня игрока: начинаем чуть проще, заканчиваем чуть сложнее */
 const target=id=>Math.min(4.6,1.3+st(id).w*.42);
 function pick(id,items,n,key,d=x=>x.d){
-  const left=shuffle(items.filter(x=>!isUsed(id,key(x))));if(left.length<Math.min(4,n))return [];
-  const T=target(id),out=[];n=Math.min(n,left.length);
+  /* слишком лёгкое для этого уровня не предлагаем, даже если трудное кончилось */
+  const T=target(id),left=shuffle(items.filter(x=>!isUsed(id,key(x))&&d(x)>T-1.8));if(left.length<Math.min(4,n))return [];
+  const out=[];n=Math.min(n,left.length);
   for(let i=0;i<n;i++){const t=T-.8+1.7*(n>1?i/(n-1):.5);let b=0,bd=99;left.forEach((x,k)=>{const e=Math.abs(d(x)-t)+Math.random()*.6;if(e<bd){bd=e;b=k}});out.push(left.splice(b,1)[0])}
   return out.sort((a,b)=>d(a)-d(b));
 }
@@ -52,10 +56,13 @@ function pick(id,items,n,key,d=x=>x.d){
 const G=[];
 const add=(...g)=>{G.push(...g)};
 /* сравнения («что дороже», «кто тяжелее») идут отдельным видом vs: каждая четвёртая игра, и начинаем с них */
+const FIRST=["chess","checkers","cross","scan","sudoku","mahjong","price","google","flags"];
 const PLAN=["vs","logic","quiz","logic","vs","quiz","fun","logic"];
 const kind=g=>g.vs?"vs":g.t;
 const seq=()=>{const q={vs:[],quiz:[],logic:[],fun:[]};
-  shuffle(G.filter(g=>!S.sh["x-"+g.id])).sort((a,b)=>(S.sh[a.id]||0)-(S.sh[b.id]||0)).forEach(g=>q[kind(g)].push(g));
+  /* раньше всех то, чего человек ещё не видел, а среди невиденного главные игры */
+  const rank=g=>S.sh[g.id]||(FIRST.includes(g.id)?0:1);
+  shuffle(G.filter(g=>!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
   let i=G.some(g=>g.vs&&S.sh[g.id])?S.i||0:0;
   return()=>{let g;for(let k=0;k<PLAN.length&&!g;k++){const t=PLAN[i++%PLAN.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
 /* следующая игра в чередовании идёт после той, которую только что увидели */
@@ -64,6 +71,6 @@ const exhausted=id=>{S.sh["x-"+id]=Date.now();store()};
 /* банк пополняется каждый день: раз в сутки снова пробуем виды, где вопросы кончились */
 for(const k in S.sh)if(k.slice(0,2)==="x-"&&Date.now()-S.sh[k]>864e5)delete S.sh[k];
 
-window.PLAY={move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,shown,exhausted,
+window.PLAY={top,move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,shown,exhausted,
   get:id=>G.find(g=>g.id===id),saved:id=>S.sv[id],save:(id,v)=>{S.sv[id]=v;store()}};
 })();

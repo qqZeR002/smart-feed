@@ -21,7 +21,7 @@ const G=[
    pad.onpointerdown=()=>{if(over)return;if(st==="idle"||st==="res")return go();
      if(st==="wait"){clearTimeout(to);st="res";pad.className="g-pad bad";pad.textContent="Рано! Нажми, чтобы повторить";return}
      if(st==="now"){const ms=Math.round(performance.now()-t0);res.push(ms);st="res";pad.className="g-pad";
-       if(res.length>=5){over=true;const avg=Math.round(res.reduce((a,b)=>a+b)/res.length);return end(`Средняя реакция: ${avg} мс`,-avg,{p:avg<300?1:avg<420?.6:.3})}
+       if(res.length>=5){over=true;const avg=Math.round(res.reduce((a,b)=>a+b)/res.length);return end(`Средняя реакция: ${avg} мс`,-avg,{p:avg<360-lv*20?1:avg<460-lv*20?.6:.2})}
        pad.textContent=`${ms} мс. Попытка ${res.length} из 5. Нажми, чтобы продолжить`}};
    return()=>{over=true;clearTimeout(to)}}},
 {id:"memory",t:"fun",e:"🧠",n:"Найди пары",d:"Запоминай, где лежат картинки, и открой все пары за наименьшее число ходов.",
@@ -80,7 +80,7 @@ const G=[
    const mv=d=>{if(over)return;const old=g.join();for(let k=0;k<4;k++){const idx=[0,1,2,3].map(j=>d==="L"?k*4+j:d==="R"?k*4+3-j:d==="U"?j*4+k:(3-j)*4+k);
        const r=line(idx.map(i=>g[i]));idx.forEach((i,j)=>g[i]=r[j])}
      if(g.join()!==old){add();draw()}
-     const can=g.includes(0)||g.some((v,i)=>(i%4<3&&v===g[i+1])||(i<12&&v===g[i+4]));if(!can){over=true;end(`Счёт: ${sc}, лучшая плитка ${Math.max(...g)}`,sc,{p:sc>4000?1:sc>1200?.6:.3})}};
+     const can=g.includes(0)||g.some((v,i)=>(i%4<3&&v===g[i+1])||(i<12&&v===g[i+4]));if(!can){over=true;end(`Счёт: ${sc}, лучшая плитка ${Math.max(...g)}`,sc,{p:sc>800+lv*900?1:sc>400+lv*400?.6:.2})}};
    const key=e=>{const m={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"}[e.key];if(m){e.preventDefault();mv(m)}};document.addEventListener("keydown",key);
    let sx,sy;grid.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
    grid.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
