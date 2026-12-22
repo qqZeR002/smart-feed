@@ -102,4 +102,10 @@ async function picture(it){
 A.share=async it=>{const [c,p]=await picture(it),blob=await new Promise(r=>c.toBlob(r,"image/png")),f=blob&&new File([blob],"umnaya-lenta.png",{type:"image/png"}),can=f&&navigator.canShare?.({files:[f]}),n=h("div","rul fcard");c.setAttribute("role","img");c.setAttribute("aria-label",it.title);
   const save=()=>{const u=URL.createObjectURL(blob),a=h("a");a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e4);A.toast("Картинка сохранена")};
   n.append(c,btn("q-next",can?"Отправить другу":"Скачать картинку",()=>{if(!can)return save();navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")save()})}));if(can)n.append(btn("q-next ghost","Скачать",save));PLAY.sheet(document.body,n,ART.css(p))};
+
+/* ================= КОНЕЦ СТАТЬИ: проверить себя и две близкие карточки ================= */
+A.nextHTML=it=>{const g=PLAY.byTopic(it.topic).find(g=>g.t==="quiz"),tg=new Set((it.tags||[]).map(t=>t.toLowerCase()));
+  const L=A.all().filter(x=>x.id!==it.id&&x.topic===it.topic&&!seen.has(x.id)&&x.kind!=="quiz").map(x=>[(x.tags||[]).filter(t=>tg.has(t.toLowerCase())).length*2+(x.kind!=="video")+(ART.hash(x.id+it.id)%10)/10,x]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
+  if(!g&&!L.length)return"";return `<div class="nx">${g?`<button class="nx-q" data-nx="${esc(g.id)}"><b>Проверь себя</b><span>${esc(g.n)}</span></button>`:""}${L.length?`<h3>Дальше по теме</h3><div class="rows">${L.map(A.rowHTML).join("")}</div>`:""}</div>`};
+document.addEventListener("click",e=>{const b=e.target.closest(".nx button");if(!b)return;if(b.dataset.nx)return openGame(b.dataset.nx,b.closest(".card").getAttribute("style"));const it=A.all().find(x=>x.id===b.dataset.id);if(it){A.leave();A.openOne(it)}});
 })();
