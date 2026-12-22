@@ -1,0 +1,103 @@
+# сложность 1–5|word|перевод
+1|remember|помнить
+1|forget|забывать
+1|useful|полезный
+1|to share|делиться
+1|weather|погода
+1|to borrow|брать на время
+1|healthy|здоровый
+1|to explain|объяснять
+1|dangerous|опасный
+1|journey|путешествие
+1|to choose|выбирать
+1|quiet|тихий
+1|to improve|улучшать
+1|enough|достаточно
+1|to hide|прятать
+2|reliable|надёжный
+2|outcome|результат
+2|to deal with|справляться с
+2|to figure out|разобраться
+2|benefit|польза
+2|approach|подход
+2|to postpone|откладывать
+2|to rely on|полагаться на
+2|meanwhile|тем временем
+2|to give up|сдаваться
+2|curious|любопытный
+2|to avoid|избегать
+2|knowledge|знание
+2|to waste|тратить зря
+2|purpose|цель
+2|to realize|осознать
+2|stubborn|упрямый
+2|to look after|присматривать за
+2|rather|скорее, довольно
+2|to notice|замечать
+3|awkward|неловкий
+3|to come up with|придумать
+3|eventually|в конце концов
+3|to get rid of|избавиться от
+3|willing|готовый, согласный
+3|gorgeous|великолепный
+3|to struggle|с трудом справляться
+3|to run out of|остаться без запаса
+3|to look forward to|ждать с нетерпением
+3|to keep up with|не отставать от
+3|insight|озарение
+3|to overcome|преодолеть
+3|subtle|едва заметный
+3|to pretend|притворяться
+3|deliberately|намеренно
+3|to afford|позволить себе
+3|accurate|точный
+3|to blame|винить
+3|greedy|жадный
+3|to turn down|отклонить
+3|to put up with|мириться с
+3|evidence|доказательство
+3|likely|вероятный
+3|to encourage|воодушевлять
+3|reluctant|неохотный
+4|thorough|тщательный
+4|feasible|осуществимый
+4|sustainable|устойчивый
+4|to take for granted|принимать как должное
+4|to undermine|подрывать
+4|scarce|скудный, редкий
+4|to thrive|процветать
+4|to cut corners|халтурить
+4|ambiguous|двусмысленный
+4|to grasp|уловить суть
+4|resilient|стойкий
+4|to brush off|отмахнуться
+4|inevitable|неизбежный
+4|to juggle|жонглировать делами
+4|bias|предвзятость
+4|to foster|способствовать
+4|tedious|нудный
+4|to backfire|выйти боком
+4|compelling|убедительный
+4|to hinder|мешать
+4|a piece of cake|проще простого
+4|to call it a day|закончить на сегодня
+5|ubiquitous|вездесущий
+5|to beat around the bush|ходить вокруг да около
+5|serendipity|счастливая случайность
+5|once in a blue moon|раз в сто лет
+5|to exacerbate|усугублять
+5|meticulous|дотошный
+5|to bite the bullet|стиснуть зубы и сделать
+5|candid|откровенный
+5|to mitigate|смягчать последствия
+5|obsolete|устаревший
+5|to spill the beans|проболтаться
+5|leverage|рычаг влияния
+5|to be on the fence|колебаться
+5|conundrum|головоломка
+5|to concede|признать поражение
+5|under the weather|приболевший
+5|pristine|нетронутый
+5|to hit the nail on the head|попасть в точку
+5|frugal|бережливый
+5|to pull someone's leg|разыгрывать кого-то

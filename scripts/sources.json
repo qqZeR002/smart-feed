@@ -1880,6 +1880,36 @@
    "id": "UCXf9eNSBGkc1RN6nx5GPSvg",
    "topic": "startup",
    "lang": "ru"
+  },
+  {
+   "name": "Emoji Cool",
+   "handle": "emojicool",
+   "topic": "travel",
+   "lang": "ru"
+  },
+  {
+   "name": "Угадай City",
+   "handle": "ugadai_city",
+   "topic": "travel",
+   "lang": "ru"
+  },
+  {
+   "name": "VikinGeek — Квизы и викторины",
+   "handle": "VikinGeek-quiz",
+   "topic": "brain",
+   "lang": "ru"
+  },
+  {
+   "name": "Fan-man",
+   "handle": "fan-man",
+   "topic": "travel",
+   "lang": "ru"
+  },
+  {
+   "name": "Voprosykokosy",
+   "handle": "voprosykokosy",
+   "topic": "travel",
+   "lang": "ru"
   }
  ],
  "rss": [
