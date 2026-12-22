@@ -104,6 +104,8 @@ function weave(words,count,maxW,maxH,scan){let best=null;
 const KB=["ЙЦУКЕНГШЩЗХЪ","ФЫВАПРОЛДЖЭ","ЯЧСМИТЬБЮ"];
 function keyboard(on,marks){const w=h("div","kb");KB.forEach((r,i)=>{const e=h("div","kr");[...r].forEach(c=>{const b=btn("kk",c,()=>on(c));if(marks)marks[c]=b;e.append(b)});if(i===2){const b=btn("kk wide","⌫",()=>on("⌫"));b.setAttribute("aria-label","Стереть");e.append(b)}w.append(e)});return w}
 const phys=on=>{const f=e=>{if(e.ctrlKey||e.metaKey)return;const c=norm(e.key);if(/^[А-Я]$/.test(c))on(c);else if(e.key==="Backspace")on("⌫");else if(e.key==="Enter")on("⏎")};document.addEventListener("keydown",f);return()=>document.removeEventListener("keydown",f)};
+/* подсказка может начинаться с картинки: в клетке видна картинка, под полем картинка и слова */
+const PIC=/^(\p{Extended_Pictographic}\uFE0F?|√) /u;
 function runCross(box,end,ctx,z,scan){let cur=0,pos=0,over=false,seen=0;const W=z.W,H=z.H,K=(r,c)=>r*W+c,cells=new Map(),ans=new Map(),at=new Map();
   z.P.forEach((p,n)=>{for(let i=0;i<p.w.length;i++){const k=K(p.r+p.dr*i,p.c0+p.dc*i);ans.set(k,p.w[i]);(at.get(k)||at.set(k,[]).get(k)).push([n,i])}});
   const keys=p=>[...p.w].map((_,i)=>K(p.r+p.dr*i,p.c0+p.dc*i)),ok=p=>keys(p).every(k=>z.v[k]===ans.get(k));
@@ -112,7 +114,7 @@ function runCross(box,end,ctx,z,scan){let cur=0,pos=0,over=false,seen=0;const W=
   if(scan)z.P.forEach((p,n)=>{const k=K(p.r-p.dr,p.c0-p.dc);(cl[k]=cl[k]||[]).push(n)});
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){const k=K(r,c);
     if(ans.has(k)){const b=btn("cc","",()=>{const o=at.get(k),same=o.find(x=>x[0]===cur);if(same&&pos===same[1]&&o.length>1){const x=o.find(y=>y[0]!==cur);[cur,pos]=x}else[cur,pos]=same||o[0];draw()});if(!scan&&starts[k])b.append(h("i","",String(starts[k])));b.append(h("b"));cells.set(k,b);g.append(b)}
-    else if(cl[k]){const b=h("div","cq"+(cl[k].length>1?" dbl":""));cl[k].sort((x,y)=>z.P[x].dr-z.P[y].dr).forEach(n=>{const p=z.P[n],em=!/[а-яё0-9]/i.test(p.c),q=btn(em?"em":"",p.c,()=>{cur=n;pos=0;const f=keys(p).findIndex(x=>!z.v[x]);if(f>0)pos=f;draw()});q.dataset.n=n;q.append(h("u","",p.dr?"▼":"▶"));q.setAttribute("aria-label",p.c);b.append(q)});g.append(b)}
+    else if(cl[k]){const b=h("div","cq"+(cl[k].length>1?" dbl":""));cl[k].sort((x,y)=>z.P[x].dr-z.P[y].dr).forEach(n=>{const p=z.P[n],pic=p.c.match(PIC),q=btn(pic?"em":"",pic?pic[1]:p.c,()=>{cur=n;pos=0;const f=keys(p).findIndex(x=>!z.v[x]);if(f>0)pos=f;draw()});q.dataset.n=n;q.append(h("u","",p.dr?"▼":"▶"));q.setAttribute("aria-label",p.c);b.append(q)});g.append(b)}
     else g.append(h("div","ce"))}
   const clue=h("div","cl"),ct=h("div","ct");const prev=btn("cn","‹",()=>step(-1)),nx=btn("cn","›",()=>step(1));prev.setAttribute("aria-label","Предыдущий вопрос");nx.setAttribute("aria-label","Следующий вопрос");clue.append(prev,ct,nx);
   const step=d=>{const n=z.P.length;for(let i=1;i<=n;i++){const x=(cur+d*i+n*n)%n;if(!ok(z.P[x])){cur=x;break}}pos=Math.max(0,keys(z.P[cur]).findIndex(k=>!z.v[k]));draw()};
@@ -139,7 +141,7 @@ async function genCross(lv){const n=Math.min(15,4+lv),T=[];for(const l of await 
   for(const x of L){if(pure(x.n)){const nb=(x.nb||[]).map(k=>by(k).n);let c=`Страна, столица которой ${x.cap}`;if(x.cap===x.n)c=`${x.part}: страна и столица называются одинаково`;else if(lv>3&&nb.length>2&&rnd(2))c=`Страна, которая граничит со странами: ${shuffle(nb).slice(0,3).join(", ")}`;items.push({w:norm(x.n),c,d:x.d,g:x.c,key:"n"+x.c})}
     if(pure(x.cap)&&x.cap!==x.n&&!["IL","PS"].includes(x.c))items.push({w:norm(x.cap),c:`Столица страны ${x.n}`,d:x.d+.5,g:x.c,key:"c"+x.c})}
   const g=crossFrom("cross",items,n,10,lv<6?11:14,false);if(g)g.th="Страны и столицы";return g}
-async function genScan(lv){const items=(await rows("words")).map(l=>{const [d,w,c]=l.split("|");return{d:+d,w:norm(w),c,key:w}}).filter(x=>x.w.length<9&&x.c.length<25&&x.c.split(/[ -]/).every(q=>q.length<11));/* вопрос должен помещаться в клетку */
+async function genScan(lv){const items=(await rows("words")).map(l=>{const [d,w,c]=l.split("|");return{d:+d,w:norm(w),c,key:w}}).filter(x=>x.w.length<9&&(PIC.test(x.c)||x.c.length<25&&x.c.split(/[ -]/).every(q=>q.length<11)));/* вопрос должен помещаться в клетку */
   return crossFrom("scan",items,Math.min(17,5+lv),8,Math.min(15,8+Math.ceil(lv*.7)),true)}
 function crossFrom(id,items,n,W,H,scan){const S=pick(id,items,Math.min(n*3,60),x=>x.key);if(S.length<n)return null;
   const mix=shuffle(S).sort((a,b)=>Math.floor(a.d/2)-Math.floor(b.d/2)).map(x=>({...x}));const g=weave(mix,n,W,H,scan);if(!g||g.P.length<4)return null;g.P.forEach(p=>use(id,p.key));g.P.sort((a,b)=>a.r-b.r||a.c0-b.c0);return{P:g.P,W:g.W,H:g.H,v:{},hints:0}}

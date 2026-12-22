@@ -38,7 +38,7 @@ function start(g,box,{again,back,other}){
     r.append(h("div","g-big",title));if(rec.rec)r.append(h("p","g-rec","Новый рекорд!"));if(o.text)r.append(h("p","",o.text));
     if(o.best>2)r.append(h("p","",`Лучшая серия: ${o.best} подряд.`));
     if(o.miss?.length){const d=h("div","g-miss");d.append(h("b","","Запомни верные ответы"));o.miss.slice(0,4).forEach(([q,a])=>{const e=h("p","");e.append(h("span","",q+" "),h("strong","",a));d.append(e)});r.append(d)}
-    const lv=h("p","g-lv",ch>0?`Уровень вырос до ${PLAY.level(g.id)}.`:ch<0?"В следующий раз дам чуть полегче.":`Уровень ${PLAY.level(g.id)}.`);
+    const lv=h("p","g-lv",ch>0?`Уровень вырос до ${PLAY.level(g.id)}.`:ch<0?"В следующий раз дам чуть полегче.":PLAY.level(g.id)===PLAY.top(g.id)?`Уровень ${PLAY.level(g.id)}, это высший.`:`Уровень ${PLAY.level(g.id)}.`);
     const how=h("div","g-how"),ask=h("span","","Как тебе сложность?");how.append(ask);[["Легко",1],["В самый раз",0],["Сложно",-1]].forEach(([t,d])=>how.append(btn("g-hb",t,e=>{if(d)PLAY.move(g.id,d);how.innerHTML="";how.append(h("span","",d>0?"Понял, следующее задание будет сложнее.":d<0?"Понял, следующее задание будет легче.":"Отлично, так и продолжим."))})));
     r.append(lv,how,btn("q-next",g.t==="quiz"?"Ещё раунд":"Следующее задание",()=>again(g)));if(other)r.append(btn("q-next ghost","Другая игра",other));if(back)r.append(btn("q-next ghost","Вернуться в ленту",back));box.append(r)};
   stop=g.run(box,end,ctx)||null;return()=>{dead=true;stop&&stop()}}
@@ -50,6 +50,11 @@ PLAY.sweep=()=>{for(const [c,s] of live)if(!c.isConnected){s();live.delete(c)}};
 PLAY.cardHTML=function(it,pal,esc){const g=PLAY.get(it.game);if(!g)return"";const st=PLAY.S.k[g.id],sv=PLAY.saved(g.id),lv=PLAY.level(g.id);
   if(g.inline)return`<article class="card story qcard" data-id="${esc(it.id)}" data-g="${esc(g.id)}" style="${pal}"><div class="qtop"><b class="qn">${esc(g.n)}</b><span>Уровень ${lv}</span></div><div class="qz"></div></article>`;
   return`<article class="card story gamecard" data-id="${esc(it.id)}" data-g="${esc(g.id)}" style="${pal}"><div class="art">${pic(g)}</div><div class="txt"><div class="head"><div class="meta"><b>Мини-игра</b><span>Уровень ${lv}${st?.n?`, сыграно ${st.n}`:""}</span></div><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p></div><div class="bar"><button class="act more" data-a="game">${sv?"Продолжить":"Играть"}</button></div></div></article>`};
+
+/* ---------- список всех игр: выбрать любую самому ---------- */
+const GROUPS=[["Логика и доски",g=>g.t==="logic"],["Что больше, дороже, раньше",g=>g.vs],["Квизы",g=>g.t==="quiz"&&!g.vs],["Быстрые игры",g=>g.t==="fun"]],LEAD=["chess","checkers","cross","scan","sudoku","mahjong","assoc","mate"];
+PLAY.listHTML=(pal,esc)=>{const pos=g=>{const i=LEAD.indexOf(g.id);return i<0?99:i};
+  return`<article class="card story glist" data-id="g-list" style="${pal}"><h2>Все игры</h2><p>Выбери любую или листай дальше, там игры идут вперемешку.</p>${GROUPS.map(([n,f])=>`<h3>${n}</h3><div class="gl">${G.filter(f).sort((a,b)=>pos(a)-pos(b)).map(g=>`<button data-a="pickgame" data-g="${esc(g.id)}"><b>${esc(g.n)}</b><small>${PLAY.saved(g.id)&&!g.inline?"Продолжить":"Уровень "+PLAY.level(g.id)}</small></button>`).join("")}</div>`).join("")}</article>`};
 
 /* ---------- полноэкранное окно ---------- */
 let stopGame=null;

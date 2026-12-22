@@ -21,7 +21,7 @@ const pause=t0=>new Promise(r=>setTimeout(r,Math.max(0,550-(Date.now()-t0))));
 
 /* ---------- шахматы ---------- */
 const NAME={1:"пешка",2:"конь",3:"слон",4:"ладья",5:"ферзь",6:"король"};
-add({id:"chess",t:"logic",n:"Шахматы",d:"Сыграй партию против компьютера. Он подстраивается под твой уровень.",
+add({id:"chess",t:"logic",n:"Шахматы против компьютера",d:"Сыграй полную партию против компьютера. Он подстраивается под твой уровень.",
  how:"Нажми на свою фигуру, и точки покажут, куда она может пойти. Цель: поставить мат королю соперника. Партия сохраняется, её можно доиграть позже. После каждой победы компьютер играет сильнее.",
  run(box,end,ctx){const z=ctx.saved||{f:Ch.start,me:PLAY.st("chess").n%2?-1:1,h:[],un:[],last:null};ctx.save(z);let s=Ch.from(z.f),sel=-1,over=false,busy=false,prom=null;
   const g=h("div","bd"),msg=h("p","p-msg"),cap=h("div","caps");const sq=i=>z.me>0?i:7-i;
@@ -43,7 +43,7 @@ add({id:"chess",t:"logic",n:"Шахматы",d:"Сыграй партию про
   box.append(cap,g,msg,bar(btn("p-b","Вернуть ход",back),gv));draw();if(s.t!==z.me)comp();return()=>{over=true}}});
 
 /* ---------- русские шашки ---------- */
-add({id:"checkers",t:"logic",n:"Шашки",d:"Русские шашки против компьютера. После победы он играет сильнее.",
+add({id:"checkers",t:"logic",n:"Шашки против компьютера",d:"Полная партия в русские шашки. После победы он играет сильнее.",
  how:"Ходи по диагонали вперёд. Если можно бить, бить обязательно, и назад тоже. Шашка, дошедшая до последнего ряда, становится дамкой и ходит на любое расстояние. Выиграет тот, кто заберёт или запрёт все шашки соперника.",
  run(box,end,ctx){const z=ctx.saved||{s:Dr.start(),me:PLAY.st("checkers").n%2?-1:1,h:[],un:[],q:0,last:null};ctx.save(z);let sel=-1,path=[],over=false,busy=false;
   const g=h("div","bd dr"),msg=h("p","p-msg"),cap=h("div","caps"),sq=i=>z.me>0?i:63-i;const cells=Array.from({length:64},(_,n)=>{const i=sq(n),b=btn("bq"+(((i>>3)+(i&7))%2?" dk":""),"",()=>tap(i));b.dataset.i=i;g.append(b);return b});

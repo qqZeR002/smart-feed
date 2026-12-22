@@ -78,18 +78,30 @@ add({id:"cipher",t:"logic",n:"Шифровка",d:"Каждая буква за�
   if(ctx.saved)go(ctx.saved);else rows("phrases").then(R=>{const p=pick("cipher",R.map(l=>{const [d,s,x]=l.split("|");return{d:+d,s,x}}),4,x=>x.s)[0];if(!p)return go(null);use("cipher",p.s);const t=norm(p.s),L=shuffle([...new Set([...t].filter(c=>c!==" "))]),n={},ns=shuffle([...Array(33).keys()]);L.forEach((c,i)=>n[c]=ns[i]+1);const o=L.slice(0,Math.max(1,Math.round(L.length*Math.max(.14,.52-ctx.lv*.06)))),v={};o.forEach(c=>v[c]=c);
     go({t,src:p.s[0]+p.s.slice(1).toLowerCase(),x:p.x,n,o,v,ok:[],h:0})}).catch(()=>load(box));return()=>{over=true;off()}}});
 
-/* ================= МАТ В ОДИН ХОД ================= */
-add({id:"mate",t:"logic",n:"Мат в один ход",d:"Три позиции из партий. Найди в каждой единственный ход, который ставит мат.",
- how:"Компьютер не ответит на твой ход: это задача. Нажми на фигуру, потом на клетку, куда она пойдёт. Мат значит, что король под ударом, уйти или закрыться он не может.",
- run(box,end,ctx){let over=false;const C=Rules.chess;const go=z=>{if(over)return;if(!z){PLAY.exhausted("mate");return end(null)}ctx.save(z);const msg=h("p","p-msg"),g=h("div","bd"),cap=h("div","caps"),ft=h("div","p-bar");let s,sel=-1,done=false;box.append(cap,g,msg,ft);
-   const id=q=>(8-+q[1])*16+q.charCodeAt(0)-97;const cells=Array.from({length:64},(_,n)=>{const b=btn("bq","",()=>tap(+b.dataset.i));g.append(b);return b});
-   const show=()=>{const [,f]=z.L[z.i];s=C.from(f);sel=-1;done=false;ft.innerHTML="";ft.append(btn("p-b","Показать решение",()=>{if(!done)solve(false)}));cap.textContent=`Задача ${z.i+1} из ${z.L.length}. Ход ${s.t>0?"белых":"чёрных"}.`;msg.textContent="Поставь мат одним ходом.";draw()};
-   const draw=l=>{const fl=s.me??(s.me=s.t),M=sel>=0?C.moves(s).filter(m=>m.f===sel):[];cells.forEach((b,n)=>{const r=fl>0?n>>3:7-(n>>3),f=fl>0?n&7:7-(n&7),i=r*16+f,v=s.b[i];b.dataset.i=i;b.className="bq"+((r+f)%2?" dk":"")+(i===sel?" sel":"")+(l&&l.includes(i)?" last":"");b.innerHTML=v?PLAY.piece(v):"";const m=M.find(x=>x.t===i);if(m)b.classList.add(m.v?"hit":"to")})};
-   const next=()=>{z.i++;ctx.save(z);if(z.i>=z.L.length){over=true;end(`Решено ${z.ok} из ${z.L.length}`,z.ok,{win:z.ok>=2})}else show()};
-   const solve=ok=>{done=true;const q=z.L[z.i][2],a=id(q),b=id(q.slice(2)),m=C.moves(s).find(m=>m.f===a&&m.t===b&&(!m.p||(()=>{const u=C.make(s,m),x=C.check(s)&&!C.moves(s).length;C.undo(s,m,u);return x})()));C.make(s,m);sel=-1;draw([a,b]);if(ok)z.ok++;msg.textContent=ok?"Мат! Верно.":`Верный ход: с ${q.slice(0,2)} на ${q.slice(2)}. Королю некуда уйти.`;ft.innerHTML="";ft.append(btn("p-b main",z.i+1<z.L.length?"Следующая задача":"Итог",next))};
-   const tap=i=>{if(done||over)return;const c=C.moves(s).filter(m=>m.f===sel&&m.t===i);if(c.length){const m=c.find(m=>{const u=C.make(s,m),x=C.check(s)&&!C.moves(s).length;C.undo(s,m,u);return x});if(m)solve(true);else{solve(false);msg.textContent="Это не мат. "+msg.textContent}return}sel=s.b[i]*s.t>0&&i!==sel?i:-1;draw()};
+/* ================= ШАХМАТНЫЕ ЗАДАЧИ: мат в один, а с шестого уровня и в два хода ================= */
+add({id:"mate",t:"logic",n:"Шахматные задачи",d:"Найди ход, который ведёт к мату. Сначала мат в один ход, потом в два.",
+ how:"Нажми на фигуру, потом на клетку, куда она пойдёт. Мат значит, что король под ударом, уйти или закрыться он не может. В задачах на два хода сначала найди первый ход, компьютер ответит, и ты поставишь мат. Верный первый ход всегда один.",
+ run(box,end,ctx){let over=false;const C=Rules.chess;const go=z=>{if(over)return;if(!z){PLAY.exhausted("mate");return end(null)}ctx.save(z);const msg=h("p","p-msg"),g=h("div","bd"),cap=h("div","caps"),ft=h("div","p-bar");let s,me,sel=-1,done=false,busy=false,step=0,two=false,last=null;box.append(cap,g,msg,ft);
+   const id=q=>(8-+q[1])*16+q.charCodeAt(0)-97,name=i=>"abcdefgh"[i&7]+(8-(i>>4));const cells=Array.from({length:64},()=>{const b=btn("bq","",()=>tap(+b.dataset.i));g.append(b);return b});
+   const mates=()=>C.moves(s).filter(m=>{const u=C.make(s,m),x=C.check(s)&&!C.moves(s).length;C.undo(s,m,u);return x});
+   const isKey=m=>m.f===id(z.L[z.i][2])&&m.t===id(z.L[z.i][2].slice(2));
+   const show=()=>{const [d,f]=z.L[z.i];s=C.from(f);me=s.t;two=d>3;step=0;sel=-1;done=busy=false;last=null;ft.innerHTML="";ft.append(btn("p-b","Показать решение",()=>{if(!done&&!busy)fail("")}));cap.textContent=`Задача ${z.i+1} из ${z.L.length}. Ход ${me>0?"белых":"чёрных"}, мат в ${two?"два хода":"один ход"}.`;msg.textContent=two?"Найди первый ход. Он только один.":"Поставь мат одним ходом.";draw()};
+   const draw=()=>{const M=sel>=0?C.moves(s).filter(m=>m.f===sel):[];cells.forEach((b,n)=>{const r=me>0?n>>3:7-(n>>3),f=me>0?n&7:7-(n&7),i=r*16+f,v=s.b[i];b.dataset.i=i;b.className="bq"+((r+f)%2?" dk":"")+(i===sel?" sel":"")+(last&&last.includes(i)?" last":"");b.innerHTML=v?PLAY.piece(v):"";const m=M.find(x=>x.t===i);if(m)b.classList.add(m.v?"hit":"to")})};
+   const make=m=>{C.make(s,m);last=[m.f,m.t];sel=-1;draw()};
+   const next=()=>{z.i++;ctx.save(z);if(z.i>=z.L.length){over=true;end(`Решено ${z.ok} из ${z.L.length}`,z.ok,{win:z.ok>=2,p:z.ok/z.L.length})}else show()};
+   const finish=t=>{done=true;busy=false;msg.textContent=t;ft.innerHTML="";ft.append(btn("p-b main",z.i+1<z.L.length?"Следующая задача":"Итог",next))};
+   /* ответ соперника: тот, после которого мат найти труднее всего */
+   const reply=()=>{const R=C.moves(s).map(m=>{const u=C.make(s,m),n=mates().length;C.undo(s,m,u);return[n+Math.random()*.5,m]}).sort((a,b)=>a[0]-b[0]);make(R[0][1])};
+   const later=(f,ms)=>setTimeout(()=>{if(!over)f()},ms);
+   const fail=t=>{busy=true;sel=-1;ft.innerHTML="";const m1=step?mates()[0]:C.moves(s).find(m=>two?isKey(m):isKey(m)&&mates().some(x=>x.f===m.f&&x.t===m.t&&x.p===m.p)),say=`${t}Верный ход: с ${name(m1.f)} на ${name(m1.t)}.`;
+     msg.textContent=say;make(m1);if(!two||step)return finish(say+" Королю некуда уйти.");later(()=>{reply();later(()=>{const m=mates()[0];make(m);finish(`${say} Как бы соперник ни ответил, дальше мат. Здесь это ход с ${name(m.f)} на ${name(m.t)}.`)},900)},900)};
+   const tap=i=>{if(done||busy||over)return;const c=C.moves(s).filter(m=>m.f===sel&&m.t===i);if(!c.length){sel=s.b[i]*s.t>0&&i!==sel?i:-1;return draw()}
+     if(two&&!step){const m=c.find(isKey);if(!m)return fail("Так мат в два хода не получится. ");busy=true;make(m);msg.textContent="Верно! Соперник отвечает…";later(()=>{reply();step=1;busy=false;msg.textContent="А теперь поставь мат."},700);return}
+     const M=mates(),m=c.find(m=>M.some(x=>x.f===m.f&&x.t===m.t&&x.p===m.p));if(m){make(m);z.ok++;finish("Мат! Верно.")}else fail("Это не мат. ")};
    show()};
-  if(ctx.saved)go(ctx.saved);else rows("mate").then(R=>{const L=pick("mate",R.map(l=>{const [d,f,m]=l.split("|");return{d:+d,f,m}}),4,x=>x.f).slice(0,3);if(!L.length)return go(null);L.forEach(x=>use("mate",x.f));go({L:L.map(x=>[x.d,x.f,x.m]),i:0,ok:0})}).catch(()=>load(box));return()=>{over=true}}});
+  if(ctx.saved&&ctx.saved.v===2)go(ctx.saved);else rows("mate").then(R=>{/* в одном наборе стараемся не повторять фигуру, которая решает */
+   const P=pick("mate",R.map(l=>{const [d,f,m,q]=l.split("|");return{d:+d,f,m,q}}),9,x=>x.f),L=[];if(P.length<3)return go(null);for(let k=0;k<3;k++){const T=P.slice(Math.floor(k*P.length/3),Math.floor((k+1)*P.length/3));L.push(T.find(x=>!L.some(y=>y.q===x.q))||T[0])}
+   L.forEach(x=>use("mate",x.f));go({v:2,L:L.map(x=>[x.d,x.f,x.m]),i:0,ok:0})}).catch(()=>load(box));return()=>{over=true}}});
 /* ================= СОБЕРИ СЛОВО ================= */
 add({id:"anagram",t:"fun",n:"Собери слово",d:"Буквы перепутались. Собери из них слова по подсказкам.",
  how:"Прочитай подсказку и нажимай на буквы по порядку, чтобы получилось слово. Нажми на собранное слово, чтобы убрать последнюю букву. Всего пять слов.",
