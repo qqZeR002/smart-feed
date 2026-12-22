@@ -447,7 +447,7 @@ function expand(card){card.classList.add("exp");const m=card.querySelector(".act
   card.scrollTop=0;card.querySelector(".txt").scrollTop=0;topMode(card)}
 /* верхняя панель подстраивается под цвет текстовой карточки, а во время чтения уходит */
 function topMode(card){const st=card.classList.contains("story"),t=document.querySelector(".top");t.classList.toggle("away",st&&card.classList.contains("exp"));
-  const cs=getComputedStyle(card),A=$("app").style;for(const k of["--g","--i"])A.setProperty(k,cs.getPropertyValue(k));for(const e of[t,$("nav")])e.style.color=cs.getPropertyValue("--i");document.querySelector('meta[name="theme-color"]').content=cs.getPropertyValue("--g").trim()}
+  const cs=getComputedStyle(card),A=$("app").style;for(const k of["--g","--i"])A.setProperty(k,cs.getPropertyValue(k));for(const e of innerWidth<960?[t,$("nav")]:[t])e.style.color=cs.getPropertyValue("--i");document.querySelector('meta[name="theme-color"]').content=cs.getPropertyValue("--g").trim()}
 function collapse(card){const tb=card.querySelector(".tb");if(tb?.dataset.short!=null){tb.innerHTML=tb.dataset.short;delete tb.dataset.short}
   card.classList.remove("exp");card.onscroll=null;if($("prog"))$("prog").style.transform="scaleX(0)";const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.innerHTML=readLabel(it,card.dataset.en);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
 document.addEventListener("click",e=>{
