@@ -1709,6 +1709,176 @@
    "name": "magerdev1",
    "id": "UCT9Ssh2oWULBSlBeAln7hgA",
    "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "Артемий Миллер про Вайб-кодинг",
+   "id": "UCbebZGDxm5IYqNTlqHF1ODQ",
+   "topic": "ai",
+   "lang": "ru"
+  },
+  {
+   "name": "Бегущий вайбкодер",
+   "id": "UCNdlVAveAY1IUBgIx8skukQ",
+   "topic": "ai",
+   "lang": "ru"
+  },
+  {
+   "name": "Павел Думбрао | AI и Вайбкодинг",
+   "id": "UCfuH87_TOTVm45aW7JBur4w",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "SkillBamboo",
+   "id": "UCdL49Gbm8HGggRcIx72stHQ",
+   "topic": "ai",
+   "lang": "ru"
+  },
+  {
+   "name": "Александр Соколовский",
+   "id": "UCaR6XjSJJsLbKN3n6VYsGKw",
+   "topic": "startup",
+   "lang": "ru"
+  },
+  {
+   "name": "Хауди Хо™ - Просто о мире IT!",
+   "id": "UC7f5bVxWsm3jlZIPDzOMcAg",
+   "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "Артём Шумейко",
+   "id": "UC5C088kVlcF5ras7cBbdWxw",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Vlad Mishustin",
+   "id": "UCYqzL7JJjpvSL8P0GxsuBLQ",
+   "topic": "startup",
+   "lang": "ru"
+  },
+  {
+   "name": "Maxim Skorohod",
+   "id": "UC3T5rqEkIJRpNpcSprALAGA",
+   "topic": "ai",
+   "lang": "ru"
+  },
+  {
+   "name": "Yugo",
+   "id": "UC2MY99L4GhHzXnObbLi3IXQ",
+   "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "Honey Montana",
+   "id": "UCzP3WZ0CNBr0ePiNXsDq4bA",
+   "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "yarik.",
+   "id": "UCiUoo7D4IQLVcVFB4Vcn9ww",
+   "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "Роман Сакутин",
+   "id": "UCUEQBzSZx65-FcVwce8HYNQ",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Владилен Минин",
+   "id": "UCg8ss4xW9jASrqWGP30jXiw",
+   "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "моно",
+   "id": "UCLWdvEz2jkL3zFy4JBlAOEQ",
+   "topic": "gaming",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "Артём Воронков",
+   "id": "UC2LB3ZK1NuQFoP2TxTYTq9A",
+   "topic": "ai",
+   "lang": "ru"
+  },
+  {
+   "name": "Миша Ларченко",
+   "id": "UC7vgoI5o3Eik81K6nwd1_eQ",
+   "topic": "code",
+   "lang": "ru",
+   "priority": true
+  },
+  {
+   "name": "Podlodka",
+   "id": "UCOei1E1Vqq10S913OEqTWGw",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Мастридер",
+   "id": "UCSRuVT_oxnVFXpouzKYXo4g",
+   "topic": "startup",
+   "lang": "ru"
+  },
+  {
+   "name": "it father.",
+   "id": "UCUVtoxt0x7bVXOni0GkaNMg",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Павел Беляев",
+   "id": "UCFKt6WyuvaIchtOHROJSrtg",
+   "topic": "tech",
+   "lang": "ru"
+  },
+  {
+   "name": "Timur Shemsedinov",
+   "id": "UChSGI2R2kRMjzXJuYqHWQZg",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Код мотивации",
+   "id": "UCBfEILfIllTcDuWTKbjZzig",
+   "topic": "psy",
+   "lang": "ru"
+  },
+  {
+   "name": "Вообще-то, Денис!",
+   "id": "UCNuN1npuinHSPmJeDfPX0sQ",
+   "topic": "tech",
+   "lang": "ru"
+  },
+  {
+   "name": "Kita Xoxlov",
+   "id": "UCwvkvrn6_ipt9doSxGsCXFw",
+   "topic": "code",
+   "lang": "ru"
+  },
+  {
+   "name": "Максим Арокен",
+   "id": "UCXqBsOh-QPqSgRJctCzNoXQ",
+   "topic": "earn",
+   "lang": "ru"
+  },
+  {
+   "name": "Иннокентий Фефилов",
+   "id": "UCXf9eNSBGkc1RN6nx5GPSvg",
+   "topic": "startup",
    "lang": "ru"
   }
  ],

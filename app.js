@@ -110,8 +110,9 @@ function simAuthor(ch){
 }
 let sPos=new Map();
 function arrange(list){
+  // add: когда карточка попала в ленту (старый, но только что добавленный ролик идёт вместе со свежими)
   const day=t=>Math.floor((t||0)/864e5);
-  list.sort((a,b)=>(seen.has(a.id)-seen.has(b.id))||(day(b.ts)-day(a.ts))||(score(b)-score(a))||((b.ts||0)-(a.ts||0)));
+  list.sort((a,b)=>(seen.has(a.id)-seen.has(b.id))||(day(b.add||b.ts)-day(a.add||a.ts))||(score(b)-score(a))||((b.ts||0)-(a.ts||0)));
   const out=[],used=new Set();
   const ids=new Set(list.map(x=>x.id));
   for(const it of list){if(used.has(it.id)||(it.related&&ids.has(it.related)&&!used.has(it.related)))continue;
@@ -249,7 +250,7 @@ function cardHTML(it){
     :tb(it,vocab);
   const d=nextDesign();
   return `<article class="card d${d}" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k};--a:${T.a||"#ff6f59"}">
-  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:`${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div>`}</div>
+  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:`${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div>`}</div>
   <div class="txt"><div class="meta">${meta}</div><h2 ${it.kind==="quiz"?"":'data-a="open"'}>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
 }
 function endHTML(){
@@ -610,6 +611,9 @@ async function loadFeed(manual){
     const r=await fetch("feed.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
     const items=(d.items||[]).filter(x=>x&&x.id&&x.title&&x.topic&&x.translated!==false);
     const before=new Set(ALL.map(x=>x.id)),fresh=items.filter(x=>!before.has(x.id)).length;
+    // статьи, которые переписали заново (rev), один раз возвращаем в ленту, даже если старая версия прочитана
+    const rv=LS.get("sf.rev",0),nr=+d.rev||0;
+    if(nr>rv){for(const it of items)if((+it.rev||0)>rv)seen.delete(it.id);LS.set("sf.seen",[...seen].slice(-6000));LS.set("sf.rev",nr)}
     ALL=items;chTags=null;simCache.clear();updated=d.updated||"";
     if(!before.size||manual){chips();render();if(manual)toast(fresh?`Новых карточек: ${fresh}`:"Пока ничего нового")}
     else if(fresh){order=buildOrder().filter(x=>!document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`));shown=0;toast(`Свежее: ${fresh} новых карточек`)}
