@@ -204,14 +204,12 @@ function enText(it){
   if(Array.isArray(it.pairs)&&it.pairs.length)return `<p class="en">${it.pairs.map(([en,ru])=>`<span class="sn" data-ru="${esc(ru)}">${words(en)}</span>`).join(" ")}</p>`;
   return `<p class="en">${words(it.en)}</p>`;
 }
-/* текст карточки: всё, что влезает на экран, снизу плавно гаснет; нажатие открывает статью целиком */
-const tb=(it,vocab)=>`<div class="tb" data-a="open"><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}${vocab}</div><button class="act more" data-a="open">${readLabel(it)}</button>`;
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* разный дизайн текстовых карточек: соседние никогда не совпадают */
 /* фон, цвет текста на нём, поддержка, акцент */
 const PALETTES=[["#2350e0","#ffffff","#a9c4ff","#ffd23f"],["#cbe558","#14210a","#4f7a1c","#ff6a3d"],["#5b35d5","#ffffff","#c3b0ff","#ff8fb0"],["#ffcb2e","#231700","#e08a00","#2350e0"],["#12785f","#ffffff","#8fe0c4","#ffcb2e"],["#ff7352","#240600","#ffc9b3","#1c3fbf"]];
 let paletteNo=0;
-const readLabel=it=>it.long?"Читать · "+(+it.long||2)+" мин":"Читать";
+const readLabel=(it,en)=>en?"Читать":it.long?"Читать · "+(+it.long||2)+" мин":"Читать";
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
   const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
@@ -235,29 +233,17 @@ function cardHTML(it){
     <div class="dsc" hidden><div class="sh-in"><button class="ib sh-x" data-a="undesc" aria-label="Закрыть">${ICON.x}</button>
     <div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
   }
-  if(it.kind==="book"&&it.book_title){
-    return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-    <div class="art bookart">${art(it)}<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b>${it.year?`<span>${esc(it.year)}</span>`:""}</div><div class="kind">Книга</div></div>
-    <div class="txt"><div class="meta">${meta}</div><h2 data-a="open">${esc(it.title)}</h2>${tb(it,"")}${actions(it,T)}</div></article>`;
-  }
-  if(filter==="english"&&it.en&&it.kind!=="video"){
-    return `<article class="card" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-    <div class="art">${art(it)}<div class="big hk">${esc(it.hook||T.n)}</div><div class="kind">На английском</div></div>
-    <div class="txt"><div class="meta">${meta}</div><div class="lang-en"><h2>${esc(it.en_title||it.title)}</h2>${enText(it)}<p class="meta">Нажми на предложение, чтобы увидеть перевод. Подсвеченные слова переводятся по нажатию.</p></div>
-    <div class="lang-ru" hidden><h2>${esc(it.title)}</h2><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}</div>
-    <div class="acts"><button class="act" data-a="tr">Перевод на русский</button></div>${actions(it,T)}</div></article>`;
-  }
-  const body=it.kind==="quiz"&&Array.isArray(it.options)
-    ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
-    :tb(it,vocab);
+  const quiz=it.kind==="quiz"&&Array.isArray(it.options),en=filter==="english"&&!!it.en&&!quiz,book=it.kind==="book"&&it.book_title;
   const n=paletteNo++,[g,i,s2,a2]=PALETTES[n%PALETTES.length],mark=isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
-  const quiz=it.kind==="quiz",ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
-  return `<article class="card story${n%2?" alt":""}${quiz?" quizc":""}" data-id="${esc(it.id)}" style="--g:${g};--i:${i};--s:${s2};--a:${a2};--c:${T.c};--k:${T.k}">
-  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:window.topicPic(it.topic)}</div>
+  const ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
+  return `<article class="card story${n%2&&!quiz?" alt":""}${quiz?" quizc":""}${(it.hook||"").length>58?" longh":""}" data-id="${esc(it.id)}"${en?' data-en="1"':""} style="--g:${g};--i:${i};--s:${s2};--a:${a2};--c:${T.c};--k:${T.k}">
+  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:window.topicPic(it.topic)}</div>
   <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${mark||esc(KIND[it.kind]||"")}</span><span>${fmtDate(it.date)}</span></div>
-  ${it.hook?`<p class="hk2">${esc(it.hook)}</p>`:""}<h2 ${quiz?"":'data-a="open"'}>${esc(it.title)}</h2></div>
-  ${quiz?body:`<div class="tb" data-a="open"><p>${esc(it.body)}</p>${vocab}</div>`}
-  <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}</div></div></article>`;
+  ${it.hook?`<p class="hk2">${esc(it.hook)}</p>`:""}<h2 ${quiz?"":'data-a="open"'}>${esc(en?it.en_title||it.title:it.title)}</h2></div>
+  ${quiz?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
+  :en?`<div class="tb"><button class="act" data-a="tr">Перевод на русский</button><div class="lang-en">${enText(it)}<p class="meta">Нажми на предложение, чтобы увидеть перевод. Подчёркнутые слова переводятся по нажатию.</p></div><div class="lang-ru" hidden><p><b>${esc(it.title)}</b></p><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}</div>${vocab}</div>`
+  :`<div class="tb"></div>`}
+  <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}</div></div></article>`;
 }
 function endHTML(){
   if(filter==="search"){const n=order.length;
@@ -276,6 +262,8 @@ function render(){
   order=buildOrder();byId=new Map(ALL.map(x=>[x.id,x]));shown=0;
   $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
 }
+/* последний экран: вернуть обычную верхнюю панель */
+const endIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){if(activeCard?.classList.contains("exp"))collapse(activeCard);topMode(e.target)}},{threshold:.6});
 /* бесконечная лента без повторов: когда в своих темах всё просмотрено, добираем непросмотренное из соседних тем.
    Уже прочитанное не повторяем. Новое приходит раз в день. */
 function refill(){
@@ -290,6 +278,7 @@ function more(){
   if(shown>=order.length&&filter!=="saved"&&filter!=="search")refill();
   const chunk=order.slice(shown,shown+PAGE);shown+=chunk.length;
   end.insertAdjacentHTML("beforebegin",chunk.map(cardHTML).join(""));
+  endIO.observe(end);
   document.querySelectorAll("#feed .card[data-id]:not([data-o])").forEach(c=>{c.dataset.o=1;io.observe(c)});
 }
 function chips(){
@@ -408,8 +397,7 @@ $("feed").addEventListener("click",e=>{
   const w=e.target.closest(".gw,.sn");
   if(w){const card=w.closest(".card");card.querySelectorAll(".tip").forEach(x=>x.remove());
     const tip=document.createElement("span");tip.className="tip";tip.textContent=w.dataset.ru;w.after(tip);return}
-  const fd=e.target.closest('[data-a="fold"]');if(fd){collapse(fd.closest(".card"));return}
-  if(e.target.closest(".card.exp .tb"))return;
+  if(e.target.closest(".card.exp .tb")&&!e.target.closest('[data-a="tr"]'))return;
   const op=e.target.closest('[data-a="open"]');if(op&&!e.target.closest("a,summary,.gw,.sn,[data-deeper]")){const it0=byId.get(op.closest(".card")?.dataset.id);if(it0){openReader(it0);return}}
   const b=e.target.closest("button");if(!b)return;
   const card=b.closest(".card"),it=byId.get(card?.dataset.id),a=b.dataset.a;
@@ -438,7 +426,7 @@ $("feed").addEventListener("click",e=>{
   if(b.dataset.q!=null&&!card.dataset.done){
     card.dataset.done=1;const ok=+b.dataset.q===it.answer;
     card.querySelectorAll(".opt").forEach((o,i)=>{if(i===it.answer)o.classList.add("ok");else if(o===b)o.classList.add("bad")});
-    const qa=card.querySelector(".qa");qa.hidden=false;qa.textContent=(ok?"Верно! ":"Не совсем. ")+(it.more||"");
+    const qa=card.querySelector(".qa");qa.hidden=false;qa.textContent=(ok?"Верно! ":"Не совсем. ")+(it.more||"");card.scrollTo({top:card.scrollHeight,behavior:"smooth"});
     bump(it,.3);save();
   }
 });
@@ -447,21 +435,24 @@ $("feed").addEventListener("click",e=>{
 async function openReader(it){const card=[...document.querySelectorAll("#feed .card")].find(c=>c.dataset.id===it.id);if(!card)return;
   const tb=card.querySelector(".tb");if(!tb)return;
   if(card.classList.contains("exp")){collapse(card);return}
+  if(card.dataset.en){expand(card);return}
   let L=null;if(it.long){try{const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(r.ok)L=await r.json()}catch{}}
   if(!L)L={sections:[{p:[it.body,it.more].filter(Boolean)}],takeaways:(it.vocab||[]).map(v=>v.en+" — "+v.ru),sources:it.source_title?[it.source_title]:[],short:1};
   tb.dataset.short=tb.innerHTML;
   tb.innerHTML=`${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}${(L.sections||[]).map((x,n,all)=>`<section${n===all.length-1&&n?' class="fin"':""}>${x.h?`<h3>${esc(x.h)}</h3>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</section>`).join("")}
     ${L.takeaways?.length?`<div class="tk"><b>Главное</b><ul>${L.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
+    ${!L.short&&it.vocab?.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:""}
     ${L.sources?.length?`<p class="meta">Источник: ${L.sources.map(esc).join("; ")}</p>`:""}
     ${L.short?`<button class="act" data-deeper="${esc(it.id)}">${LS.get("sf.deeper",[]).includes(it.id)?"Подробная статья будет завтра":"Хочу подробную статью"}</button>`:""}
-    ${card.classList.contains("story")?"":`<button class="act more" data-a="fold">Свернуть ↑</button>`}`;
-  card.classList.add("exp");const m=card.querySelector(".act.more[data-a=open]");if(m)m.textContent="Свернуть ↑";
+`;
+  expand(card)}
+function expand(card){card.classList.add("exp");const m=card.querySelector(".act.more[data-a=open]");if(m)m.textContent="Свернуть ↑";
   card.scrollTop=0;card.querySelector(".txt").scrollTop=0;topMode(card)}
 /* верхняя панель подстраивается под цвет текстовой карточки, а во время чтения уходит */
 function topMode(card){const st=card.classList.contains("story"),t=document.querySelector(".top");t.classList.toggle("onstory",st);t.classList.toggle("away",st&&card.classList.contains("exp"));
   if(st){t.style.setProperty("--g",card.style.getPropertyValue("--g"));t.style.setProperty("--i",card.style.getPropertyValue("--i"))}}
 function collapse(card){const tb=card.querySelector(".tb");if(tb?.dataset.short!=null){tb.innerHTML=tb.dataset.short;delete tb.dataset.short}
-  card.classList.remove("exp");const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.textContent=readLabel(it);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
+  card.classList.remove("exp");const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.textContent=readLabel(it,card.dataset.en);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
 document.addEventListener("click",e=>{
   const dp=e.target.closest("[data-deeper]");if(dp){const id=dp.dataset.deeper,it=byId.get(id);if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
     const d=LS.get("sf.deeper",[]);if(!d.includes(id)){d.push(id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+id+" — "+(it?.title||""))}dp.textContent="Подробная статья будет завтра";toast("Напишу подробную статью к утру")}});
