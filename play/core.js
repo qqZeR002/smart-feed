@@ -75,6 +75,25 @@ const exhausted=id=>{S.sh["x-"+id]=Date.now();store()};
 /* банк пополняется каждый день: раз в сутки снова пробуем виды, где вопросы кончились */
 for(const k in S.sh)if(k.slice(0,2)==="x-"&&Date.now()-S.sh[k]>864e5)delete S.sh[k];
 
-window.PLAY={top,move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,byTopic,shown,exhausted,
+/* фигура плавно переезжает на новую клетку: el уже стоит на месте, pts это клетки пути */
+const glide=(el,pts)=>{if(!el||!el.animate||pts.length<2)return;const z=el.parentElement.getBoundingClientRect(),K=pts.map(c=>{const r=c.getBoundingClientRect();return{transform:`translate(${r.left-z.left}px,${r.top-z.top}px)`}});el.parentElement.style.zIndex=6;el.animate(K,{duration:190*(pts.length-1)+70,easing:pts.length>2?"ease-in-out":"cubic-bezier(.3,.7,.2,1)"}).onfinish=()=>{if(el.parentElement)el.parentElement.style.zIndex=""}};
+window.PLAY={glide,top,move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,byTopic,shown,exhausted,
   get:id=>G.find(g=>g.id===id),saved:id=>S.sv[id],save:(id,v)=>{S.sv[id]=v;store()}};
+})();
+
+/* ---------- звук и вибрация: короткие синтезированные звуки, ничего не загружаем ---------- */
+(()=>{
+let ac,sw;const on=()=>{try{return JSON.parse(localStorage.getItem("sf.fx"))??true}catch(e){return true}};
+const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==="suspended")ac.resume();return ac};
+/* тон: частота, длительность, громкость, задержка, форма, куда скользит */
+function tone(f,d,v=.12,t=0,w="sine",to){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=w;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.004);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.02)}
+function tick(v=.1,f=1800,d=.03,t=0){const a=ctx();if(!a)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type="bandpass";q.frequency.value=f;q.Q.value=1.1;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);s.start(a.currentTime+t)}
+/* Android вибрирует напрямую, iPhone отдаёт щелчок через системный переключатель */
+function buzz(p){try{if(navigator.vibrate){navigator.vibrate(p);return}if(!sw){sw=document.createElement("label");sw.style.cssText="position:fixed;left:-99px;opacity:0;pointer-events:none";sw.ariaHidden="true";sw.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(sw)}sw.click()}catch(e){}}
+const S={tap:()=>{tick(.09,2200,.02);buzz(6)},place:()=>{tone(210,.09,.16,0,"sine",130);tick(.12,900,.03);buzz(10)},slide:()=>tick(.07,700,.09),pick:()=>{tone(420,.05,.06,0,"sine",520);buzz(6)},
+ ok:()=>{tone(660,.12,.1);tone(990,.2,.09,.07);buzz([8,40,12])},bad:()=>{tone(180,.16,.13,0,"triangle",120);buzz([24,50,24])},pour:()=>{for(let i=0;i<7;i++)tone(300+i*55+Math.random()*40,.07,.045,i*.05)},
+ clear:n=>{const b=[523,587,659,784,880,1047][Math.min(5,n||0)];tone(b,.16,.1);tone(b*1.5,.26,.08,.06);tick(.1,3000,.06);buzz([10,30,16])},coin:n=>tone(440*Math.pow(1.122,n||0),.12,.09,0,"triangle"),
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.42,.09,i*.085,"triangle"));buzz([12,60,12,60,30])},lose:()=>{[392,330,262].forEach((f,i)=>tone(f,.34,.08,i*.13,"triangle"));buzz([30,60,30])}};
+const FX={};for(const k in S)FX[k]=(...a)=>{if(on())try{S[k](...a)}catch(e){}};
+window.FX=FX;PLAY.FX=FX;
 })();

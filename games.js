@@ -1,108 +1,83 @@
-/* Мини-игры для «Умной ленты». Работают и пальцем (iPhone), и мышкой/клавиатурой (Mac).
-   Каждая игра: {id, n (название), d (описание), t: "edu"|"fun", e (эмодзи), run(box, end)}.
-   run(box, end, ctx) рисует игру и вызывает end(текст результата, число для рекорда, {p: успех 0–1}); возвращает функцию остановки.
-   ctx.lv — уровень игрока в этой игре. Квизы и головоломки лежат в папке play/. */
+/* Быстрые игры: реакция, пары, память на порядок, цвет и слово, змейка, 2048, лампы. Работают пальцем, мышкой и клавиатурой.
+   run(box, end, ctx) рисует игру и вызывает end(итог, число для рекорда, {p: успех от 0 до 1}); возвращает функцию остановки. */
 (function(){
 "use strict";
-const rnd=n=>Math.floor(Math.random()*n);
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-function timerBar(box,sec,onEnd){
-  const bar=h("div","g-timer"),fill=h("i");bar.append(fill);box.append(bar);
-  const t0=performance.now();let raf;
-  const tick=()=>{const p=Math.min(1,(performance.now()-t0)/(sec*1000));fill.style.width=(100-p*100)+"%";if(p>=1){onEnd();return}raf=requestAnimationFrame(tick)};
-  raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf);
-}
-/* ---------- игры ---------- */
-const G=[
-{id:"react",t:"fun",e:"⚡",n:"Реакция",d:"Жди, пока экран станет зелёным, и сразу нажимай. Всего пять попыток.",
- run:(box,end,{lv})=>{const pad=h("button","g-pad","Нажми, чтобы начать");box.append(pad);let st="idle",t0=0,to=0,res=[],over=false;
-   const go=()=>{st="wait";pad.className="g-pad wait";pad.textContent="Жди зелёный…";to=setTimeout(()=>{st="now";t0=performance.now();pad.className="g-pad now";pad.textContent="ЖМИ!"},900+rnd(2200))};
-   pad.onpointerdown=()=>{if(over)return;if(st==="idle"||st==="res")return go();
-     if(st==="wait"){clearTimeout(to);st="res";pad.className="g-pad bad";pad.textContent="Рано! Нажми, чтобы повторить";return}
-     if(st==="now"){const ms=Math.round(performance.now()-t0);res.push(ms);st="res";pad.className="g-pad";
-       if(res.length>=5){over=true;const avg=Math.round(res.reduce((a,b)=>a+b)/res.length);return end(`Средняя реакция: ${avg} мс`,-avg,{p:avg<360-lv*20?1:avg<460-lv*20?.6:.2})}
-       pad.textContent=`${ms} мс. Попытка ${res.length} из 5. Нажми, чтобы продолжить`}};
-   return()=>{over=true;clearTimeout(to)}}},
-{id:"memory",t:"fun",e:"🧠",n:"Найди пары",d:"Запоминай, где лежат картинки, и открой все пары за наименьшее число ходов.",
- run:(box,end,{lv})=>{const pairs=Math.min(12,4+lv*2);const em=shuffle(["🚀","🧠","📚","🤖","💡","🎧","🌍","⚡","🔭","🧬","🎨","🍕","🚲","🎸"]).slice(0,pairs);const cards=shuffle([...em,...em]);
-   const head=h("div","g-head","Ходов: 0"),grid=h("div","g-grid4");box.append(head,grid);let open=[],moves=0,found=0,lock=false;
-   cards.forEach(c=>{const b=h("button","g-cell","");b.onclick=()=>{if(lock||b.classList.contains("on"))return;b.classList.add("on");b.textContent=c;open.push(b);
-     if(open.length===2){moves++;head.textContent=`Ходов: ${moves}`;const [x,y]=open;open=[];
-       if(x.textContent===y.textContent){found++;x.classList.add("ok");y.classList.add("ok");if(found===pairs)setTimeout(()=>end(`Все пары найдены, ходов: ${moves}`,pairs*10-moves,{p:moves<pairs*2?1:moves<pairs*2.8?.6:.2}),400)}
-       else{lock=true;setTimeout(()=>{x.classList.remove("on");y.classList.remove("on");x.textContent="";y.textContent="";lock=false},700)}}};grid.append(b)});
-   return()=>{}}},
-{id:"simon",t:"fun",e:"🎵",n:"Повтори за мной",d:"Цвета загораются по очереди. Запомни порядок и нажми их так же. С каждым разом цветов на один больше.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Смотри внимательно"),grid=h("div","g-grid2");box.append(head,grid);const cols=["#ff6f59","#ffd166","#7ee0c3","#9bb7ff"];
-   const btn=cols.map((c,i)=>{const b=h("button","g-simon");b.style.background=c;b.onclick=()=>press(i);grid.append(b);return b});
-   let seq=Array.from({length:Math.min(6,lv-1)},()=>rnd(4)),pos=0,input=false,over=false,tm=[];
-   const flash=(i,d)=>tm.push(setTimeout(()=>{btn[i].classList.add("lit");tm.push(setTimeout(()=>btn[i].classList.remove("lit"),300))},d));
-   const play=()=>{input=false;seq.push(rnd(4));head.textContent=`Уровень ${seq.length}`;seq.forEach((s,k)=>flash(s,500+k*550));tm.push(setTimeout(()=>{input=true;pos=0;head.textContent=`Уровень ${seq.length}. Теперь ты`},500+seq.length*550))};
-   const press=i=>{if(!input||over)return;btn[i].classList.add("lit");setTimeout(()=>btn[i].classList.remove("lit"),150);
-     if(i!==seq[pos]){over=true;return end(`Ты запомнил цветов подряд: ${seq.length-1}`,seq.length-1,{p:seq.length>lv+5?1:seq.length>lv+3?.6:.2})}pos++;if(pos===seq.length){input=false;setTimeout(play,600)}};
-   play();return()=>{over=true;tm.forEach(clearTimeout)}}},
-{id:"stroop",t:"fun",e:"🎨",n:"Цвет, а не слово",d:"Нажимай на цвет, которым написано слово, а не на то, что в нём сказано. Мозг будет сопротивляться 30 секунд.",
- run:(box,end,{lv})=>{const C=[["Красный","#ff5a4f"],["Синий","#5a8dff"],["Зелёный","#3fcf6a"],["Жёлтый","#ffd23f"]];let ok=0,over=false;
-   const head=h("div","g-head","Верно: 0"),word=h("div","g-word"),opts=h("div","g-opts g-two");box.append(head,word,opts);
-   const stop=timerBar(box,30,()=>{over=true;end(`Верно за 30 секунд: ${ok}`,ok,{p:ok>18+lv*2?1:ok>12+lv?.6:.2})});
-   const show=()=>{const w=C[rnd(4)],c=C[rnd(4)];word.textContent=w[0];word.style.color=c[1];opts.innerHTML="";
-     C.forEach(x=>{const b=h("button","g-opt",x[0]);b.onclick=()=>{if(over)return;if(x===c){ok++;head.textContent=`Верно: ${ok}`}else{box.classList.add("shake");setTimeout(()=>box.classList.remove("shake"),300)}show()};opts.append(b)})};
-   show();return()=>{over=true;stop()}}},
-{id:"aim",t:"fun",e:"🎯",n:"Лови кружки",d:"Кружок прыгает по экрану. Поймай его как можно больше раз за 20 секунд.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Поймано: 0"),field=h("div","g-field");box.append(head,field);let n=0,over=false;
-   const dot=h("button","g-dot");field.append(dot);
-   const move=()=>{const r=field.getBoundingClientRect(),s=Math.max(26,60-lv*3-n);dot.style.width=dot.style.height=s+"px";dot.style.left=rnd(Math.max(1,r.width-s))+"px";dot.style.top=rnd(Math.max(1,r.height-s))+"px"};
-   dot.onpointerdown=e=>{e.preventDefault();if(over)return;n++;head.textContent=`Поймано: ${n}`;move()};
-   const stop=timerBar(box,20,()=>{over=true;end(`Поймано кружков: ${n}`,n,{p:n>22+lv?1:n>15?.6:.2})});requestAnimationFrame(move);return()=>{over=true;stop()}}},
-{id:"snake",t:"fun",e:"🐍",n:"Змейка",d:"Веди пальцем туда, куда должна повернуть змейка, или нажимай стрелки. Собирай яблоки и не врезайся в стены и в свой хвост.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Яблок: 0"),cv=h("canvas","g-canvas");box.append(head,cv);const N=16;
-   const size=Math.min(box.clientWidth||320,420);cv.width=cv.height=size*2;cv.style.width=cv.style.height=size+"px";const ctx=cv.getContext("2d"),s=cv.width/N;
-   let sn=[[8,8],[7,8],[6,8]],dir=[1,0],nd=[1,0],food=[12,8],sc=0,over=false;
-   const place=()=>{do food=[rnd(N),rnd(N)];while(sn.some(p=>p[0]===food[0]&&p[1]===food[1]))};
-   const turn=(x,y)=>{if(x===-dir[0]&&y===-dir[1])return;nd=[x,y]};
-   const key=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();turn(...m)}};
-   let sx,sy;cv.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-   cv.addEventListener("touchmove",e=>{e.preventDefault();const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(Math.abs(dx)+Math.abs(dy)<24)return;
-     Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy));sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:false});
-   document.addEventListener("keydown",key);
-   const iv=setInterval(()=>{if(over)return;dir=nd;const hd=[sn[0][0]+dir[0],sn[0][1]+dir[1]];
-     if(hd[0]<0||hd[1]<0||hd[0]>=N||hd[1]>=N||sn.some(p=>p[0]===hd[0]&&p[1]===hd[1])){over=true;return end(`Яблок собрано: ${sc}`,sc,{p:sc>9+lv?1:sc>4?.6:.2})}
-     sn.unshift(hd);if(hd[0]===food[0]&&hd[1]===food[1]){sc++;head.textContent=`Яблок: ${sc}`;place()}else sn.pop();
-     ctx.fillStyle="#0b2a24";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#ff6f59";ctx.beginPath();ctx.arc(food[0]*s+s/2,food[1]*s+s/2,s*.4,0,7);ctx.fill();
-     sn.forEach((p,k)=>{ctx.fillStyle=k?"#9fe870":"#e6f5c8";ctx.fillRect(p[0]*s+1,p[1]*s+1,s-2,s-2)})},Math.max(75,165-lv*10));
-   return()=>{over=true;clearInterval(iv);document.removeEventListener("keydown",key)}}},
-{id:"2048",t:"fun",e:"🔢",n:"2048",d:"Проводи пальцем в любую сторону: все плитки сдвинутся, а одинаковые сложатся. Собери плитку 2048.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Счёт: 0"),grid=h("div","g-grid4 g2048");box.append(head,grid);let g=Array(16).fill(0),sc=0,over=false;
-   const cells=g.map(()=>{const c=h("div","g-tile");grid.append(c);return c});
-   const add=()=>{const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)g[e[rnd(e.length)]]=Math.random()<.9?2:4};
-   const draw=()=>{g.forEach((v,i)=>{cells[i].textContent=v||"";cells[i].dataset.v=Math.min(v,2048)});head.textContent=`Счёт: ${sc}`};
-   const line=a=>{a=a.filter(Boolean);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;sc+=a[i];a.splice(i+1,1)}while(a.length<4)a.push(0);return a};
-   const mv=d=>{if(over)return;const old=g.join();for(let k=0;k<4;k++){const idx=[0,1,2,3].map(j=>d==="L"?k*4+j:d==="R"?k*4+3-j:d==="U"?j*4+k:(3-j)*4+k);
-       const r=line(idx.map(i=>g[i]));idx.forEach((i,j)=>g[i]=r[j])}
-     if(g.join()!==old){add();draw()}
-     const can=g.includes(0)||g.some((v,i)=>(i%4<3&&v===g[i+1])||(i<12&&v===g[i+4]));if(!can){over=true;end(`Счёт: ${sc}, лучшая плитка ${Math.max(...g)}`,sc,{p:sc>800+lv*900?1:sc>400+lv*400?.6:.2})}};
-   const key=e=>{const m={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"}[e.key];if(m){e.preventDefault();mv(m)}};document.addEventListener("keydown",key);
-   let sx,sy;grid.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-   grid.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
-   grid.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?"R":"L"):(dy>0?"D":"U"))});
-   add();add();draw();return()=>{over=true;document.removeEventListener("keydown",key)}}},
-{id:"lights",t:"fun",e:"💡",n:"Выключи свет",d:"Нажатие переключает лампу и её соседей сверху, снизу, слева и справа. Погаси все лампы за наименьшее число ходов.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Ходов: 0"),grid=h("div","g-grid4 g-lights");box.append(head,grid);const g=Array(16).fill(false);let mv=0,over=false;
-   const tog=i=>[i,i%4?i-1:-1,i%4<3?i+1:-1,i-4,i+4].forEach(j=>{if(j>=0&&j<16)g[j]=!g[j]});
-   for(let k=0;k<2+lv;k++)tog(rnd(16));if(!g.some(Boolean))tog(5);
-   const cells=g.map((_,i)=>{const c=h("button","g-cell");c.onclick=()=>{if(over)return;tog(i);mv++;draw();if(!g.some(Boolean)){over=true;setTimeout(()=>end(`Свет погашен, ходов: ${mv}`,null,{p:mv<=4+lv*2?1:.6}),300)}};grid.append(c);return c});
-   const draw=()=>{g.forEach((v,i)=>cells[i].classList.toggle("lit",v));head.textContent=`Ходов: ${mv}`};draw();return()=>{over=true}}},
+const {rnd,shuffle,h,btn,FX}=PLAY;
+const hud=(...a)=>{const e=h("div","hud"),o={};a.forEach(([k,n,v])=>{const d=h("div"),b=h("b","",v);d.append(b,h("span","",n));e.append(d);o[k]=b});return[e,o]};
+const timer=(box,sec,fin)=>{const bar=h("div","g-timer"),f=h("i");bar.append(f);box.append(bar);let left=sec*1000,t=performance.now(),raf;const tick=n=>{if(!document.hidden)left-=Math.min(100,n-t);t=n;f.style.width=Math.max(0,left/sec/10)+"%";if(left<=0)return fin();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);return{stop:()=>cancelAnimationFrame(raf),add:s=>left=Math.min(sec*1000,left+s*1000)}};
+/* направление: провести пальцем или нажать стрелку */
+const swipes=(el,on)=>{let x,y,live;const k=e=>{const m={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R",w:"U",s:"D",a:"L",d:"R"}[e.key];if(m){e.preventDefault();on(m)}};
+  const dn=e=>{x=e.clientX;y=e.clientY;live=1},mv=e=>{if(!live)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;on(Math.abs(dx)>Math.abs(dy)?dx>0?"R":"L":dy>0?"D":"U");if(el.dataset.go){x=e.clientX;y=e.clientY}else live=0},up=()=>live=0;
+  el.style.touchAction="none";el.addEventListener("pointerdown",dn);addEventListener("pointermove",mv);addEventListener("pointerup",up);document.addEventListener("keydown",k);return()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);document.removeEventListener("keydown",k)}};
+PLAY.hud=hud;PLAY.swipes=swipes;PLAY.timer=timer;
 
-{id:"whack",t:"fun",e:"🔨",n:"Бей крота",d:"За 20 секунд поймай как можно больше зверьков: каждый даёт одно очко. Бомбы не трогай, они отнимают три очка.",
- run:(box,end,{lv})=>{const head=h("div","g-head","Очки: 0"),grid=h("div","g-grid3");box.append(head,grid);let sc=0,over=false,tm;
-   const holes=Array.from({length:9},()=>{const c=h("button","g-cell big","");c.onclick=()=>{if(over||!c.dataset.v)return;
-     if(c.dataset.v==="m"){sc++;c.textContent="💥"}else{sc=Math.max(0,sc-3);c.textContent="💣";box.classList.add("shake");setTimeout(()=>box.classList.remove("shake"),300)}
-     c.dataset.v="";head.textContent=`Очки: ${sc}`};grid.append(c);return c});
-   const tick=()=>{holes.forEach(c=>{c.textContent="";c.dataset.v=""});const k=rnd(9);holes[k].dataset.v=Math.random()<.18?"b":"m";holes[k].textContent=holes[k].dataset.v==="m"?"🐹":"💣";
-     tm=setTimeout(tick,Math.max(330,980-lv*50-sc*12))};tick();
-   const stop=timerBar(box,20,()=>{over=true;clearTimeout(tm);end(`Очки: ${sc}`,sc,{p:sc>16?1:sc>9?.6:.2})});return()=>{over=true;clearTimeout(tm);stop()}}},
+/* знаки из простых форм: собственный набор вместо смайликов */
+const C=["#f0a23c","#5a8df0","#e4604f","#36a877","#a474e0","#e078ad"],w=(c,s)=>s.replaceAll("@",c).replaceAll("~","currentColor");
+const SY=['<circle cx="20" cy="20" r="17" fill="@"/><path d="M20 3a17 17 0 0 0 0 34z" fill="~"/>','<path d="M3 37V3a34 34 0 0 1 34 34z" fill="@"/><circle cx="29" cy="11" r="7" fill="~"/>','<path d="M20 3l17 34H3z" fill="@"/><path d="M20 21l8 16H12z" fill="~"/>','<rect x="4" y="4" width="32" height="32" rx="6" fill="@"/><circle cx="20" cy="20" r="9" fill="~"/>','<circle cx="12" cy="12" r="9" fill="@"/><circle cx="28" cy="12" r="9" fill="~"/><circle cx="12" cy="28" r="9" fill="~"/><circle cx="28" cy="28" r="9" fill="@"/>','<path d="M20 2l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="@"/><circle cx="20" cy="20" r="4.5" fill="~"/>','<path d="M3 20a17 17 0 0 1 34 0z" fill="@"/><path d="M8 24h24l-4 12H12z" fill="~"/>','<path d="M3 3h16v16H3zM21 21h16v16H21z" fill="@"/><path d="M21 3h16v16zM3 21h16v16z" fill="~"/>','<circle cx="20" cy="20" r="14" fill="none" stroke="@" stroke-width="7"/><circle cx="20" cy="20" r="5" fill="~"/>','<path d="M20 38C6 26 4 18 8 11c4-6 10-4 12 1 2-5 8-7 12-1 4 7 2 15-12 27z" fill="@"/><path d="M20 38C6 26 4 18 8 11c4-6 10-4 12 1z" fill="~"/>','<path d="M4 30c8-14 24-14 32 0" stroke="@" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M12 32c4-7 12-7 16 0" stroke="~" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="20" cy="9" r="5" fill="@"/>','<path d="M20 2l16 9v18l-16 9-16-9V11z" fill="@"/><path d="M20 20l16-9v18l-16 9z" fill="~"/>','<path d="M27 4a17 17 0 1 0 9 24A14 14 0 0 1 27 4z" fill="@"/><circle cx="31" cy="13" r="4" fill="~"/>','<path d="M4 12h32M4 28h32" stroke="@" stroke-width="8" stroke-linecap="round"/><circle cx="13" cy="12" r="7" fill="~"/><circle cx="27" cy="28" r="7" fill="~"/>','<path d="M20 20c0-12 6-17 17-17 0 11-5 17-17 17zM20 20c0 12-6 17-17 17 0-11 5-17 17-17z" fill="@"/><path d="M20 20C8 20 3 14 3 3c11 0 17 5 17 17zM20 20c12 0 17 6 17 17-11 0-17-5-17-17z" fill="~"/>','<path d="M8 38V20a12 12 0 0 1 24 0v18z" fill="@"/><path d="M15 38V26a5 5 0 0 1 10 0v12z" fill="~"/>'];
+PLAY.sym=(i,c=i)=>`<svg viewBox="0 0 40 40" aria-hidden="true">${w(C[c%6],SY[i%16])}</svg>`;PLAY.symN=16;
+
+const G=[
+{id:"react",t:"fun",n:"Реакция",d:"Жди вспышку и нажимай сразу. Пять попыток, счёт на миллисекунды.",how:"Нажми на поле и жди. Как только оно вспыхнет, нажми снова как можно быстрее. Если нажать раньше вспышки, попытка не засчитается. Всего пять попыток, в итог идёт среднее время.",
+ run:(box,end,{lv})=>{const [hd,o]=hud(["n","попытка","1 из 5"],["b","лучшая","–"]),pad=h("button","rx");pad.dataset.hush=1;box.append(hd,pad);let st="idle",t0=0,to=0,res=[],over=false;const say=(c,a,b)=>{pad.className="rx "+c;pad.innerHTML="";pad.append(h("b","",a),h("span","",b||""))};
+   const go=()=>{st="wait";say("wait","Жди","Нажмёшь раньше времени, попытка сгорит");to=setTimeout(()=>{st="now";say("now","Сейчас!");requestAnimationFrame(()=>t0=performance.now())},1000+rnd(2600))};say("","Готов?","Нажми, чтобы начать");
+   pad.onpointerdown=()=>{if(over)return;if(st==="idle"||st==="res")return go();if(st==="wait"){clearTimeout(to);st="res";FX.bad();return say("bad","Рано","Нажми, чтобы повторить")}
+     const ms=Math.max(1,Math.round(performance.now()-t0));res.push(ms);st="res";FX.ok();o.b.textContent=Math.min(...res)+" мс";
+     if(res.length>4){over=true;const a=Math.round(res.reduce((x,y)=>x+y)/5);return end(`В среднем ${a} мс`,-a,{p:a<360-lv*18?1:a<460-lv*18?.6:.2,text:a<230?"Быстрее большинства людей: обычно выходит 250–300 мс.":a<310?"Это обычная скорость взрослого человека, 250–300 мс.":"Обычно выходит 250–300 мс. Помогает расслабить руку и смотреть на всё поле сразу."})}
+     o.n.textContent=`${res.length+1} из 5`;say("",ms+" мс","Нажми, чтобы продолжить")};return()=>{over=true;clearTimeout(to)}}},
+{id:"memory",t:"fun",n:"Найди пары",d:"Запоминай, где какой знак, и открой все пары за наименьшее число ходов.",how:"Открывай по две карточки. Если знаки одинаковые, они остаются открытыми. Если разные, закроются снова. Запоминай, где что лежит: чем меньше ходов, тем выше уровень.",
+ run:(box,end,{lv})=>{const n=[6,8,10,10,12,12,15,15][Math.min(7,lv-1)],c=n<7?3:n<11?4:n<13?4:5,near=lv>3,[hd,o]=hud(["m","ходов","0"],["f","пар найдено",`0 из ${n}`]),gr=h("div","mem");gr.style.setProperty("--c",c);gr.style.setProperty("--r",(c/Math.ceil(n*2/c)).toFixed(2));
+   /* на высоких уровнях один знак встречается в двух цветах: запомнить труднее */
+   const base=shuffle([...Array(16).keys()]),set=near?base.slice(0,Math.ceil(n/2)).flatMap(i=>[[i,i],[i,i+2]]).slice(0,n):base.slice(0,n).map(i=>[i,i]);let open=[],mv=0,f=0,lock=false,over=false,tm;
+   shuffle([...set,...set]).forEach(s=>{const b=btn("mm","",()=>{if(over||lock||b.classList.contains("on"))return;b.classList.add("on");open.push([b,s]);if(open.length<2)return;mv++;o.m.textContent=mv;const [[x,p],[y,q]]=open;open=[];
+     if(p[0]===q[0]&&p[1]===q[1]){f++;o.f.textContent=`${f} из ${n}`;tm=setTimeout(()=>{x.classList.add("ok");y.classList.add("ok");FX.clear(f/n*5|0)},300);if(f===n){over=true;setTimeout(()=>end(`Все пары за ${mv} ходов`.replace(/(\d+) ходов/,(_,k)=>k+" "+PLAY.plural(+k,"ход","хода","ходов")),-mv,{p:mv<n*1.9?1:mv<n*2.6?.6:.2,text:`Пар было ${n}. Отличный результат: меньше ${Math.ceil(n*1.9)} ходов.`}),900)}}
+     else{lock=true;tm=setTimeout(()=>{x.classList.remove("on");y.classList.remove("on");lock=false},850)}});b.setAttribute("aria-label","Карточка");b.innerHTML=`<i></i><i>${PLAY.sym(...s)}</i>`;gr.append(b)});
+   box.append(hd,gr);return()=>{over=true;clearTimeout(tm)}}},
+{id:"simon",t:"fun",n:"Повтори мелодию",d:"Доли загораются и звучат по порядку. Повтори, и мелодия станет длиннее.",how:"Смотри и слушай: доли круга загораются по очереди, у каждой своя нота. Потом нажми их в том же порядке. После каждого круга добавляется ещё одна нота, а темп понемногу растёт.",
+ run:(box,end,{lv})=>{const col=["#ef6a6a","#f2c14e","#5a9bff","#4cc38a"],el=h("div","sim"),msg=h("p","p-msg","Смотри и слушай");el.dataset.hush=1;const D=["M96 94V8A88 88 0 0 0 8 94z","M104 94V8a88 88 0 0 1 88 86z","M104 106v86a88 88 0 0 0 88-86z","M96 106v86a88 88 0 0 1-88-86z"];el.innerHTML=`<svg viewBox="0 0 200 200">${D.map((d,i)=>`<path d="${d}" fill="${col[i]}" stroke="${col[i]}" stroke-width="8" stroke-linejoin="round"/>`).join("")}<circle cx="100" cy="100" r="40" fill="var(--g)"/></svg><b></b>`;
+   const P=[...el.querySelectorAll("path")],num=el.querySelector("b");box.append(el,msg);let seq=Array.from({length:Math.min(5,lv-1)},()=>rnd(4)),pos=0,inp=false,over=false,tm=[];const lit=(i,d=260)=>{P[i].classList.add("lit");FX.coin([0,4,7,12][i]);tm.push(setTimeout(()=>P[i].classList.remove("lit"),d))};
+   const play=()=>{inp=false;let k;do k=rnd(4);while(seq.length>1&&seq.at(-1)===k&&seq.at(-2)===k);seq.push(k);num.textContent=seq.length;msg.textContent="Смотри и слушай";const s=Math.max(270,600-seq.length*22-lv*12);seq.forEach((x,i)=>tm.push(setTimeout(()=>lit(x,s*.6),550+i*s)));tm.push(setTimeout(()=>{inp=true;pos=0;msg.textContent="Теперь ты"},550+seq.length*s))};
+   const press=i=>{if(!inp||over)return;if(i!==seq[pos]){over=true;FX.bad();P[seq[pos]].classList.add("lit");const n=seq.length-1;tm.push(setTimeout(()=>end(`${n} ${PLAY.plural(n,"нота","ноты","нот")} подряд`,n,{p:n>lv+5?1:n>lv+3?.6:.2,text:"Обычно люди запоминают порядок из семи. Помогает делить мелодию на тройки."}),700));return}lit(i,180);if(++pos===seq.length){inp=false;msg.textContent="Верно";tm.push(setTimeout(play,650))}};
+   P.forEach((p,i)=>p.onpointerdown=()=>press(i));const k=e=>{const i="1234".indexOf(e.key);if(i>=0)press(i)};document.addEventListener("keydown",k);play();return()=>{over=true;tm.forEach(clearTimeout);document.removeEventListener("keydown",k)}}},
+{id:"stroop",t:"fun",n:"Цвет, а не слово",d:"Слово говорит одно, цвет другое. Отвечай цветом: 40 секунд против своего же мозга.",how:"На экране слово с названием цвета, но написано оно другой краской. Нажми на кружок того цвета, которым слово написано. На высоких уровнях правило иногда меняется: если над словом написано «Смысл», отвечай по значению слова.",
+ run:(box,end,{lv})=>{const C=[["красный","#ff6b5e"],["синий","#5aa2ff"],["зелёный","#50cf93"],["жёлтый","#ffc94d"],["белый","#f4f6f8"],["розовый","#ff9ad0"]].slice(0,lv>4?6:4),[hd,o]=hud(["k","верно","0"],["s","подряд","0"]);let ok=0,row=0,best=0,bad=0,over=false,pl=-1;const rule=h("p","g-head","Цвет"),wd=h("div"),op=h("div","stb");op.dataset.hush=1;box.append(hd);const T=timer(box,40,()=>{over=true;end(`Верно: ${ok}`,ok,{p:ok>22+lv*2&&bad<ok/6?1:ok>13+lv?.6:.2,best,text:`Ошибок: ${bad}. Читать слово мозг привык сильнее, чем называть цвет, поэтому тормозишь. Это эффект Струпа.`})});box.append(rule,wd,op);
+   const show=()=>{const a=rnd(C.length),same=rnd(5)===0;let b;do b=rnd(C.length);while(same?b!==a:b===a);const mean=lv>2&&rnd(lv>5?2:4)===0;rule.textContent=mean?"Смысл":"Цвет";rule.style.color=mean?"var(--a)":"";wd.className="";void wd.offsetWidth;wd.className="stw";wd.textContent=C[a][0][0].toUpperCase()+C[a][0].slice(1);wd.style.color=C[b][1];pl=mean?a:b;op.innerHTML="";(lv>3?shuffle(C):C).forEach(c=>{const x=btn("","",()=>pick(C.indexOf(c)));x.setAttribute("aria-label",c[0]);const i=h("i");i.style.background=c[1];x.append(i);op.append(x)})};
+   const pick=i=>{if(over)return;if(i===pl){ok++;row++;best=Math.max(best,row);FX.coin(Math.min(12,row))}else{bad++;row=0;FX.bad();wd.style.animation="shake .3s";setTimeout(()=>wd.style.animation="",300);T.add(-2)}o.k.textContent=ok;o.s.textContent=row;show()};show();return()=>{over=true;T.stop()}}},
+{id:"snake",t:"fun",n:"Змейка",d:"Веди пальцем, куда повернуть. Чем длиннее змейка, тем быстрее она ползёт.",how:"Проведи пальцем по полю в сторону, куда змейка должна повернуть, или нажимай стрелки. Обычное яблоко даёт одно очко. Золотое даёт три, но быстро исчезает. Врезаться нельзя ни в стены, ни в свой хвост, а с третьего уровня ещё и в камни.",
+ run:(box,end,{lv})=>{const [hd,o]=hud(["s","очков","0"],["l","длина","3"]),cv=h("canvas","cvs");cv.dataset.go=1;box.append(hd,cv,h("p","p-msg","Проведи пальцем, чтобы начать"));const msg=box.lastChild,N=15,size=Math.min(box.clientWidth-28||340,innerHeight*.58,520),q=Math.min(3,devicePixelRatio||1);cv.width=cv.height=size*q;cv.style.width=cv.style.height=size+"px";const x=cv.getContext("2d"),s=size*q/N,cs=getComputedStyle(box),A=cs.getPropertyValue("--a").trim(),I=cs.getPropertyValue("--i").trim();
+   let sn=[[6,7],[5,7],[4,7]],old=sn.map(p=>p.slice()),dir=[1,0],qd=[],rock=[],food,gold=null,gt=0,sc=0,over=false,on=false,raf,last=0,acc=0,eat=0,dead=0,parts=[];
+   const free=()=>{let p,k=0;do p=[rnd(N),rnd(N)];while(k++<500&&(sn.some(a=>a[0]===p[0]&&a[1]===p[1])||rock.some(a=>a[0]===p[0]&&a[1]===p[1])||food&&p[0]===food[0]&&p[1]===food[1]));return p};
+   for(let i=0;i<(lv>2?Math.min(9,lv):0);i++){let p,k=0;do p=[1+rnd(N-2),1+rnd(N-2)];while(k++<99&&(p[1]===7||rock.some(a=>Math.abs(a[0]-p[0])+Math.abs(a[1]-p[1])<3)));rock.push(p)}food=free();
+   const D={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},off=swipes(cv,m=>{const v=D[m],l=qd.at(-1)||dir;if(!on){on=true;msg.textContent="";last=0}if(v[0]===-l[0]&&v[1]===-l[1]||v[0]===l[0]&&v[1]===l[1])return;if(qd.length<3){qd.push(v);FX.slide()}});
+   const step=()=>{old=sn.map(p=>p.slice());if(qd.length)dir=qd.shift();const hd=[sn[0][0]+dir[0],sn[0][1]+dir[1]],at=p=>p&&p[0]===hd[0]&&p[1]===hd[1];
+     if(hd[0]<0||hd[1]<0||hd[0]>=N||hd[1]>=N||rock.some(at)||sn.slice(0,-1).some(at)){over=true;dead=1;FX.bad();setTimeout(()=>end(`${sc} ${PLAY.plural(sc,"очко","очка","очков")}`,sc,{p:sc>14+lv*2?1:sc>6+lv?.6:.2,text:`Длина змейки: ${sn.length}.`}),750);return}
+     sn.unshift(hd);const g=at(gold),f=at(food);if(f||g){sc+=g?3:1;eat=1;FX.coin(Math.min(14,sc));for(let i=0;i<9;i++)parts.push([hd[0]+.5,hd[1]+.5,Math.cos(i*.7)*.09,Math.sin(i*.7)*.09,1,g?"#ffcf4d":"#ff6b5e"]);o.s.textContent=sc;if(g)gold=null;else{food=free();if(!gold&&rnd(4)===0){gold=free();gt=45}}}else{sn.pop()}o.l.textContent=sn.length;if(gold&&--gt<0)gold=null};
+   const line=(P,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();P.forEach((p,i)=>x[i?"lineTo":"moveTo"]((p[0]+.5)*s,(p[1]+.5)*s));x.stroke()};
+   const frame=t=>{raf=requestAnimationFrame(frame);const dt=last?Math.min(80,t-last):0;last=t;const T=Math.max(82,190-lv*7-sn.length*1.6);if(on&&!over&&!document.hidden){acc+=dt;if(acc>=T){acc-=T;if(acc>T)acc=0;step()}}const k=over||!on?over?0:1:Math.min(1,acc/T);
+     x.clearRect(0,0,cv.width,cv.height);x.globalAlpha=.05;x.fillStyle=I;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if((i+j)%2)x.fillRect(i*s,j*s,s,s);x.globalAlpha=1;x.lineCap=x.lineJoin="round";
+     rock.forEach(p=>{x.fillStyle="#0005";x.beginPath();x.roundRect((p[0]+.08)*s,(p[1]+.16)*s,s*.84,s*.84,s*.26);x.fill();x.fillStyle="#8a9a92";x.beginPath();x.roundRect((p[0]+.08)*s,(p[1]+.06)*s,s*.84,s*.8,s*.26);x.fill()});
+     const ball=(p,c,r)=>{x.fillStyle="#0004";x.beginPath();x.arc((p[0]+.5)*s,(p[1]+.62)*s,s*r,0,7);x.fill();x.fillStyle=c;x.beginPath();x.arc((p[0]+.5)*s,(p[1]+.5)*s,s*r,0,7);x.fill();x.fillStyle="#fff8";x.beginPath();x.arc((p[0]+.4)*s,(p[1]+.38)*s,s*r*.24,0,7);x.fill()};ball(food,"#ff6b5e",.34+Math.sin(t/260)*.025);if(gold)ball(gold,"#ffcf4d",(.3+Math.sin(t/120)*.05)*(gt<12&&gt%2?.6:1));
+     const lerp=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],P=on&&!over?[lerp(old[0],sn[0]),...sn.slice(1),...(sn.length===old.length?[lerp(old.at(-1),sn.at(-1))]:[])]:sn;x.save();x.translate(0,s*.13);line(P,s*.72,"#0004");x.restore();line(P,s*.72,dead?"#dd5147":A);x.globalAlpha=.28;line(P.slice(1),s*.2,"#fff");x.globalAlpha=1;
+     eat*=.86;const hp=P[0],[a,b]=dir;x.fillStyle=dead?"#dd5147":A;x.beginPath();x.arc((hp[0]+.5)*s,(hp[1]+.5)*s,s*(.42+eat*.14),0,7);x.fill();for(const e of[-1,1]){const ex=(hp[0]+.5+a*.12-b*e*.17)*s,ey=(hp[1]+.5+b*.12+a*e*.17)*s;x.fillStyle="#fff";x.beginPath();x.arc(ex,ey,s*.115,0,7);x.fill();x.fillStyle="#14181c";x.beginPath();x.arc(ex+a*s*.04,ey+b*s*.04,s*.06,0,7);x.fill()}
+     parts=parts.filter(p=>(p[4]-=.045)>0);parts.forEach(p=>{p[0]+=p[2];p[1]+=p[3];x.globalAlpha=p[4];x.fillStyle=p[5];x.beginPath();x.arc(p[0]*s,p[1]*s,s*.1*p[4]+1,0,7);x.fill()});x.globalAlpha=1};raf=requestAnimationFrame(frame);
+   return()=>{over=true;cancelAnimationFrame(raf);off()}}},
+{id:"2048",t:"fun",n:"2048",d:"Сдвигай плитки, складывай одинаковые и дойди до 2048.",how:"Проведи пальцем в любую сторону: все плитки сдвинутся до края. Две одинаковые плитки при встрече складываются в одну. Игра закончится, когда двигать станет нечего. Недоигранная партия сохраняется. Последний ход можно отменить три раза за партию.",
+ run:(box,end,ctx)=>{const {lv}=ctx,[hd,o]=hud(["s","счёт","0"],["m","лучшая плитка","2"]),gr=h("div","g2");for(let i=0;i<16;i++){const u=h("u");u.style.left=1.3+(i%4)*24.65+"%";u.style.top=1.3+(i/4|0)*24.65+"%";gr.append(u)}
+   let z=ctx.saved&&ctx.saved.g?ctx.saved:{g:Array(16).fill(0),sc:0,un:3},prev=null,over=false,T=Array(16).fill(null);const goal=[256,512,512,1024,1024,2048,2048,4096][Math.min(7,lv-1)];
+   const place=(b,i)=>b.style.transform=`translate(${6+(i%4)*113.3}%,${6+(i/4|0)*113.3}%)`,mk=(v,i,c)=>{const b=h("b",c),e=h("i","",v);const [bg,fg]=PLAY.c2048(v);e.style.background=bg;e.style.color=fg;if(v>999)e.style.fontSize=".68em";else if(v>99)e.style.fontSize=".84em";b.append(e);place(b,i);gr.append(b);return b};
+   const spawn=()=>{const e=z.g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!e.length)return;const i=e[rnd(e.length)];z.g[i]=rnd(10)?2:4;T[i]=mk(z.g[i],i,"nw")};const stat=()=>{o.s.textContent=z.sc;o.m.textContent=`${Math.max(...z.g)} из ${goal}`;ud.disabled=!prev||!z.un;ud.textContent=`Отменить ход (${z.un})`};
+   const redraw=()=>{gr.querySelectorAll("b").forEach(b=>b.remove());T=z.g.map((v,i)=>v?mk(v,i,""):null)};const fin=()=>{over=true;const m=Math.max(...z.g);setTimeout(()=>end(m>=goal?`Плитка ${m}!`:`Счёт ${z.sc}`,z.sc,{p:m>=goal?1:m>=goal/2?.6:.2,win:m>=goal/2,text:`Лучшая плитка: ${m}. Цель уровня: ${goal}.`}),800)};
+   const mv=d=>{if(over)return;const was=z.g.slice(),sc0=z.sc,N=Array(16).fill(0),TT=Array(16).fill(null);let moved=false,mg=0;for(let k=0;k<4;k++){const L=[0,1,2,3].map(j=>d==="L"?k*4+j:d==="R"?k*4+3-j:d==="U"?j*4+k:(3-j)*4+k);let w=0,lastI=-1;for(const i of L){const v=z.g[i];if(!v)continue;if(lastI>=0&&N[lastI]===v){const to=lastI,a=TT[to],b=T[i];N[to]=v*2;z.sc+=v*2;mg=Math.max(mg,v*2);place(b,to);const nb=mk(v*2,to,"mg");nb.style.visibility="hidden";TT[to]=nb;setTimeout(()=>{a.remove();b.remove();nb.style.visibility=""},115);lastI=-1;moved=true}else{const to=L[w++];N[to]=v;TT[to]=T[i];if(to!==i){place(T[i],to);moved=true}lastI=to}}}
+     if(!moved)return;prev={g:was,sc:sc0};z.g=N;T=TT;mg?FX.coin(Math.log2(mg)):FX.slide();spawn();stat();ctx.save(z);if(!z.g.includes(0)&&!z.g.some((v,i)=>(i%4<3&&v===z.g[i+1])||(i<12&&v===z.g[i+4])))fin();else if(mg>=goal&&!z.hit){z.hit=1;msg.textContent="Цель уровня взята! Можно забрать победу или играть дальше.";bar.prepend(btn("p-b main","Забрать победу",fin));FX.win()}};
+   const ud=btn("p-b","",()=>{if(!prev||!z.un||over)return;z.un--;z.g=prev.g;z.sc=prev.sc;prev=null;redraw();stat();ctx.save(z)}),msg=h("p","p-msg",`Цель уровня: плитка ${goal}.`),bar=h("div","p-bar");bar.append(ud);box.append(hd,gr,msg,bar);if(z.g.some(Boolean)){redraw();if(z.hit)bar.prepend(btn("p-b main","Забрать победу",fin))}else{spawn();spawn()}stat();const off=swipes(gr,mv);return()=>{over=true;off()}}},
+{id:"lights",t:"fun",n:"Погаси свет",d:"Каждое нажатие меняет лампу и её соседей. Погаси всё поле.",how:"Нажми на лампу: она и её соседи сверху, снизу, слева и справа переключатся. Нужно, чтобы не горела ни одна. Решение есть всегда, рядом показано, за сколько ходов его можно найти.",
+ run:(box,end,{lv})=>{const N=lv<2?3:lv<5?4:5,k=Math.min(N*N-3,2+lv),g=Array(N*N).fill(false),nb=i=>[i,i%N?i-1:-1,i%N<N-1?i+1:-1,i-N,i+N].filter(j=>j>=0&&j<N*N),tog=i=>nb(i).forEach(j=>g[j]=!g[j]);let sol,mv=0,over=false;
+   do{g.fill(false);sol=new Set(shuffle([...g.keys()]).slice(0,k));sol.forEach(tog)}while(!g.some(Boolean));const sig=g.slice(),[hd,o]=hud(["m","ходов","0"],["k","можно за",String(k)]),gr=h("div","lt");gr.style.setProperty("--n",N);
+   const cs=g.map((_,i)=>{const b=btn("","",()=>{if(over)return;tog(i);sol.has(i)?sol.delete(i):sol.add(i);mv++;draw();FX.pick();if(!g.some(Boolean)){over=true;setTimeout(()=>end(`Свет погашен за ${mv} ${PLAY.plural(mv,"ход","хода","ходов")}`,null,{win:true,p:hint?.5:mv<=k?1:mv<=k*2.5?.7:.5}),500)}});b.setAttribute("aria-label",`Лампа ${i+1}`);gr.append(b);return b});let hint=0;
+   const draw=()=>{g.forEach((v,i)=>cs[i].classList.toggle("lit",v));o.m.textContent=mv},bar=h("div","p-bar");bar.append(btn("p-b","Начать заново",()=>{if(over)return;g.splice(0,g.length,...sig);mv=0;draw();sol=null;re()}),btn("p-b","Подсказка",()=>{if(over||!sol.size)return;hint++;const i=[...sol][0];cs[i].style.boxShadow="0 0 0 4px var(--i)";setTimeout(()=>cs[i].style.boxShadow="",1200)}));const first=new Set(sol),re=()=>sol=new Set(first);box.append(hd,gr,bar);draw();return()=>{over=true}}}
 ];
-PLAY.add(...G.map(g=>({how:g.d,...g})));
+/* цвета плиток 2048: от светлой бумаги к раскалённому, потом к глубокому синему */
+PLAY.c2048=v=>({2:["#fffaf2","#5b3a26"],4:["#fbe6cb","#5b3a26"],8:["#f8c78f","#4a2a12"],16:["#f4a261","#3c1d08"],32:["#ec7f4e","#fff"],64:["#dd5a3c","#fff"],128:["#c23b4e","#fff"],256:["#96306f","#fff"],512:["#6a3596","#fff"],1024:["#433fae","#fff"],2048:["#1f5fbf","#fff"]})[v]||["#0f2744","#ffd66b"];
+PLAY.add(...G);
 
 /* рекорды быстрых игр */
 const LSK="sf.games";
