@@ -42,7 +42,7 @@ function genCase(lv){const n=lv<3?3:lv<6?4:5,two=lv>1,P=perms(n),W=shuffle(WHO).
 add({id:"detect",t:"logic",n:"Детектив",d:"Прочитай улики, заполни записную книжку и назови виновного.",
  how:"Все улики правдивы. Каждый подозреваемый был в своём месте, и у каждого свой предмет. Отмечай в таблице, что уже знаешь: первое нажатие ставит крестик, второе галочку. Галочка сама вычёркивает остальные клетки в строке и столбце. Использованную улику можно зачеркнуть нажатием. Когда всё сойдётся, обвини виновного: попытка одна.",
  run(box,end,ctx){const sv=ctx.saved,z=sv&&sv.Li?sv:fresh("detect",()=>{for(let i=0;i<160;i++){const c=genCase(ctx.lv);if(c)return c}return null},g=>g.cl.join()+g.last);if(!z)return end(null);const n=z.W.length,T=z.two?2:1,FX=PLAY.FX;z.m=z.m||Array(n*n*T).fill(0);z.x=z.x||[];ctx.save(z);let over=false;
-  const b=h("div","dt");b.append(h("p","dt-i",z.intro));
+  const b=h("div","dt");b.append(h("p","dt-i",z.intro+(z.two?" Все были в разных местах, и у каждого свой предмет.":" Все были в разных местах.")));
   /* записная книжка: строки это люди, столбцы это места и предметы */
   const g=h("div","dt-g");g.style.setProperty("--n",n*T);g.classList.toggle("two",T>1);g.append(h("i"));const at=(t,r,c)=>t*n*n+r*n+c,cell=[];
   for(let t=0;t<T;t++)(t?z.Oi:z.Li).forEach((k,c)=>{const e=h("div","dt-h"+(t&&!c?" sp":"")),[nm,d]=(t?TH:PL)[k];e.innerHTML=sg(`<path d="${d}"/>`);e.append(h("span","",nm));g.append(e)});
