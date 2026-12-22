@@ -1,0 +1,65 @@
+/* Мини-игры и квизы: общий движок.
+   Отвечает за три вещи: сложность (подстраивается под человека отдельно в каждом виде: получается, растёт, не получается, снижается),
+   отсутствие повторов (использованные вопросы, слова и поля помнит устройство) и сохранение недоигранного.
+   Игра: {id, t:"quiz"|"logic"|"fun", n, d, how, inline, run(box,end,ctx)}; вопросы лежат в bank/*.txt. */
+(function(){
+"use strict";
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const btn=(cls,txt,fn)=>{const b=h("button",cls,txt);b.type="button";b.onclick=fn;return b};
+const hash=s=>{let x=2166136261;for(const c of String(s)){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
+const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return m>10&&m<20?c:k===1?a:k>1&&k<5?b:c};
+
+/* ---------- состояние ---------- */
+const KEY="sf.play";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.k=S.k||{};S.sv=S.sv||{};S.sh=S.sh||{};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* w: сила игрока в этом виде игр (0 новичок). Новый вид начинаем не с нуля, а с учётом успехов в остальных */
+const skill=()=>{const a=Object.values(S.k).filter(k=>k.n>1).map(k=>k.w);return a.length>2?Math.min(3,a.reduce((x,y)=>x+y,0)/a.length*.6):0};
+const st=id=>S.k[id]=S.k[id]||{n:0,w:Math.round(skill()*10)/10,u:[]};
+const level=id=>1+Math.floor(st(id).w+1e-6);
+const move=(id,d)=>{const s=st(id);s.w=Math.max(0,Math.min(14,Math.round((s.w+d)*100)/100));store()};
+const usedSets={};
+const usedSet=id=>usedSets[id]=usedSets[id]||new Set(st(id).u);
+const isUsed=(id,x)=>usedSet(id).has(hash(x));
+const use=(id,x)=>{const k=hash(x),s=usedSet(id);if(s.has(k))return;s.add(k);st(id).u.push(k);store()};
+/* новое поле, которого этот человек ещё не видел */
+function fresh(id,make,sig){let g;for(let i=0;i<30;i++){g=make(i);if(g&&!isUsed(id,sig(g))){use(id,sig(g));return g}}return g}
+/* p от 0 до 1: насколько хорошо справился (угадывание наугад даёт 0). Цель: держать человека там, где трудно, но получается */
+function done(id,p){const s=st(id),old=level(id);s.n++;s.r=p>=.5?Math.max(1,(s.r||0)+1):p<.25?Math.min(-1,(s.r||0)-1):0;
+  let d=p>=.85?1:p>=.5?.5:p>=.25?0:-.6;if(s.r>2)d+=.4;if(s.r<-1)d-=.4;delete S.sv[id];move(id,d);return level(id)-old}
+/* долго не играл в этот вид: возвращаемся чуть мягче */
+const rest=id=>{const t=st(id).t;if(t&&Date.now()-t>12096e5)move(id,-.5);st(id).t=Date.now();store()};
+
+/* ---------- банки вопросов ---------- */
+const cache={};
+const text=f=>cache[f]=cache[f]||fetch("play/"+f).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(e=>{delete cache[f];throw e});
+const rows=async f=>(await text("bank/"+f+".txt")).split("\n").map(l=>l.trim()).filter(l=>l&&l[0]!=="#");
+let geoP;const geo=()=>geoP=geoP||Promise.all([text("geo.json"),rows("countries")]).then(([g,r])=>{const G=JSON.parse(g),L=[];let part="";
+  for(const l of r){if(l[0]==="="){part=l.slice(1);continue}const [c,n,cap,d]=l.split("|");L.push({c,n,cap,d:+d,part,...(G[c]||{})})}return L}).catch(e=>{geoP=null;throw e});
+/* n заданий, которых ещё не было, вокруг уровня игрока: начинаем чуть проще, заканчиваем чуть сложнее */
+const target=id=>Math.min(4.6,1.3+st(id).w*.42);
+function pick(id,items,n,key,d=x=>x.d){
+  const left=shuffle(items.filter(x=>!isUsed(id,key(x))));if(left.length<Math.min(4,n))return [];
+  const T=target(id),out=[];n=Math.min(n,left.length);
+  for(let i=0;i<n;i++){const t=T-.8+1.7*(n>1?i/(n-1):.5);let b=0,bd=99;left.forEach((x,k)=>{const e=Math.abs(d(x)-t)+Math.random()*.6;if(e<bd){bd=e;b=k}});out.push(left.splice(b,1)[0])}
+  return out.sort((a,b)=>d(a)-d(b));
+}
+
+/* ---------- какая игра следующая: давно не попадавшиеся вперёд, виды чередуются ---------- */
+const G=[];
+const add=(...g)=>{G.push(...g)};
+const seq=()=>{const q={};
+  for(const t of["quiz","logic","fun"])q[t]=shuffle(G.filter(g=>g.t===t&&!S.sh["x-"+g.id])).sort((a,b)=>(S.sh[a.id]||0)-(S.sh[b.id]||0));
+  const plan=["quiz","logic","quiz","logic","fun"];let i=Math.floor(S.i||0);
+  return()=>{let g;for(let k=0;k<plan.length&&!g;k++){const t=plan[i++%plan.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
+const shown=id=>{S.sh[id]=Date.now();S.i=((S.i||0)+1)%5;store()};
+const exhausted=id=>{S.sh["x-"+id]=Date.now();store()};
+/* банк пополняется каждый день: раз в сутки снова пробуем виды, где вопросы кончились */
+for(const k in S.sh)if(k.slice(0,2)==="x-"&&Date.now()-S.sh[k]>864e5)delete S.sh[k];
+
+window.PLAY={move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,shown,exhausted,
+  get:id=>G.find(g=>g.id===id),saved:id=>S.sv[id],save:(id,v)=>{S.sv[id]=v;store()}};
+})();
