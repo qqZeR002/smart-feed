@@ -1644,6 +1644,66 @@
    "handle": "SkyengSchool",
    "topic": "english",
    "lang": "ru"
+  },
+  {
+   "name": "Practical Engineering",
+   "handle": "PracticalEngineeringChannel",
+   "topic": "tech",
+   "lang": "en"
+  },
+  {
+   "name": "Stuff Made Here",
+   "handle": "StuffMadeHere",
+   "topic": "tech",
+   "lang": "en"
+  },
+  {
+   "name": "Institute of Human Anatomy",
+   "handle": "InstituteofHumanAnatomy",
+   "topic": "health",
+   "lang": "en"
+  },
+  {
+   "name": "Tasting History",
+   "handle": "TastingHistory",
+   "topic": "food",
+   "lang": "en"
+  },
+  {
+   "name": "Adam Ragusea",
+   "handle": "aragusea",
+   "topic": "food",
+   "lang": "en"
+  },
+  {
+   "name": "Chinese Cooking Demystified",
+   "handle": "ChineseCookingDemystified",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "Patrick Boyle",
+   "handle": "PBoyle",
+   "topic": "invest",
+   "lang": "en"
+  },
+  {
+   "name": "How Money Works",
+   "handle": "HowMoneyWorks",
+   "topic": "save",
+   "lang": "en"
+  },
+  {
+   "name": "Not Just Bikes",
+   "handle": "NotJustBikes",
+   "topic": "travel",
+   "lang": "en"
+  },
+  {
+   "name": "Dr. Becky",
+   "handle": "DrBecky",
+   "topic": "space",
+   "lang": "en"
   }
  ],
  "rss": [
