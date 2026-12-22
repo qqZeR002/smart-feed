@@ -52,7 +52,7 @@ PLAY.cardHTML=function(it,pal,esc){const g=PLAY.get(it.game);if(!g)return"";cons
   return`<article class="card story gamecard" data-id="${esc(it.id)}" data-g="${esc(g.id)}" style="${pal}"><div class="art">${pic(g)}</div><div class="txt"><div class="head"><div class="meta"><b>Мини-игра</b><span>Уровень ${lv}${st?.n?`, сыграно ${st.n}`:""}</span></div><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p></div><div class="bar"><button class="act more" data-a="game">${sv?"Продолжить":"Играть"}</button></div></div></article>`};
 
 /* ---------- список всех игр: выбрать любую самому ---------- */
-const GROUPS=[["Логика и доски",g=>g.t==="logic"],["Что больше, дороже, раньше",g=>g.vs],["Квизы",g=>g.t==="quiz"&&!g.vs],["Быстрые игры",g=>g.t==="fun"]],LEAD=["chess","checkers","sea","four","reversi","cross","scan","sudoku","mahjong","assoc","mate"];
+const GROUPS=[["Логика и доски",g=>g.t==="logic"&&!g.topic],["Что больше, дороже, раньше",g=>g.vs],["Квизы",g=>g.t==="quiz"&&!g.vs&&!g.topic],["Быстрые игры",g=>g.t==="fun"],["Квизы по темам",g=>g.topic&&g.t==="quiz"&&g.main]],LEAD=["chess","checkers","sea","four","reversi","cross","scan","sudoku","mahjong","assoc","mate"];
 PLAY.listHTML=(pal,esc)=>{const pos=g=>{const i=LEAD.indexOf(g.id);return i<0?99:i};
   return`<article class="card story glist" data-id="g-list" style="${pal}"><h2>Все игры</h2><p>Выбери любую или листай дальше, там игры идут вперемешку.</p>${GROUPS.map(([n,f])=>`<h3>${n}</h3><div class="gl">${G.filter(f).sort((a,b)=>pos(a)-pos(b)).map(g=>`<button data-a="pickgame" data-g="${esc(g.id)}"><b>${esc(g.n)}</b><small>${PLAY.saved(g.id)&&!g.inline?"Продолжить":"Уровень "+PLAY.level(g.id)}</small></button>`).join("")}</div>`).join("")}</article>`};
 

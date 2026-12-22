@@ -246,6 +246,9 @@ def main():
         sources = json.load(f)
 
     known_urls = {x.get("source_url") for x in feed["items"] + pending["items"]}
+    for name in os.listdir(os.path.join(ROOT, "know")):  # ролики больших тем уже в ленте
+        if name.endswith(".json"):
+            known_urls |= {x.get("source_url") for x in json.load(open(os.path.join(ROOT, "know", name), encoding="utf-8"))["items"]}
     added = 0
     for kind, reader in (("youtube", read_youtube), ("rutube", read_rutube), ("vimeo", read_vimeo), ("rss", read_rss), ("telegram", read_telegram)):
         for src in sources.get(kind, []):
