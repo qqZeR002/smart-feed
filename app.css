@@ -304,3 +304,6 @@ textarea{min-height:110px;resize:vertical}
 .story .tb>.act{align-self:flex-start;color:inherit;background:#eef0f4;border:0}
 .story .lang-en,.story .lang-ru{display:grid;gap:14px}.story [hidden]{display:none}
 .story .hk2,.story h2,.cover b{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:14 5 5}
+/* подсказка не закрывает кнопки и текст карточки */
+.hint{bottom:180px}
+.app:has(.top.onstory) .hint{display:none}

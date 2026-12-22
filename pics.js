@@ -2,9 +2,9 @@
 (()=>{
 const S="var(--s)",A="var(--a)",I="var(--i)",W="#fff",D="#0003";
 const helix=()=>{let r="",a="",b="";
-  for(let i=0;i<=60;i++){const t=i/60,x=-60+t*520,w=Math.sin(t*Math.PI*4)*78;a+=(i?"L":"M")+x.toFixed(1)+" "+(160+w).toFixed(1);b+=(i?"L":"M")+x.toFixed(1)+" "+(160-w).toFixed(1);
+  for(let i=0;i<=120;i++){const t=i/120,x=-320+t*1040,w=Math.sin(t*Math.PI*8)*70;a+=(i?"L":"M")+x.toFixed(1)+" "+(160+w).toFixed(1);b+=(i?"L":"M")+x.toFixed(1)+" "+(160-w).toFixed(1);
     if(i%4===2&&Math.abs(w)>14)r+=`<path d="M${x.toFixed(1)} ${(160+w).toFixed(1)}V160" stroke="${A}" stroke-width="11"/><path d="M${x.toFixed(1)} 160V${(160-w).toFixed(1)}" stroke="${W}" stroke-width="11"/>`}
-  return `<g transform="rotate(-24 200 160)" fill="none" stroke-linejoin="round">${r}<path d="${b}" stroke="${S}" stroke-width="24"/><path d="${a}" stroke="${I}" stroke-width="24"/></g>`};
+  return `<g transform="rotate(-12 200 160)" fill="none" stroke-linejoin="round">${r}<path d="${b}" stroke="${S}" stroke-width="24"/><path d="${a}" stroke="${I}" stroke-width="24"/></g>`};
 const coin=(x,y,r=38)=>`<circle cx="${x+3}" cy="${y+5}" r="${r}" fill="${D}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${A}"/><circle cx="${x}" cy="${y}" r="${r*.7}" fill="none" stroke="${W}" stroke-width="5"/><text x="${x}" y="${y+12}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="34" fill="${W}">₽</text>`;
 const leaf=(x,y,r,c,k=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0 0C-46-34-40-104 0-136 40-104 46-34 0 0z" fill="${c}"/><path d="M0 0C40-34 46-104 0-136z" fill="${D}"/><path d="M0 0V-108" stroke="${W}" stroke-width="4" opacity=".7"/></g>`;
 const win=(x,y,w,h,c)=>`<rect x="${x+8}" y="${y+10}" width="${w}" height="${h}" rx="18" fill="${D}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${c}"/>`;
