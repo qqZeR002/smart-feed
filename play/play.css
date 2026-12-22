@@ -184,3 +184,4 @@
 @media(max-height:560px){.has-art .q-art{flex:0 0 0}}
 @container (max-height:84px){.q-art canvas{visibility:hidden}}
 .q-row{background:var(--i);color:var(--g)}.q-opts.vs.lock .q-opt.vbar{opacity:1}
+@media(max-height:720px){.gameov .q-img svg{max-height:25dvh}.gameov .q-img .fl{max-height:27dvh;width:auto}.gameov .q-opts:not(.two):not(.vs):not(.pics) .q-opt{min-height:50px;padding-block:9px}.gameov .q-img~.q-opts,.gameov .q-body{gap:12px}.gameov .q-body .q-opts{gap:7px}}
