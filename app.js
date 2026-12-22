@@ -30,11 +30,15 @@ const TOPICS={
   travel:{n:"Путешествия",c:"#0f4560",k:"#d6f3ff",a:"#ff9f68"},
   invest:{n:"Инвестиции",c:"#14402e",k:"#d9ffe9",a:"#ffcf5c"}
 };
+/* большие темы знаний: список в know/topics.js, карточки в know/<ключ>.json. Цвета считаются из оттенка h */
+const KNOW=window.KNOW||[],KN=new Set(KNOW.map(t=>t.k));
+for(const t of KNOW)TOPICS[t.k]={n:t.n,h:t.h,c:`hsl(${t.h} 55% 22%)`,k:`hsl(${t.h} 90% 91%)`,a:`hsl(${(t.h+150)%360} 85% 68%)`};
 /* группы тем для знакомства */
 const GROUPS=[["Знания",["ai","tech","science","space","brain","history","psy","health","code","books","english"]],
   ["Деньги и карьера",["earn","save","invest","startup"]],
   ["Юмор и отдых",["fun","comedy","film","gaming","music","travel"]],
   ["Еда и тело",["mukbang","cooking","food","fitness","sport","cars"]]];
+{const g=new Map();for(const t of KNOW)(g.get(t.g)||g.set(t.g,[]).get(t.g)).push(t.k);GROUPS.splice(1,0,...g)}
 const KIND={game:"Мини-игра",video:"Видео",news:"Новость",article:"Мини-статья",fact:"Факт",quiz:"Квиз",book:"Книга"};
 const LEVELS=["Новичок","Немного разбираюсь","Профи"];
 const FORMATS=["Видео","Свежие новости","Объяснения и статьи","Короткие факты","Квизы","Книги"];
@@ -136,26 +140,34 @@ function buildOrder(){
   // «Для тебя»: блоки по 3 карточки одной темы, темы по интересу; каждая 5-я тема смежная, для кругозора
   const by={};for(const it of pool)(by[it.topic]??=[]).push(it);
   const qs=Object.keys(by).sort((a,b)=>score({topic:b})-score({topic:a})).map(k=>arrange(by[k]));
-  const other=arrange(ALL.filter(it=>!on.has(it.topic)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id)));
+  // соседние темы: по одной карточке из каждой по кругу, чтобы кругозор был шире
+  const oth=new Map();for(const it of arrange(ALL.filter(it=>!on.has(it.topic)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id))))(oth.get(it.topic)||oth.set(it.topic,[]).get(it.topic)).push(it);
+  const oq=[...oth.values()].map(q=>[Math.random()-(KN.has(q[0].topic)?.5:0),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),other=[];while(oq.some(q=>q.length))for(const q of oq)if(q.length)other.push(q.shift());
+  const often=P.knowV?5:2;// пока человек не выбрал новые темы, знакомим с ними чаще
   const out=[];let round=0;
   while(qs.some(q=>q.length)){
     for(const q of qs){
       if(!q.length)continue;let n=0;
       while(q.length&&(n<3||(q[0].series&&q[0].series===out[out.length-1]?.series)||q[0].related===out[out.length-1]?.id)){out.push(q.shift());n++}
-      if(++round%5===0&&other.length)out.push(other.shift());
+      if(++round%often===0&&other.length)out.push(other.shift());
     }
   }
-  return sprinkle(withVideos(out),fun);
+  const res=sprinkle(withVideos(out),fun);
+  if(P.done&&KNOW.length&&!P.knowV)res.splice(2,0,{id:"know-new",kind:"knownew",topic:"science"});
+  return res;
 }
 /* разбавляем: лёгкий ролик примерно каждые 6 карточек, мини-игра или квиз примерно каждые 5 */
 let gameN=0;
 const gameCard=g=>({id:"g-"+g.id+"-"+(gameN++),kind:"game",topic:"fun",game:g.id,title:g.n});
 const games=n=>{const nx=PLAY.seq();return Array.from({length:n},()=>gameCard(nx()))};
 function sprinkle(list,fun){
-  const out=[],nx=window.PLAY&&PLAY.seq();let k=0;
+  const out=[],nx=window.PLAY&&PLAY.seq(),used=new Set();let k=0;
   for(const it of list){out.push(it);k++;
     if(k%6===0&&fun.length)out.push(fun.shift());
-    if(k%5===3&&nx&&filter!=="saved")out.push(gameCard(nx()));
+    if(k%5===3&&nx&&filter!=="saved"){
+      // квиз или кроссворд по теме карточек, которые только что были на экране; через раз обычная игра
+      const t=KN.has(filter)?filter:out.slice(-5).reverse().find(x=>KN.has(x.topic))?.topic,tg=t&&(KN.has(filter)||k%2)?PLAY.byTopic(t).find(g=>!used.has(g.id)):null;
+      if(tg)used.add(tg.id);out.push(gameCard(tg||nx()))}
   }
   return out.concat(fun);
 }
@@ -206,6 +218,7 @@ function cardHTML(it){
   const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
   const more=it.more?`<details><summary>${it.reveal==="Показать ответ"?"Показать ответ":"Подробнее"}</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
   if(it.kind==="game"||it.kind==="gamelist"){const [g,i,s2,a2]=PALETTES[paletteNo++%PALETTES.length],draw=it.kind==="game"?PLAY.cardHTML:(_,pal,e)=>PLAY.listHTML(pal,e);return draw(it,`--g:${g};--i:${i};--s:${s2};--a:${a2}`,esc)}
+  if(it.kind==="knownew")return knowNewHTML(it);
   if(it.kind==="video"&&okVid(it.video_id)){
     const R=(a,ic,lb,pr)=>`<button class="ra" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}"><span>${ic}</span><small>${lb}</small></button>`;
     return `<article class="card vid tt" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
@@ -228,6 +241,11 @@ function cardHTML(it){
   :`<div class="tb"></div>`}
   <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}</div></div></article>`;
 }
+/* один раз показываем новые темы: человек сам включает нужные */
+function knowNewHTML(it){const g=new Map();for(const t of KNOW)(g.get(t.g)||g.set(t.g,[]).get(t.g)).push(t);
+  return `<article class="card end know" data-id="${it.id}" style="overflow:auto;justify-content:safe center;padding-top:76px"><h2>Новые темы: ${KNOW.length}</h2><p>Отметь, что тебе интересно. Эти темы станут чаще попадаться в ленте, у каждой есть свои квизы.</p>
+  ${[...g].map(([n,l])=>`<p class="sub grp">${esc(n)}</p><div class="pick">${l.map(t=>`<button class="chip" data-a="knowpick" data-k="${t.k}" aria-pressed="${P.topics.includes(t.k)}">${esc(t.n)}</button>`).join("")}</div>`).join("")}
+  <button class="btn" data-a="knowok">Готово</button></article>`}
 function endHTML(){
   if(filter==="search"){const n=order.length;
     return `<article class="card end" id="endCard"><h2>${n?"Это всё, что нашлось":"Пока ничего не нашёл"}</h2><p>По запросу «${esc(sq)}» ${n?`нашлось ${n}`:"в ленте пока нет карточек"}. Я добавил запрос в твой вишлист: как только похожие ролики и статьи появятся, они встанут в ленту «Для тебя» повыше.</p>
@@ -389,6 +407,8 @@ $("feed").addEventListener("click",e=>{
   if(a==="game"){openGame(card.dataset.g,card.getAttribute("style"));return}
   if(a==="pickgame"){openGame(e.target.closest("[data-g]").dataset.g,card.getAttribute("style"));return}
   if(a==="games"){filter="games";chips();render();return}
+  if(a==="knowpick"){const k=b.dataset.k,on=!P.topics.includes(k);P.topics=on?[...P.topics,k]:P.topics.filter(x=>x!==k);b.setAttribute("aria-pressed",on);save();return}
+  if(a==="knowok"){P.knowV=1;save();chips();render();toast("Готово, лента собрана заново");return}
   if(a==="home"){filter="for";chips();render();return}
   if(a==="clrwish"){P.wish=[];save();toast("Вишлист очищен");return}
   if(!it)return;
@@ -454,7 +474,7 @@ function doSearch(q){q=q.trim().slice(0,80);if(!q)return;sq=q;filter="search";
 $("srch").onclick=()=>{const b=$("sbar");b.hidden=!b.hidden;if(!b.hidden){$("sq").value=sq;$("sq").focus()}};
 $("sq").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch(e.target.value);if(e.key==="Escape")$("sbar").hidden=true});
 $("sgo").onclick=()=>doSearch($("sq").value);
-$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;chips();render();b.scrollIntoView({inline:"center",block:"nearest"})});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;chips();if(KN.has(filter)&&!KP.has(filter)){const k=filter;loadPack(k).then(()=>{addKnow();if(filter===k)render()})}render();b.scrollIntoView({inline:"center",block:"nearest"})});
 addEventListener("keydown",e=>{if($("onb").classList.contains("on")||$("game").classList.contains("on")||/TEXTAREA|INPUT/.test(e.target.tagName))return;const f=$("feed");if(e.key==="ArrowDown"){e.preventDefault();f.scrollTo({top:(cur()+1)*f.clientHeight,behavior:"smooth"})}if(e.key==="ArrowUp"){e.preventDefault();f.scrollTo({top:Math.max(0,cur()-1)*f.clientHeight,behavior:"smooth"})}});
 $("feed").addEventListener("scroll",()=>{$("hint").style.opacity=0},{once:true,passive:true});
 $("prefs").onclick=()=>startOnb(P.done?5:0);
@@ -591,6 +611,14 @@ function finish(){
 }
 
 /* ---------- загрузка ленты ---------- */
+/* карточки больших тем: сначала выбранные темы, остальные тихо подгружаются потом, чтобы лента открывалась быстро */
+const KP=new Map();
+const knowItems=()=>{const o=[];for(const l of KP.values())o.push(...l);return o};
+async function loadPack(k){if(KP.has(k))return;try{const r=await fetch("know/"+k+".json");if(!r.ok)return;const d=await r.json();KP.set(k,(d.items||[]).filter(x=>x&&x.id&&x.title).map(x=>({translated:true,topic:k,...x})))}catch{}}
+const loadKnow=ks=>Promise.race([Promise.all(ks.map(loadPack)),new Promise(r=>setTimeout(r,2500))]);
+function addKnow(){const have=new Set(ALL.map(x=>x.id)),n=knowItems().filter(x=>!have.has(x.id));if(!n.length)return;ALL=ALL.concat(n);for(const x of n)byId.set(x.id,x);chTags=null;simCache.clear()}
+async function restKnow(){const ks=KNOW.map(t=>t.k).filter(k=>!KP.has(k));while(ks.length)await Promise.all(ks.splice(0,4).map(loadPack));
+  addKnow();if(filter==="for"){const dom=new Set(cards().map(c=>c.dataset.id));order=buildOrder().filter(x=>!dom.has(x.id));shown=0}}
 async function loadFeed(manual){
   try{
     const r=await fetch("feed.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
@@ -599,12 +627,13 @@ async function loadFeed(manual){
     // статьи, которые переписали заново (rev), один раз возвращаем в ленту, даже если старая версия прочитана
     const rv=LS.get("sf.rev",0),nr=+d.rev||0;
     if(nr>rv){for(const it of items)if((+it.rev||0)>rv)seen.delete(it.id);LS.set("sf.seen",[...seen].slice(-6000));LS.set("sf.rev",nr)}
-    ALL=items;chTags=null;simCache.clear();updated=d.updated||"";
+    if(!KP.size)await loadKnow(topicsOn().filter(k=>KN.has(k)).slice(0,12));
+    ALL=items.concat(knowItems());chTags=null;simCache.clear();updated=d.updated||"";
     if(!before.size||manual){chips();render();if(manual)toast(fresh?`Новых карточек: ${fresh}`:"Пока ничего нового")}
     else if(fresh){order=buildOrder().filter(x=>!document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`));shown=0;toast(`Свежее: ${fresh} новых карточек`)}
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
-drawSnd();chips();loadFeed();
+drawSnd();chips();loadFeed().then(()=>setTimeout(restKnow,1500));
 setTimeout(()=>loadYT(),2000);
 /* один раз пересобрать старые «интересы» (раньше туда попадали случайные слова) */
 if(Array.isArray(P.wish))P.wish=P.wish.filter(w=>w&&typeof w.q==="string").map(({q,t})=>({q,t}));

@@ -39,5 +39,5 @@ const PICS={
 const BY={ai:["robot","chip","spark","net"],tech:["tech","chip"],science:["science","flask","atom"],space:["planet","comet"],brain:["brain","bulb"],psy:["head","masks"],history:["column","hour"],
   code:["term"],save:["save","wallet"],earn:["grow","wallet"],startup:["rocket","bulb"],invest:["grow","save"],health:["heart"],english:["english","book"],food:["food"],books:["book"],
   cooking:["food"],mukbang:["food"],fitness:["heart"],sport:["heart"],travel:["planet"],gaming:["tech"],cars:["tech"],film:["masks"],comedy:["masks"],fun:["masks"],music:["spark"]},turn={};
-window.topicPic=t=>{const l=BY[t]||["book"],n=turn[t]=(turn[t]??-1)+1;return`<svg class="pic" viewBox="0 0 400 320" aria-hidden="true">${PICS[l[n%l.length]]}</svg>`};
+window.topicPic=t=>{const l=BY[t]||(window.KNOW||[]).find(x=>x.k===t)?.pic||["book"],n=turn[t]=(turn[t]??-1)+1;return`<svg class="pic" viewBox="0 0 400 320" aria-hidden="true">${PICS[l[n%l.length]]}</svg>`};
 })();

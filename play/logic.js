@@ -183,7 +183,7 @@ add({id:"links",t:"logic",n:"Связи",d:"Перед тобой 16 слов. �
      ctx.save(z);if(z.f.length===4||z.m<1){over=true;const win=z.m>0;z.C.forEach((_,k)=>z.f.includes(k)||z.f.push(k));sel=[];msg.dataset.t=win?"Все группы найдены.":"Ошибки закончились. Вот верные группы.";draw();chk.replaceWith(btn("p-b main","Итог",()=>end(win?"Все связи найдены":"В этот раз не вышло",null,{win})));return}draw()};
    const chk=btn("p-b main","Проверить",check);box.append(g,msg,bar(btn("p-b","Перемешать",()=>{z.o=shuffle(z.o);draw()}),chk));draw()};
   if(ctx.saved)go(ctx.saved);else pickCats("links",4,4,ctx.lv).then(C=>go(C&&{C,o:shuffle(C.flatMap(c=>c.w)),f:[],m:4})).catch(()=>box.append(h("p","q-load","Слова не загрузились. Проверь интернет.")));return()=>{over=true}}});
-PLAY.pickCats=pickCats;
+PLAY.pickCats=pickCats;PLAY.crossFrom=crossFrom;PLAY.crossGame=crossGame;PLAY.pure=pure;PLAY.norm=norm;
 
 /* ================= САПЁР (без угадывания) ================= */
 const nbr=(i,W,H)=>{const r=i/W|0,c=i%W,o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&r+a>=0&&r+a<H&&c+b>=0&&c+b<W)o.push((r+a)*W+c+b);return o};

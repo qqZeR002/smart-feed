@@ -133,5 +133,5 @@ function runQuiz(def,box,end,ctx){
   return()=>{over=true;clearTimeout(tm)};
 }
 QUIZ.forEach(q=>add({...q,t:"quiz",vs:VS.has(q.id),inline:true,run:(box,end,ctx)=>runQuiz(q,box,end,ctx)}));
-PLAY.flag=flag;
+PLAY.flag=flag;PLAY.runQuiz=runQuiz;PLAY.mkOpts=mk;
 })();

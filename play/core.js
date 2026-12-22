@@ -64,15 +64,17 @@ const kind=g=>g.vs?"vs":g.t;
 const seq=()=>{const q={vs:[],quiz:[],logic:[],fun:[]};
   /* раньше всех то, чего человек ещё не видел, а среди невиденного главные игры */
   const rank=g=>S.sh[g.id]||(FIRST.includes(g.id)?0:1);
-  shuffle(G.filter(g=>!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
+  shuffle(G.filter(g=>!g.topic&&!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
   let i=G.some(g=>g.vs&&S.sh[g.id])?S.i||0:0;
   return()=>{let g;for(let k=0;k<PLAN.length&&!g;k++){const t=PLAN[i++%PLAN.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
 /* следующая игра в чередовании идёт после той, которую только что увидели */
 const shown=id=>{S.sh[id]=Date.now();const t=kind(G.find(g=>g.id===id)||{}),n=PLAN.length;for(let k=0;k<n;k++){const j=((S.i||0)+k)%n;if(PLAN[j]===t){S.i=(j+1)%n;break}}store()};
+/* игры по теме карточек: сначала те, что давно не показывались */
+const byTopic=k=>G.filter(g=>g.topic===k&&!S.sh["x-"+g.id]).sort((a,b)=>(S.sh[a.id]||0)-(S.sh[b.id]||0));
 const exhausted=id=>{S.sh["x-"+id]=Date.now();store()};
 /* банк пополняется каждый день: раз в сутки снова пробуем виды, где вопросы кончились */
 for(const k in S.sh)if(k.slice(0,2)==="x-"&&Date.now()-S.sh[k]>864e5)delete S.sh[k];
 
-window.PLAY={top,move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,shown,exhausted,
+window.PLAY={top,move,rest,target,rnd,shuffle,h,btn,hash,plural,S,store,st,level,isUsed,use,fresh,done,rows,geo,pick,G,add,seq,byTopic,shown,exhausted,
   get:id=>G.find(g=>g.id===id),saved:id=>S.sv[id],save:(id,v)=>{S.sv[id]=v;store()}};
 })();
