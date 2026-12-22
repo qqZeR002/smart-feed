@@ -177,3 +177,10 @@
 @media(max-height:720px){.cd{gap:5px}.cdr b{width:min(44px,calc((100dvh - 400px)/var(--m,8)));border-radius:10px;font-size:19px}.p-pad.cdp .pk{min-height:46px;font-size:22px}.gameov[data-g=code] .g-box{gap:10px}.gameov[data-g=cipher] .cf{gap:10px 16px}.gameov[data-g=cipher] .cl2 b{height:33px}.gameov[data-g=cipher] .g-box{gap:10px}}
 /* детектив на большом экране: слева улики, справа записная книжка */
 @media(min-width:960px){.gameov[data-g=detect] .g-box{max-width:1080px}.dt{display:grid;grid-template-columns:1fr 1.15fr;column-gap:48px;align-items:start}.dt>*{grid-column:1}.dt>.dt-g{grid-column:2;grid-row:1/span 3}.dt>.dt-q,.dt>.dt-s,.dt>.q-next,.dt>.q-fb{grid-column:2}.dt>.dt-i{font-size:20px;font-weight:600}.dt-l{font-size:17px;padding:10px 0}}
+/* квиз: живая фигура сверху, ответы под большим пальцем */
+.q-art{display:none}.has-art .q-art{display:block;container-type:size;position:relative;flex:1 1 0;min-height:0;margin:0 -10px}.has-art .q-art canvas{position:absolute;inset:0;width:100%;height:100%}.has-art .q-body{flex:none;animation:none}.has-art .q-q,.has-art .q-opts{animation:up .32s var(--out)}
+.q-row{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--a);color:var(--on);animation:pop .4s var(--spring)}
+.q-opts.vs .q-opt{overflow:hidden}.q-opts.vs .vbar{background:var(--cell);color:var(--ct)}.q-opts.vs .vbar::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--good);animation:grow .7s var(--out);z-index:-1}.q-opts.vs .vbar{isolation:isolate}.q-opts.vs .vbar.bad::before{background:var(--bad)}.q-opts.vs.lock .vbar:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--i) 24%,transparent)}.q-opts.vs.lock .vbar{opacity:1}.q-opts.vs .vbar.ok{color:#fff}@keyframes grow{from{width:0}}
+@media(max-height:560px){.has-art .q-art{flex:0 0 0}}
+@container (max-height:84px){.q-art canvas{visibility:hidden}}
+.q-row{background:var(--i);color:var(--g)}.q-opts.vs.lock .q-opt.vbar{opacity:1}
