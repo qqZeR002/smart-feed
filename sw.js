@@ -1,5 +1,5 @@
 // Офлайн-кэш: оболочка приложения из кэша, лента всегда сначала из сети.
-const CACHE = "smart-feed-v50";
+const CACHE = "smart-feed-v51";
 const SHELL = ["./", "index.html", "app.js", "extra.js", "games.js", "art.js", "know/topics.js", "play/topics.js", "fonts/onest-latin.woff2", "fonts/onest-cyrillic.woff2", "app.css", "play/play.css", "play/core.js", "play/quiz.js", "play/logic.js", "play/cards.js", "play/ai.js", "play/boards.js", "play/fun.js", "play/more.js", "play/new.js", "play/duo.js", "play/covers.js", "play/ui.js", "play/geo.json",
   "play/bank/cats.txt", "play/bank/countries.txt", "play/bank/emoji.txt", "play/bank/eng.txt", "play/bank/events.txt", "play/bank/fact.txt", "play/bank/films.txt", "play/bank/five.txt", "play/bank/google.txt", "play/bank/hist.txt", "play/bank/born.txt", "play/bank/height.txt", "play/bank/kcal.txt", "play/bank/mass.txt", "play/bank/mate.txt", "play/bank/peaks.txt", "play/bank/people.txt", "play/bank/people2.txt", "play/bank/phrases.txt", "play/bank/price.txt", "play/bank/riddle.txt", "play/bank/sci.txt", "play/bank/speed.txt", "play/bank/tf.txt", "play/bank/themes.txt", "play/bank/words.txt",
   "manifest.webmanifest", "icon.svg"];
