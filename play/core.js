@@ -20,7 +20,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const skill=()=>{const a=Object.values(S.k).filter(k=>k.n>1).map(k=>k.w);return a.length>2?Math.min(3,a.reduce((x,y)=>x+y,0)/a.length*.6):0};
 const st=id=>S.k[id]=S.k[id]||{n:0,w:Math.round(skill()*10)/10,u:[]};
 /* высший уровень: дальше игра уже не умеет становиться труднее, поэтому и число не растёт */
-const MAX={price:7,google:7,people:7,films:7,height:7,peaks:7,mass:7,speed:7,kcal:7,popul:7,born:5,odd:9,match:7,diff:7,nono:8,water:7,mines:9,sudoku:10,mahjong:11,cross:11,scan:12,assoc:10,detect:9,fill:9,mate:9,chess:11,checkers:11,memory:5,lights:5,schulte:7,snake:9};
+const MAX={price:7,google:7,people:7,films:7,height:7,peaks:7,mass:7,speed:7,kcal:7,popul:7,born:5,odd:9,match:7,diff:7,nono:8,water:7,mines:9,sudoku:10,mahjong:20,cross:11,scan:12,assoc:10,detect:9,fill:9,mate:9,chess:11,checkers:11,memory:5,lights:5,fact:11,hist:11,sci:11,riddle:11,tf:11,schulte:10,sea:8,four:10,reversi:10,code:8,pipes:10,stroke:12,futo:9,fifteen:11,change:8,snake:9};
 const top=id=>MAX[id]||8;
 const level=id=>Math.min(top(id),1+Math.floor(st(id).w+1e-6));
 const move=(id,d)=>{const s=st(id);s.w=Math.max(0,Math.min(top(id)-.5,Math.round((s.w+d)*100)/100));store()};
@@ -43,7 +43,9 @@ const rows=async f=>(await text("bank/"+f+".txt")).split("\n").map(l=>l.trim()).
 let geoP;const geo=()=>geoP=geoP||Promise.all([text("geo.json"),rows("countries")]).then(([g,r])=>{const G=JSON.parse(g),L=[];let part="";
   for(const l of r){if(l[0]==="="){part=l.slice(1);continue}const [c,n,cap,d]=l.split("|");L.push({c,n,cap,d:+d,part,...(G[c]||{})})}return L}).catch(e=>{geoP=null;throw e});
 /* n заданий, которых ещё не было, вокруг уровня игрока: начинаем чуть проще, заканчиваем чуть сложнее */
-const target=id=>Math.min(4.6,1.3+st(id).w*.42);
+/* в этих банках есть и шестая, самая трудная ступень */
+const DEEP=["fact","hist","sci","riddle","tf"];
+const target=id=>Math.min(DEEP.includes(id)?5.6:4.6,1.3+st(id).w*.42);
 function pick(id,items,n,key,d=x=>x.d){
   /* слишком лёгкое для этого уровня не предлагаем, даже если трудное кончилось */
   const T=target(id),left=shuffle(items.filter(x=>!isUsed(id,key(x))&&d(x)>T-1.8));if(left.length<Math.min(4,n))return [];
@@ -56,7 +58,7 @@ function pick(id,items,n,key,d=x=>x.d){
 const G=[];
 const add=(...g)=>{G.push(...g)};
 /* сравнения («что дороже», «кто тяжелее») идут отдельным видом vs: каждая четвёртая игра, и начинаем с них */
-const FIRST=["chess","checkers","cross","scan","sudoku","mahjong","price","google","flags"];
+const FIRST=["chess","sea","checkers","cross","scan","sudoku","mahjong","price","google","flags"];
 const PLAN=["vs","logic","quiz","logic","vs","quiz","fun","logic"];
 const kind=g=>g.vs?"vs":g.t;
 const seq=()=>{const q={vs:[],quiz:[],logic:[],fun:[]};
