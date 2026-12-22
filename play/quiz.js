@@ -116,7 +116,7 @@ function runQuiz(def,box,end,ctx){
   const bar=()=>{head.innerHTML="";const d=h("div","q-dots");Q.forEach((q,k)=>d.append(h("i",k<i?(q.res?"ok":"bad"):k===i?"on":"")));head.append(d,h("span","",`${Math.min(i+1,Q.length)} из ${Q.length}`))};
   const fin=()=>{over=true;const f=ok/Q.length,k=Q[0].order?0:1/Q[0].o.length;end(`${ok} из ${Q.length}`,null,{win:f>=.6,p:(f-k)/(1-k),best,miss})};
   const next=()=>{clearTimeout(tm);i++;i<Q.length?show():fin()};
-  const after=(right,x,auto)=>{const it=Q[i];it.res=right;[].concat(it.key).forEach(k=>use(id,k));if(it.names){const C=PLAY.st(id).c;it.names.forEach(x=>C[x]=(C[x]||0)+1);PLAY.store()}if(right){ok++;row++;best=Math.max(best,row)}else{row=0;if(!it.order)miss.push([it.q,it.o[it.a]])}
+  const after=(right,x,auto)=>{const it=Q[i];it.res=right;PLAY.FX[right?"ok":"bad"]();[].concat(it.key).forEach(k=>use(id,k));if(it.names){const C=PLAY.st(id).c;it.names.forEach(x=>C[x]=(C[x]||0)+1);PLAY.store()}if(right){ok++;row++;best=Math.max(best,row)}else{row=0;if(!it.order)miss.push([it.q,it.o[it.a]])}
     const f=h("div","q-fb "+(right?"ok":"bad"));f.append(h("b","",right?(row>2?`Верно! Уже ${row} подряд`:"Верно!"):it.order?"Порядок был другим":"Неверно"),h("p","",x));
     f.append(btn("q-next",i+1<Q.length?"Дальше":"Итог",next));body.append(f);f.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const show=()=>{const it=Q[i];bar();body.innerHTML="";body.scrollTop=0;

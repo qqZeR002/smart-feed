@@ -1,7 +1,7 @@
 /* Морской бой, четыре в ряд, реверси, взлом сейфа, трубы, одним росчерком, больше-меньше, пятнашки, что изменилось, найди числа. */
 (function(){
 "use strict";
-const {rnd,shuffle,h,btn,add,fresh,plural}=PLAY;
+const {rnd,shuffle,h,btn,add,fresh,plural}=PLAY,FX=new Proxy({},{get:(_,k)=>(...a)=>PLAY.FX[k](...a)});
 const bar=(...b)=>{const e=h("div","p-bar");e.append(...b);return e},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* кнопка с переспросом, чтобы не сдаться случайно */
 const twice=(t,ask,fn)=>{let sure=0;const b=btn("p-b",t,()=>{if(sure)return fn();sure=1;b.textContent=ask;setTimeout(()=>{sure=0;b.textContent=t},3000)});return b};
@@ -27,8 +27,8 @@ add({id:"sea",t:"logic",n:"Морской бой",d:"Найди и потопи 
   const dead=(S,hit)=>S.filter(s=>s.every(i=>hit[i]===2)).length;
   const draw=t=>{paint(ca,z.A,z.a,0);paint(cb,z.B,z.b,1);left.textContent=`Ниже твой флот. Кораблей у тебя: ${z.B.length-dead(z.B,z.b)}, у компьютера: ${z.A.length-dead(z.A,z.a)}.`;if(t)msg.textContent=t;mv.hidden=z.a.some(Boolean)};
   const fin=w=>{over=true;draw(w?"Все корабли компьютера потоплены!":"Компьютер потопил твой флот.");setTimeout(()=>end(w?"Победа на море":"Флот потоплен",null,{win:w,text:w?NEXT:AGAIN}),1500)};
-  const shoot=i=>{if(over||busy||z.a[i])return;const r=fire(z.A,z.a,i,N);ctx.save(z);if(r===2&&dead(z.A,z.a)===z.A.length)return fin(true);if(r)return draw(r===2?"Потопил! Стреляй ещё.":"Попал! Стреляй ещё.");busy=true;draw("Мимо. Стреляет компьютер…");setTimeout(comp,750)};
-  const comp=()=>{if(over)return;const i=aim(z.B,z.b,N,ctx.lv),r=fire(z.B,z.b,i,N);ctx.save(z);if(r===2&&dead(z.B,z.b)===z.B.length)return fin(false);draw(r?r===2?"Компьютер потопил твой корабль и стреляет ещё…":"Компьютер попал и стреляет ещё…":"Компьютер промахнулся. Твой выстрел.");if(r)setTimeout(comp,900);else busy=false};
+  const shoot=i=>{if(over||busy||z.a[i])return;const r=fire(z.A,z.a,i,N);r?FX.clear(r*2):FX.slide();ctx.save(z);if(r===2&&dead(z.A,z.a)===z.A.length)return fin(true);if(r)return draw(r===2?"Потопил! Стреляй ещё.":"Попал! Стреляй ещё.");busy=true;draw("Мимо. Стреляет компьютер…");setTimeout(comp,750)};
+  const comp=()=>{if(over)return;const i=aim(z.B,z.b,N,ctx.lv),r=fire(z.B,z.b,i,N);r?FX.bad():FX.slide();ctx.save(z);if(r===2&&dead(z.B,z.b)===z.B.length)return fin(false);draw(r?r===2?"Компьютер потопил твой корабль и стреляет ещё…":"Компьютер попал и стреляет ещё…":"Компьютер промахнулся. Твой выстрел.");if(r)setTimeout(comp,900);else busy=false};
   const mv=btn("p-b","Переставить мои корабли",()=>{if(z.a.some(Boolean))return;z.B=place(N);ctx.save(z);draw()});
   box.append(msg,ga,left,gb,bar(mv,twice("Сдаться","Точно сдаться?",()=>{if(!over)fin(false)})));draw("Твой выстрел: нажми на верхнее поле.");return()=>{over=true}}});
 
@@ -47,12 +47,12 @@ const RV={moves:(s,t)=>[...s.keys()].filter(i=>flips(s,i,t).length).sort((a,b)=>
   over:(s,t)=>RV.moves(s,t).length||RV.moves(s,-t).length?null:Math.sign(s.reduce((a,x)=>a+x,0)*t)*1e4+s.reduce((a,x)=>a+x,0)*t,
   eval:(s,t)=>{let v=0,n=0;for(let i=0;i<64;i++)if(s[i]){n++;v+=s[i]*t*WT[i]}return v+(RV.moves(s,t).length-RV.moves(s,-t).length)*6+(n>52?s.reduce((a,x)=>a+x,0)*t*8:0)}};
 const power=lv=>[clamp(lv,1,10),200+lv*110,[.35,.22,.14,.08,.04][lv-1]||0];
-const duel=(o)=>(box,end,ctx)=>{const R=o.R,z=ctx.saved||{s:o.start(),t:1,me:PLAY.st(o.id).n%2?-1:1,un:[],last:-1};ctx.save(z);let over=false,busy=false;const g=h("div",o.cls),msg=h("p","p-msg"),cap=h("div","caps");
+const duel=(o)=>(box,end,ctx)=>{const R=o.R,z=ctx.saved||{s:o.start(),t:1,me:PLAY.st(o.id).n%2?-1:1,un:[],last:-1};ctx.save(z);let over=false,busy=false,prv=null;const g=h("div",o.cls),msg=h("p","p-msg"),cap=h("div","caps");
   const cs=z.s.map((_,i)=>{const b=btn("dq","",()=>tap(i));g.append(b);return b});
-  const draw=t=>{const M=!busy&&!over&&o.show?R.moves(z.s,z.t):[],l=o.R.line&&R.line(z.s);cs.forEach((b,i)=>{const v=z.s[i];b.className="dq"+(v?v>0?" p1":" p2":"")+(i===z.last?" last":"")+(M.includes(i)?" can":"")+(l&&l.includes(i)?" win":"")});cap.textContent=o.cap(z);msg.textContent=t||(busy?"Компьютер думает…":"Твой ход.")};
+  const draw=t=>{const M=!busy&&!over&&o.show?R.moves(z.s,z.t):[],l=o.R.line&&R.line(z.s);cs.forEach((b,i)=>{const v=z.s[i];b.className="dq"+(v?v>0?" p1":" p2":"")+(i===z.last?" last":"")+(prv&&v&&prv[i]===-v?" fl":"")+(M.includes(i)?" can":"")+(l&&l.includes(i)?" win":"")});cap.textContent=o.cap(z);msg.textContent=t||(busy?"Компьютер думает…":"Твой ход.")};
   const fin=w=>{over=true;draw(w>0?"Ты победил!":w<0?"Победил компьютер.":"Ничья.");setTimeout(()=>end(w>0?"Ты победил":w<0?"Победил компьютер":"Ничья",null,{win:w>0,p:w>0?1:w<0?0:.5,text:w>0?NEXT:AGAIN}),1300)};
   const result=()=>{const e=R.over(z.s,z.me,0);return e==null?null:Math.sign(e)};
-  const make=m=>{const old=z.s;z.s=R.make(z.s,m,z.t);z.last=z.s.findIndex((v,i)=>v&&!old[i]);z.t=-z.t;ctx.save(z)};
+  const make=m=>{const old=z.s;prv=old;FX.place();z.s=R.make(z.s,m,z.t);z.last=z.s.findIndex((v,i)=>v&&!old[i]);z.t=-z.t;ctx.save(z)};
   const comp=()=>{busy=true;draw();const t0=Date.now();setTimeout(()=>{if(over)return;const m=best(R,z.s,z.t,...power(ctx.lv));setTimeout(()=>{if(over)return;make(m);turn()},Math.max(0,500-(Date.now()-t0)))},60)};
   const turn=()=>{busy=false;const r=result();if(r!=null)return fin(r);let t="";if(!R.moves(z.s,z.t).length){z.t=-z.t;t=z.t===z.me?"Компьютеру некуда ходить. Ходи ещё раз.":"Тебе некуда ходить, ход пропущен.";ctx.save(z);if(z.t!==z.me){busy=true;draw(t);return setTimeout(comp,1200)}}if(z.t!==z.me)return comp();draw(t)};
   const tap=i=>{if(over||busy||z.t!==z.me)return;const m=o.move(i);if(!R.moves(z.s,z.t).includes(m)){if(o.no)msg.textContent=o.no;return}z.un.push([z.s,z.last]);z.un=z.un.slice(-20);make(m);turn()};
@@ -132,18 +132,19 @@ add({id:"fifteen",t:"fun",n:"Пятнашки",d:"Сдвигай плитки н
  how:"Нажми на плитку рядом с пустым местом, и она сдвинется. Можно нажать и на дальнюю плитку в том же ряду: сдвинется весь ряд. Собери числа по порядку слева направо и сверху вниз, пустое место должно остаться в правом нижнем углу.",
  run(box,end,ctx){const z=ctx.saved||fresh("fifteen",()=>gen15(ctx.lv),g=>g.g.join());ctx.save(z);const N=z.N;let over=false;const g=h("div","f15"),msg=h("p","p-msg"),T={};g.style.setProperty("--n",N);z.g.forEach(v=>{if(v){T[v]=btn("t15",String(v),()=>tap(z.g.indexOf(v)));g.append(T[v])}});
   const draw=()=>{z.g.forEach((v,i)=>{if(v){T[v].style.transform=`translate(${i%N*100}%,${(i/N|0)*100}%)`;T[v].classList.toggle("ok",v===i+1)}});msg.textContent=`Ходов: ${z.mv}`;if(z.g.every((v,i)=>v===(i+1)%(N*N))&&!over&&z.mv){over=true;setTimeout(()=>end("Все на своих местах",null,{win:true,text:`Ходов: ${z.mv}.`}),600)}};
-  const tap=i=>{if(over)return;const e=z.g.indexOf(0),r=(i/N|0)===(e/N|0),c=i%N===e%N;if(!r&&!c)return;const d=(r?1:N)*Math.sign(i-e);for(let k=e;k!==i;k+=d){z.g[k]=z.g[k+d];z.mv++}z.g[i]=0;ctx.save(z);draw()};
+  const tap=i=>{if(over)return;const e=z.g.indexOf(0),r=(i/N|0)===(e/N|0),c=i%N===e%N;if(!r&&!c)return;const d=(r?1:N)*Math.sign(i-e);FX.slide();for(let k=e;k!==i;k+=d){z.g[k]=z.g[k+d];z.mv++}z.g[i]=0;ctx.save(z);draw()};
   box.append(g,msg);draw();return()=>{over=true}}});
 
 /* ================= ЧТО ИЗМЕНИЛОСЬ ================= */
-const EM=[..."🍎🍋🍇🍓🥕🌽🍄🧀🍩🍕🚗🚲🚀⛵🚁🚜🎈🎁🎸🎺🎲🧩⚽🏀🐶🐱🦊🐼🐸🐙🦋🐝🌵🌻🍀🌙⭐🔥💎🔑🔔📷📚💡⏰🧲🧸👑🎩👟"];
-add({id:"change",t:"fun",n:"Что изменилось",d:"Запомни картинки. Потом одна из них станет другой: найди её.",
- how:"Несколько секунд ты видишь набор картинок. Потом они спрячутся и вернутся, но часть из них сменится. Нажми на все, которые изменились. Всего пять раундов.",
+/* знак и его цвет: на поле могут попасть одинаковые формы разных цветов */
+const EM=()=>[...Array(48).keys()].map(i=>[i%16,i%16+(i/16|0)*2]);
+add({id:"change",t:"fun",n:"Что изменилось",d:"Запомни знаки. Потом часть из них сменится: найди, какие.",
+ how:"Несколько секунд ты видишь набор знаков. Потом они спрячутся и вернутся, но часть из них сменится. Нажми на все, которые изменились. Всего пять раундов.",
  run(box,end,ctx){const lv=ctx.lv,n=Math.min(20,4+lv*2),k=lv<5?1:lv<8?2:3,sec=Math.max(3,3+n*.35-lv*.2);let r=0,ok=0,over=false,tm=[],found=0,miss=false;const cap=h("div","caps"),g=h("div","ch"),msg=h("p","p-msg");g.style.gridTemplateColumns=`repeat(${n<=6?3:n<=12?4:5},1fr)`;box.append(cap,g,msg);
   const later=(f,s)=>tm.push(setTimeout(()=>{if(!over)f()},s*1000));
-  const round=()=>{r++;found=0;miss=false;const P=shuffle(EM),A=P.slice(0,n),D=new Set(shuffle([...A.keys()]).slice(0,k)),B=A.map((x,i)=>D.has(i)?P[n+i]:x);let live=false;cap.textContent=`Раунд ${r} из 5`;msg.textContent="Запоминай!";g.innerHTML="";
-    const cs=A.map((x,i)=>{const b=btn("chq",x,()=>{if(!live||b.disabled)return;b.disabled=true;if(D.has(i)){b.classList.add("ok");found++;if(found===k){live=false;if(!miss)ok++;msg.textContent=miss?"Нашёл, но не с первого раза.":"Верно!";next()}}else{b.classList.add("bad");if(miss){live=false;D.forEach(j=>cs[j].classList.add("ok"));msg.textContent="Вот что изменилось.";next()}else{miss=true;msg.textContent="Нет, эта осталась прежней. Есть ещё одна попытка."}}});g.append(b);return b});
-    later(()=>{cs.forEach(b=>b.textContent="");msg.textContent="…";later(()=>{cs.forEach((b,i)=>b.textContent=B[i]);live=true;msg.textContent=k===1?"Какая картинка изменилась?":`Найди все изменившиеся: их ${k}.`},.9)},sec)};
+  const round=()=>{r++;found=0;miss=false;const P=shuffle(EM()),A=P.slice(0,n),D=new Set(shuffle([...A.keys()]).slice(0,k)),B=A.map((x,i)=>D.has(i)?P[n+i]:x);let live=false;cap.textContent=`Раунд ${r} из 5`;msg.textContent="Запоминай!";g.innerHTML="";
+    const cs=A.map((x,i)=>{const b=btn("chq","",()=>{if(!live||b.disabled)return;b.disabled=true;if(D.has(i)){FX.ok();b.classList.add("ok");found++;if(found===k){live=false;if(!miss)ok++;msg.textContent=miss?"Нашёл, но не с первого раза.":"Верно!";next()}}else{FX.bad();b.classList.add("bad");if(miss){live=false;D.forEach(j=>cs[j].classList.add("ok"));msg.textContent="Вот что изменилось.";next()}else{miss=true;msg.textContent="Нет, эта осталась прежней. Есть ещё одна попытка."}}});b.innerHTML=PLAY.sym(...x);g.append(b);return b});
+    later(()=>{cs.forEach(b=>b.innerHTML="");msg.textContent="…";later(()=>{cs.forEach((b,i)=>{b.innerHTML=PLAY.sym(...B[i])});live=true;msg.textContent=k===1?"Какой знак изменился?":`Найди все изменившиеся: их ${k}.`},.9)},sec)};
   const next=()=>later(()=>{if(r<5)round();else{over=true;end(`${ok} из 5 с первого раза`,ok,{win:ok>=3,p:ok/5})}},1.5);round();return()=>{over=true;tm.forEach(clearTimeout)}}});
 
 /* ================= НАЙДИ ЧИСЛА ================= */
@@ -163,6 +164,7 @@ const SCENES=[
   it:[c=>`<circle r="19" fill="${c}"/><path d="M-17-7q17 7 34 0M-18 5q18 8 36 0" stroke="#0002" stroke-width="3" fill="none"/>`,c=>`<circle r="15" fill="${c}"/><ellipse rx="27" ry="7" fill="none" stroke="${c}" stroke-width="4" transform="rotate(-18)"/>`,c=>`<path d="M0-27q14 13 13 32h-26q-1-19 13-32z" fill="${c}"/><path d="M-13 5l-9 12h11zM13 5l9 12h-11z" fill="#c8322b"/>`,c=>`<path d="M-16-12l12-8 16 4 8 14-6 14-16 7-14-8-3-13z" fill="${c}"/>`]},
  {n:"Осенний лес",bg:["#ffd9a0","#e9a24f"],col:["#d9482b","#f4b400","#8a9a3b","#b5602a","#fff0c9"],back:(R)=>{let o="";for(let i=0;i<13;i++){const x=R(360),y=200+R(300),k=.7+Math.random()*.9;o+=`<g transform="translate(${x} ${y}) scale(${k})" opacity=".8"><rect x="-6" y="0" width="12" height="70" fill="#7a4a21"/><circle cy="-14" r="38" fill="${["#c4561f","#dc8a1c","#a3712a","#97892f"][R(4)]}"/></g>`}for(let i=0;i<46;i++)o+=`<ellipse cx="${R(360)}" cy="${R(520)}" rx="7" ry="3.5" transform="rotate(${R(180)} ${R(360)} ${R(520)})" fill="${["#d9482b","#8f3d14","#f4d06a"][R(3)]}" opacity=".6"/>`;return o},
   it:[c=>`<path d="M0-24q22 8 18 28-10 14-18 18-8-4-18-18-4-20 18-28z" fill="${c}"/><path d="M0-20v44" stroke="#0002" stroke-width="2"/>`,c=>`<path d="M-22 0a22 19 0 0 1 44 0z" fill="${c}"/><path d="M-7 0h14l3 19h-20z" fill="#fff6e0"/>`,c=>`<ellipse rx="16" ry="20" cy="3" fill="${c}"/><path d="M-17-5a17 13 0 0 1 34 0z" fill="#6b3f17"/>`,c=>`<circle r="18" fill="${c}"/><path d="M0-18q2-8 8-8" stroke="#6b3f17" stroke-width="3" fill="none"/>`]}];
+PLAY.scenes=SCENES;
 /* раскладываем предметы как можно дальше друг от друга */
 function scatter(n){const P=[];for(let i=0;i<n;i++){let b=null,bd=-1;for(let k=0;k<70;k++){const x=30+Math.random()*300,y=32+Math.random()*456;let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(p[0]-x,p[1]-y));if(d>bd){bd=d;b=[x,y]}}P.push(b)}return P}
 add({id:"schulte",t:"fun",e:"🔢",n:"Найди числа",d:"Находи числа по порядку на время. Чем дальше, тем хитрее они спрятаны.",

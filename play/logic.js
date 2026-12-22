@@ -2,7 +2,7 @@
    Поля строятся на лету и проверяются решателем: у каждой задачи есть решение, угадывать не нужно. */
 (function(){
 "use strict";
-const {rnd,shuffle,h,btn,rows,geo,pick,add,use,isUsed,fresh}=PLAY;
+const {rnd,shuffle,h,btn,rows,geo,pick,add,use,isUsed,fresh}=PLAY,FX=new Proxy({},{get:(_,k)=>(...a)=>PLAY.FX[k](...a)});
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=w=>w.toUpperCase().replace(/Ё/g,"Е");
 const bar=(...b)=>{const e=h("div","p-bar");e.append(...b);return e};
@@ -127,7 +127,7 @@ function runCross(box,end,ctx,z,scan){let cur=0,pos=0,over=false,seen=0;const W=
     if(c==="⌫"){if(!z.v[ks[pos]]&&pos>0)pos--;if(!lock(ks[pos]))delete z.v[ks[pos]];ctx.save(z);return draw()}if(c==="⏎")return step(1);
     if(!lock(ks[pos]))z.v[ks[pos]]=c;after()};
   const after=()=>{const p=z.P[cur],ks=keys(p);ctx.save(z);if(z.P.every(ok)){over=true;draw();setTimeout(()=>end(scan?"Сканворд разгадан":"Кроссворд разгадан",null,{win:z.hints<=z.P.length/2,text:`Слов: ${z.P.length}. Подсказок: ${z.hints}.`}),600);return}
-    if(ok(p)){step(1);return}const f=ks.findIndex((k,i)=>i>pos&&!z.v[k]),e=ks.findIndex(k=>!z.v[k]);if(e<0){g.classList.add("shake");setTimeout(()=>g.classList.remove("shake"),300);pos=Math.min(ks.length-1,pos+1)}else pos=f>=0?f:e;draw()};
+    if(ok(p)){FX.clear(z.P.filter(ok).length%6);step(1);return}const f=ks.findIndex((k,i)=>i>pos&&!z.v[k]),e=ks.findIndex(k=>!z.v[k]);if(e<0){FX.bad();g.classList.add("shake");setTimeout(()=>g.classList.remove("shake"),300);pos=Math.min(ks.length-1,pos+1)}else pos=f>=0?f:e;draw()};
   const hb=btn("p-b","Открыть букву",()=>{if(over)return;const ks=keys(z.P[cur]);if(z.v[ks[pos]]===ans.get(ks[pos]))pos=ks.findIndex(k=>z.v[k]!==ans.get(k));if(pos<0)return step(1);z.hints++;z.v[ks[pos]]=ans.get(ks[pos]);after()});
   const wrap=h("div","cwrap"),top=h("div","c-top"),dock=h("div","dock");top.append(h("div","caps",z.th?(z.th.includes(";")?"Темы: ":"Тема: ")+z.th:`Слов на поле: ${z.P.length}`),hb);wrap.append(g);dock.append(clue,keyboard(on));const off=phys(on);box.append(top,wrap,dock);step(0);if(ok(z.P[0]))step(1);else{cur=0;pos=Math.max(0,keys(z.P[0]).findIndex(k=>!z.v[k]));draw()}
   return()=>{over=true;off()}}
@@ -179,7 +179,7 @@ add({id:"links",t:"logic",n:"Связи",d:"Перед тобой 16 слов. �
      z.o.filter(w=>!z.f.some(i=>z.C[i].w.includes(w))).forEach(w=>{const b=btn("lw"+(sel.includes(w)?" on":"")+(w.length>9?" sm":""),w,()=>{if(over)return;sel.includes(w)?sel=sel.filter(x=>x!==w):sel.length<4&&sel.push(w);draw()});g.append(b)});
      msg.textContent=msg.dataset.t||`Можно ошибиться ещё ${z.m} ${PLAY.plural(z.m,"раз","раза","раз")}.`};
    const check=()=>{if(over)return;if(sel.length<4){msg.dataset.t="Выбери четыре слова.";draw();return}const i=z.C.findIndex(c=>sel.every(w=>c.w.includes(w)));msg.dataset.t="";
-     if(i>=0){z.f.push(i);sel=[]}else{z.m--;const near=z.C.some(c=>sel.filter(w=>c.w.includes(w)).length===3);msg.dataset.t=near?`Почти: три слова из одной группы. Осталось ошибок: ${z.m}.`:`Это не группа. Осталось ошибок: ${z.m}.`;g.classList.add("shake");setTimeout(()=>g.classList.remove("shake"),300)}
+     if(i>=0){FX.clear(z.f.length+1);z.f.push(i);sel=[]}else{FX.bad();z.m--;const near=z.C.some(c=>sel.filter(w=>c.w.includes(w)).length===3);msg.dataset.t=near?`Почти: три слова из одной группы. Осталось ошибок: ${z.m}.`:`Это не группа. Осталось ошибок: ${z.m}.`;g.classList.add("shake");setTimeout(()=>g.classList.remove("shake"),300)}
      ctx.save(z);if(z.f.length===4||z.m<1){over=true;const win=z.m>0;z.C.forEach((_,k)=>z.f.includes(k)||z.f.push(k));sel=[];msg.dataset.t=win?"Все группы найдены.":"Ошибки закончились. Вот верные группы.";draw();chk.replaceWith(btn("p-b main","Итог",()=>end(win?"Все связи найдены":"В этот раз не вышло",null,{win})));return}draw()};
    const chk=btn("p-b main","Проверить",check);box.append(g,msg,bar(btn("p-b","Перемешать",()=>{z.o=shuffle(z.o);draw()}),chk));draw()};
   if(ctx.saved)go(ctx.saved);else pickCats("links",4,4,ctx.lv).then(C=>go(C&&{C,o:shuffle(C.flatMap(c=>c.w)),f:[],m:4})).catch(()=>box.append(h("p","q-load","Слова не загрузились. Проверь интернет.")));return()=>{over=true}}});
@@ -200,9 +200,9 @@ add({id:"mines",t:"logic",n:"Сапёр",d:"Найди все мины по чи
   const g=h("div","mn");g.style.setProperty("--w",W);const msg=h("p","p-msg");
   const open=i=>{const q=[i];while(q.length){const x=q.pop();if(z.op.includes(x))continue;z.op.push(x);z.fl=z.fl.filter(f=>f!==x);if(!num(x))q.push(...nbr(x,W,H).filter(j=>!z.op.includes(j)))}};
   const mark=i=>{if(over||z.op.includes(i))return;z.fl.includes(i)?z.fl=z.fl.filter(x=>x!==i):z.fl.push(i);ctx.save(z);draw()};
-  const tap=i=>{if(over)return;if(z.op.includes(i)){const fs=nbr(i,W,H).filter(j=>z.fl.includes(j)).length;if(fs&&fs===num(i)){for(const j of nbr(i,W,H))if(!z.fl.includes(j)&&!z.op.includes(j)){if(M.has(j))return boom(j);open(j)}}}else if(flag)return mark(i);else if(z.fl.includes(i))return;else if(M.has(i))return boom(i);else open(i);
+  const tap=i=>{if(over)return;if(z.op.includes(i)){const fs=nbr(i,W,H).filter(j=>z.fl.includes(j)).length;if(fs&&fs===num(i)){for(const j of nbr(i,W,H))if(!z.fl.includes(j)&&!z.op.includes(j)){if(M.has(j))return boom(j);open(j)}}}else if(flag)return mark(i);else if(z.fl.includes(i))return;else if(M.has(i))return boom(i);else{open(i);FX.slide()}
     ctx.save(z);draw();if(z.op.length===W*H-M.size){over=true;setTimeout(()=>end("Все мины найдены",null,{win:true}),500)}};
-  const boom=i=>{over=true;draw();M.forEach(j=>{cs[j].className="mc mine"+(j===i?" hit":"");cs[j].textContent="✹"});setTimeout(()=>end("Мина! В этот раз не вышло",null,{win:false,text:"Следующее поле будет другим, той же сложности."}),1300)};
+  const boom=i=>{over=true;FX.bad();draw();M.forEach(j=>{cs[j].className="mc mine"+(j===i?" hit":"");cs[j].textContent="✹"});setTimeout(()=>end("Мина! В этот раз не вышло",null,{win:false,text:"Следующее поле будет другим, той же сложности."}),1300)};
   const cs=Array.from({length:W*H},(_,i)=>{const b=btn("mc","",()=>{if(b.lp){b.lp=0;return}tap(i)});b.onpointerdown=()=>{b.lp=0;tm=setTimeout(()=>{b.lp=1;mark(i)},420)};b.onpointerup=b.onpointerleave=()=>clearTimeout(tm);b.oncontextmenu=e=>{e.preventDefault()};g.append(b);return b});
   const fb=btn("p-b","Флажок",()=>{flag=!flag;draw()});
   const draw=()=>{cs.forEach((b,i)=>{const o=z.op.includes(i),n=o?num(i):0;b.className="mc"+(o?" op n"+n:"")+(z.fl.includes(i)?" fl":"");b.textContent=o?(n||""):z.fl.includes(i)?"⚑":"";b.setAttribute("aria-label",o?`Рядом мин: ${n}`:z.fl.includes(i)?"Флажок":"Закрытая клетка")});fb.setAttribute("aria-pressed",flag);msg.textContent=`Мин на поле: ${M.size}. Флажков: ${z.fl.length}.`};
@@ -221,7 +221,7 @@ add({id:"nono",t:"logic",n:"Японский кроссворд",d:"Закрас
   const line=(t,l)=>Array.from({length:N},(_,i)=>z.v[t?i*N+l:l*N+i]===1),C=z.C.map(a=>{const e=h("div","nh");a.forEach(x=>e.append(h("span","",x)));g.append(e);return e}),R=[],cs=[];
   for(let r=0;r<N;r++){const e=h("div","nv");z.R[r].forEach(x=>e.append(h("span","",x)));g.append(e);R.push(e);for(let c=0;c<N;c++){const i=r*N+c,b=h("div","nc");b.dataset.i=i;if(c%5===4&&c<N-1)b.classList.add("br");if(r%5===4&&r<N-1)b.classList.add("bb");g.append(b);cs.push(b)}}
   const draw=()=>{cs.forEach((b,i)=>{b.classList.toggle("on",z.v[i]===1);b.classList.toggle("x",z.v[i]===2)});for(let i=0;i<N;i++){R[i].classList.toggle("dn",runs(line(0,i)).join()===z.R[i].join());C[i].classList.toggle("dn",runs(line(1,i)).join()===z.C[i].join())}};
-  const paint=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest(".nc");if(!b||over||brush==null||!g.contains(b))return;if(z.v[b.dataset.i]!==brush){z.v[b.dataset.i]=brush;draw()}};
+  const paint=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest(".nc");if(!b||over||brush==null||!g.contains(b))return;if(z.v[b.dataset.i]!==brush){z.v[b.dataset.i]=brush;FX.pick();draw()}};
   g.onpointerdown=e=>{const b=e.target.closest(".nc");if(!b||over)return;e.preventDefault();brush=(z.v[b.dataset.i]+1)%3;paint(e)};g.onpointermove=e=>{if(brush!=null)paint(e)};
   const up=()=>{if(brush==null)return;brush=null;ctx.save(z);if(!over&&[...R,...C].every(e=>e.classList.contains("dn"))){over=true;g.classList.add("won");setTimeout(()=>end("Узор собран",null,{win:true}),1100)}};
   addEventListener("pointerup",up);addEventListener("pointercancel",up);box.append(g,bar(btn("p-b","Очистить поле",()=>{if(over)return;z.v.fill(0);ctx.save(z);draw()}),btn("p-b","Подсказка",()=>{if(over)return;const w=[...z.v.keys()].filter(i=>(z.v[i]===1)!==(z.g[i]===1));if(w.length){const i=w[rnd(w.length)];z.v[i]=z.g[i]?1:2;brush=0;draw();up()}})));draw();
@@ -238,11 +238,15 @@ function waterSolve(T0){const seen=new Set();let bud=20000;const go=(T,d)=>{if(w
 function genWater(lv){const n=Math.min(10,3+lv);for(let t=0;t<60;t++){const b=shuffle(Array.from({length:n*4},(_,i)=>i%n)),T=Array.from({length:n},(_,i)=>b.slice(i*4,i*4+4));T.push([],[]);if(T.some(x=>x.length&&topRun(x)===4))continue;if(waterSolve(T))return{T,s:T.map(x=>x.slice()),mv:0,un:[]}}return null}
 add({id:"water",t:"logic",n:"Переливание",d:"Разлей цвета по колбам так, чтобы в каждой остался только один.",
  how:"Нажми на колбу, из которой льёшь, потом на ту, в которую льёшь. Лить можно в пустую колбу или на такой же цвет, если есть место. Цель: в каждой колбе только один цвет.",
- run(box,end,ctx){const z=ctx.saved||fresh("water",()=>genWater(ctx.lv),g=>g.T.map(t=>t.join("")).join("|"));ctx.save(z);let sel=-1,over=false;const g=h("div","wt"+(z.T.length>8?" sm":"")),msg=h("p","p-msg");
-  const draw=()=>{g.innerHTML="";z.T.forEach((t,i)=>{const b=btn("tb2"+(i===sel?" sel":"")+(t.length===4&&topRun(t)===4?" dn":""),"",()=>tap(i));b.setAttribute("aria-label",`Колба ${i+1}`);t.forEach(c=>{const e=h("i");e.style.background=COL[c];b.append(e)});g.append(b)});msg.textContent=`Ходов: ${z.mv}`};
-  const tap=i=>{if(over)return;if(sel<0){if(z.T[i].length)sel=i}else if(sel===i)sel=-1;else{const old=z.T.map(t=>t.slice());if(pour(z.T,sel,i)){z.un.push(old);z.un=z.un.slice(-60);z.mv++;sel=-1;ctx.save(z)}else sel=z.T[i].length?i:-1}draw();
-    if(wdone(z.T)){over=true;setTimeout(()=>end("Все цвета разлиты",null,{win:true,text:`Ходов: ${z.mv}.`}),600)}};
-  box.append(g,msg,bar(btn("p-b","Отменить ход",()=>{if(z.un.length&&!over){z.T=z.un.pop();z.mv++;sel=-1;ctx.save(z);draw()}}),btn("p-b","Начать заново",()=>{if(over)return;z.T=z.s.map(t=>t.slice());z.mv=0;z.un=[];sel=-1;ctx.save(z);draw()})));draw();return()=>{over=true}}});
+ run(box,end,ctx){const z=ctx.saved||fresh("water",()=>genWater(ctx.lv),g=>g.T.map(t=>t.join("")).join("|"));ctx.save(z);let sel=-1,over=false,busy=false,tm=[];const g=h("div","wt"+(z.T.length>8?" sm":"")),msg=h("p","p-msg"),later=(f,d)=>tm.push(setTimeout(f,d));
+  const tubes=z.T.map((_,i)=>{const b=btn("tb2","",()=>tap(i));b.setAttribute("aria-label",`Колба ${i+1}`);g.append(b);return b}),lay=c=>{const e=h("i");e.style.background=COL[c];return e};
+  const marks=()=>{tubes.forEach((b,i)=>{const t=z.T[i];b.classList.toggle("sel",i===sel);b.classList.toggle("dn",t.length===4&&topRun(t)===4)});msg.textContent=`Ходов: ${z.mv}`},draw=()=>{tubes.forEach((b,i)=>{b.style.transform="";b.replaceChildren(...z.T[i].map(lay))});marks()};
+  /* колба подъезжает к соседней, наклоняется, и цвет перетекает струёй */
+  const flow=(a,b,n,c)=>{busy=true;const A=tubes[a],B=tubes[b],ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),side=ra.left<=rb.left?-1:1,dx=rb.left-ra.left+side*(rb.width*.72),dy=rb.top-ra.top-rb.height*.42;A.style.zIndex=5;A.style.transition="transform .24s var(--out)";A.classList.remove("sel");A.style.transform=`translate(${dx-(0)}px,${dy}px) rotate(${-side*62}deg)`;
+    later(()=>{PLAY.FX.pour();const w=h("u");w.style.cssText=`background:${COL[c]};left:${rb.left-g.getBoundingClientRect().left+rb.width/2-3}px;top:${rb.top-g.getBoundingClientRect().top-10}px;height:${rb.height*(1-.225*(z.T[b].length-n))}px`;g.append(w);[...A.children].slice(-n).forEach(e=>e.style.height=0);for(let k=0;k<n;k++){const e=lay(c);e.style.height=0;B.append(e);requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.height=""))}
+      later(()=>{w.remove();A.style.transform="";later(()=>{A.style.zIndex=A.style.transition="";busy=false;draw();if(z.T[b].length===4&&topRun(z.T[b])===4)PLAY.FX.clear(3);if(wdone(z.T)&&!over){over=true;setTimeout(()=>end("Все цвета разлиты",null,{win:true,text:`Ходов: ${z.mv}.`}),600)}},200)},330)},230)};
+  const tap=i=>{if(over||busy)return;if(sel<0){if(z.T[i].length)sel=i}else if(sel===i)sel=-1;else{const old=z.T.map(t=>t.slice()),from=sel;if(pour(z.T,sel,i)){z.un.push(old);z.un=z.un.slice(-60);z.mv++;sel=-1;ctx.save(z);flow(from,i,old[from].length-z.T[from].length,z.T[i].at(-1));msg.textContent=`Ходов: ${z.mv}`;return}sel=z.T[i].length?i:-1}marks()};
+  box.append(g,msg,bar(btn("p-b","Отменить ход",()=>{if(z.un.length&&!over&&!busy){z.T=z.un.pop();z.mv++;sel=-1;ctx.save(z);draw()}}),btn("p-b","Начать заново",()=>{if(over||busy)return;z.T=z.s.map(t=>t.slice());z.mv=0;z.un=[];sel=-1;ctx.save(z);draw()})));draw();return()=>{over=true;tm.forEach(clearTimeout)}}});
 
 PLAY.test={genMatch,genSudoku,sudokuSolve,genCross,genScan,genMines,genNono,genWater,drawMatch};
 })();
