@@ -1,0 +1,19 @@
+/* Рисунки к текстовым карточкам: по теме, цвета берутся из палитры карточки (--i тёмный/светлый контур, --s поддержка, --a акцент). */
+(()=>{
+const S="var(--s)",A="var(--a)",I="var(--i)",W="#fff",D="#0003";
+const helix=()=>{let r="",a="",b="";
+  for(let i=0;i<=60;i++){const t=i/60,x=-60+t*520,w=Math.sin(t*Math.PI*4)*78;a+=(i?"L":"M")+x.toFixed(1)+" "+(160+w).toFixed(1);b+=(i?"L":"M")+x.toFixed(1)+" "+(160-w).toFixed(1);
+    if(i%4===2&&Math.abs(w)>14)r+=`<path d="M${x.toFixed(1)} ${(160+w).toFixed(1)}V160" stroke="${A}" stroke-width="11"/><path d="M${x.toFixed(1)} 160V${(160-w).toFixed(1)}" stroke="${W}" stroke-width="11"/>`}
+  return `<g transform="rotate(-24 200 160)" fill="none" stroke-linejoin="round">${r}<path d="${b}" stroke="${S}" stroke-width="24"/><path d="${a}" stroke="${I}" stroke-width="24"/></g>`};
+const coin=(x,y,r=38)=>`<circle cx="${x+3}" cy="${y+5}" r="${r}" fill="${D}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${A}"/><circle cx="${x}" cy="${y}" r="${r*.7}" fill="none" stroke="${W}" stroke-width="5"/><text x="${x}" y="${y+12}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="34" fill="${W}">₽</text>`;
+const leaf=(x,y,r,c,k=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0 0C-46-34-40-104 0-136 40-104 46-34 0 0z" fill="${c}"/><path d="M0 0C40-34 46-104 0-136z" fill="${D}"/><path d="M0 0V-108" stroke="${W}" stroke-width="4" opacity=".7"/></g>`;
+const win=(x,y,w,h,c)=>`<rect x="${x+8}" y="${y+10}" width="${w}" height="${h}" rx="18" fill="${D}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${c}"/>`;
+const PICS={
+ science:helix(),
+ food:`${leaf(130,196,-34,S,1.1)}${leaf(178,186,-8,W,1.15)}${leaf(250,190,22,S,1.2)}${leaf(296,200,48,W,.9)}<circle cx="214" cy="160" r="38" fill="${A}"/><path d="M214 122a38 38 0 0 1 0 76z" fill="${D}"/><circle cx="150" cy="172" r="27" fill="${A}"/><path d="M52 178h296c0 78-58 126-148 126S52 256 52 178z" fill="${I}"/><path d="M200 304c90 0 148-48 148-126h-52c0 70-34 118-96 126z" fill="${D}"/><path d="M52 178h296v14H53z" fill="${S}"/>`,
+ tech:`${win(30,70,210,150,S)}${win(96,34,250,196,W)}<path d="M96 74h250V52a18 18 0 0 0-18-18H114a18 18 0 0 0-18 18z" fill="${A}"/><circle cx="118" cy="54" r="6" fill="${W}"/><circle cx="138" cy="54" r="6" fill="${W}"/><circle cx="221" cy="134" r="30" fill="#101b3d"/><path d="M209 150h24l12 56h-48z" fill="#101b3d"/><rect x="216" y="206" width="150" height="82" rx="24" fill="${A}"/><path d="M328 280l34 26-6-42z" fill="${A}"/><path d="M240 234h100M240 256h64" stroke="#101b3d" stroke-width="10" stroke-linecap="round"/>`,
+ save:`<path d="M118 74h164v26c30 12 44 34 44 66v92c0 28-16 44-44 44H118c-28 0-44-16-44-44v-92c0-32 14-54 44-66z" fill="${W}" opacity=".55"/>${coin(166,146)}${coin(240,152)}${coin(126,206)}${coin(200,202)}${coin(276,208)}${coin(150,258)}${coin(224,258)}<rect x="104" y="46" width="192" height="36" rx="12" fill="${I}"/><path d="M104 66h192v4a12 12 0 0 1-12 12H116a12 12 0 0 1-12-12z" fill="${D}"/><path d="M96 142c4-16 12-24 26-30" stroke="${W}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M282 100c30 12 44 34 44 66v92c0 28-16 44-44 44h-22c28 0 40-16 40-44v-92c0-32-12-54-38-66z" fill="${D}"/>`,
+ english:`<path d="M58 40h204a32 32 0 0 1 32 32v90a32 32 0 0 1-32 32H132l-52 44 8-44H58a32 32 0 0 1-32-32V72a32 32 0 0 1 32-32z" fill="${W}"/><text x="160" y="152" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="104" fill="#16130d">Aa</text><path d="M214 176h128a30 30 0 0 1 30 30v50a30 30 0 0 1-30 30h-10l10 32-46-32h-82a30 30 0 0 1-30-30v-50a30 30 0 0 1 30-30z" fill="${A}"/><path d="M216 216h122M216 246h80" stroke="${W}" stroke-width="12" stroke-linecap="round"/>`
+};
+window.topicPic=t=>PICS[t]?`<svg class="pic" viewBox="0 0 400 320" aria-hidden="true">${PICS[t]}</svg>`:"";
+})();

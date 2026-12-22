@@ -205,11 +205,13 @@ function enText(it){
   return `<p class="en">${words(it.en)}</p>`;
 }
 /* текст карточки: всё, что влезает на экран, снизу плавно гаснет; нажатие открывает статью целиком */
-const tb=(it,vocab)=>`<div class="tb" data-a="open"><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}${vocab}</div><button class="act more" data-a="open">${it.long?"📖 Читать полностью · "+(+it.long||5)+" мин":"Читать полностью ›"}</button>`;
+const tb=(it,vocab)=>`<div class="tb" data-a="open"><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}${vocab}</div><button class="act more" data-a="open">${readLabel(it)}</button>`;
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* разный дизайн текстовых карточек: соседние никогда не совпадают */
-let lastD=-1;
-function nextDesign(){let d;do{d=Math.floor(Math.random()*5)}while(d===lastD);return lastD=d}
+/* фон, цвет текста на нём, поддержка, акцент */
+const PALETTES=[["#2350e0","#ffffff","#a9c4ff","#ffd23f"],["#cbe558","#14210a","#4f7a1c","#ff6a3d"],["#5b35d5","#ffffff","#c3b0ff","#ff8fb0"],["#ffcb2e","#231700","#e08a00","#2350e0"],["#12785f","#ffffff","#8fe0c4","#ffcb2e"],["#ff7352","#240600","#ffc9b3","#1c3fbf"]];
+let paletteNo=0;
+const readLabel=it=>it.long?"Читать · "+(+it.long||2)+" мин":"Читать";
 function cardHTML(it){
   const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
   const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
@@ -248,10 +250,14 @@ function cardHTML(it){
   const body=it.kind==="quiz"&&Array.isArray(it.options)
     ?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
     :tb(it,vocab);
-  const d=nextDesign();
-  return `<article class="card d${d}" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k};--a:${T.a||"#ff6f59"}">
-  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:`${art(it)}<div class="big${it.hook?" hk":""}">${esc(it.hook||T.n)}</div><div class="kind${isNew?" new":""}">${isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":esc(KIND[it.kind]||"")}</div>`}</div>
-  <div class="txt"><div class="meta">${meta}</div><h2 ${it.kind==="quiz"?"":'data-a="open"'}>${esc(it.title)}</h2>${body}${actions(it,T)}</div></article>`;
+  const n=paletteNo++,[g,i,s2,a2]=PALETTES[n%PALETTES.length],mark=isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
+  const quiz=it.kind==="quiz",ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
+  return `<article class="card story${n%2?" alt":""}${quiz?" quizc":""}" data-id="${esc(it.id)}" style="--g:${g};--i:${i};--s:${s2};--a:${a2};--c:${T.c};--k:${T.k}">
+  <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:window.topicPic(it.topic)}</div>
+  <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${mark||esc(KIND[it.kind]||"")}</span><span>${fmtDate(it.date)}</span></div>
+  ${it.hook?`<p class="hk2">${esc(it.hook)}</p>`:""}<h2 ${quiz?"":'data-a="open"'}>${esc(it.title)}</h2></div>
+  ${quiz?body:`<div class="tb" data-a="open"><p>${esc(it.body)}</p>${vocab}</div>`}
+  <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}</div></div></article>`;
 }
 function endHTML(){
   if(filter==="search"){const n=order.length;
@@ -386,7 +392,7 @@ const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
     if(activeCard&&activeCard!==card&&activeCard.classList.contains("exp"))collapse(activeCard);
-    activeCard=card;leave();dwell={id,t:Date.now(),card};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
+    activeCard=card;topMode(card);leave();dwell={id,t:Date.now(),card};seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
     if(card.classList.contains("vid"))startVideo(card);
     // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
     const list=cards(),i=list.indexOf(card),nx=list.slice(i+1,i+3).find(c=>c.classList.contains("vid"));
@@ -444,15 +450,18 @@ async function openReader(it){const card=[...document.querySelectorAll("#feed .c
   let L=null;if(it.long){try{const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(r.ok)L=await r.json()}catch{}}
   if(!L)L={sections:[{p:[it.body,it.more].filter(Boolean)}],takeaways:(it.vocab||[]).map(v=>v.en+" — "+v.ru),sources:it.source_title?[it.source_title]:[],short:1};
   tb.dataset.short=tb.innerHTML;
-  tb.innerHTML=`${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}${(L.sections||[]).map(x=>`${x.h?`<h3>${esc(x.h)}</h3>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}`).join("")}
+  tb.innerHTML=`${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}${(L.sections||[]).map((x,n,all)=>`<section${n===all.length-1&&n?' class="fin"':""}>${x.h?`<h3>${esc(x.h)}</h3>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</section>`).join("")}
     ${L.takeaways?.length?`<div class="tk"><b>Главное</b><ul>${L.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
     ${L.sources?.length?`<p class="meta">Источник: ${L.sources.map(esc).join("; ")}</p>`:""}
     ${L.short?`<button class="act" data-deeper="${esc(it.id)}">${LS.get("sf.deeper",[]).includes(it.id)?"Подробная статья будет завтра":"Хочу подробную статью"}</button>`:""}
-    <button class="act more" data-a="fold">Свернуть ↑</button>`;
+    ${card.classList.contains("story")?"":`<button class="act more" data-a="fold">Свернуть ↑</button>`}`;
   card.classList.add("exp");const m=card.querySelector(".act.more[data-a=open]");if(m)m.textContent="Свернуть ↑";
-  card.querySelector(".txt").scrollTop=0}
+  card.scrollTop=0;card.querySelector(".txt").scrollTop=0;topMode(card)}
+/* верхняя панель подстраивается под цвет текстовой карточки, а во время чтения уходит */
+function topMode(card){const st=card.classList.contains("story"),t=document.querySelector(".top");t.classList.toggle("onstory",st);t.classList.toggle("away",st&&card.classList.contains("exp"));
+  if(st){t.style.setProperty("--g",card.style.getPropertyValue("--g"));t.style.setProperty("--i",card.style.getPropertyValue("--i"))}}
 function collapse(card){const tb=card.querySelector(".tb");if(tb?.dataset.short!=null){tb.innerHTML=tb.dataset.short;delete tb.dataset.short}
-  card.classList.remove("exp");const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.textContent=it.long?"📖 Читать полностью · "+(+it.long||5)+" мин":"Читать полностью ›";card.querySelector(".txt").scrollTop=0}
+  card.classList.remove("exp");const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.textContent=readLabel(it);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
 document.addEventListener("click",e=>{
   const dp=e.target.closest("[data-deeper]");if(dp){const id=dp.dataset.deeper,it=byId.get(id);if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
     const d=LS.get("sf.deeper",[]);if(!d.includes(id)){d.push(id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+id+" — "+(it?.title||""))}dp.textContent="Подробная статья будет завтра";toast("Напишу подробную статью к утру")}});
@@ -476,12 +485,12 @@ $("prefs").onclick=()=>startOnb(P.done?5:0);
 
 /* «Слушать»: озвучка карточки голосом телефона */
 let speaking=null;
-function stopSpeech(){if(!speaking)return;speechSynthesis.cancel();speaking.innerHTML=ICON.play+"Слушать";speaking=null}
+function stopSpeech(){if(!speaking)return;speechSynthesis.cancel();speaking.innerHTML=speaking.classList.contains("ia")?ICON.on:ICON.play+"Слушать";speaking=null}
 function listen(it,btn){
   if(speaking===btn){stopSpeech();return}stopSpeech();
   const text=[it.title,it.kind==="quiz"?(it.options||[]).map((o,i)=>`Вариант ${i+1}: ${o}.`).join(" "):it.body,it.kind==="quiz"?"":it.more].filter(Boolean).join(". ");
   const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;
-  u.onend=()=>{if(speaking===btn)stopSpeech()};speaking=btn;btn.innerHTML=ICON.stop+"Стоп";speechSynthesis.speak(u);
+  u.onend=()=>{if(speaking===btn)stopSpeech()};speaking=btn;btn.innerHTML=ICON.stop+(btn.classList.contains("ia")?"":"Стоп");speechSynthesis.speak(u);
 }
 
 /* ---------- знакомство и резюме ---------- */
