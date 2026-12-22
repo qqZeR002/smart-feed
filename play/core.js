@@ -51,11 +51,15 @@ function pick(id,items,n,key,d=x=>x.d){
 /* ---------- какая игра следующая: давно не попадавшиеся вперёд, виды чередуются ---------- */
 const G=[];
 const add=(...g)=>{G.push(...g)};
-const seq=()=>{const q={};
-  for(const t of["quiz","logic","fun"])q[t]=shuffle(G.filter(g=>g.t===t&&!S.sh["x-"+g.id])).sort((a,b)=>(S.sh[a.id]||0)-(S.sh[b.id]||0));
-  const plan=["quiz","logic","quiz","logic","fun"];let i=Math.floor(S.i||0);
-  return()=>{let g;for(let k=0;k<plan.length&&!g;k++){const t=plan[i++%plan.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
-const shown=id=>{S.sh[id]=Date.now();S.i=((S.i||0)+1)%5;store()};
+/* сравнения («что дороже», «кто тяжелее») идут отдельным видом vs: каждая четвёртая игра, и начинаем с них */
+const PLAN=["vs","logic","quiz","logic","vs","quiz","fun","logic"];
+const kind=g=>g.vs?"vs":g.t;
+const seq=()=>{const q={vs:[],quiz:[],logic:[],fun:[]};
+  shuffle(G.filter(g=>!S.sh["x-"+g.id])).sort((a,b)=>(S.sh[a.id]||0)-(S.sh[b.id]||0)).forEach(g=>q[kind(g)].push(g));
+  let i=G.some(g=>g.vs&&S.sh[g.id])?S.i||0:0;
+  return()=>{let g;for(let k=0;k<PLAN.length&&!g;k++){const t=PLAN[i++%PLAN.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
+/* следующая игра в чередовании идёт после той, которую только что увидели */
+const shown=id=>{S.sh[id]=Date.now();const t=kind(G.find(g=>g.id===id)||{}),n=PLAN.length;for(let k=0;k<n;k++){const j=((S.i||0)+k)%n;if(PLAN[j]===t){S.i=(j+1)%n;break}}store()};
 const exhausted=id=>{S.sh["x-"+id]=Date.now();store()};
 /* банк пополняется каждый день: раз в сутки снова пробуем виды, где вопросы кончились */
 for(const k in S.sh)if(k.slice(0,2)==="x-"&&Date.now()-S.sh[k]>864e5)delete S.sh[k];

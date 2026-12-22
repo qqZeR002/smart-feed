@@ -53,6 +53,7 @@ function mathQ(L){
   return{d,q,...(()=>{const m=mk(v,w);return{o:m.o.map(y=>Number.isInteger(y)?String(y):String(y).replace(".",",")),a:m.a}})(),x,key:q};
 }
 
+const VS=new Set(["price","google","people","films","height","peaks","mass","speed","kcal","popul","born"]);/* сравнения двух вещей */
 const QUIZ=[
 {id:"flags",n:"Угадай флаг",d:"Чей это флаг? От простых к сложным.",make:async(id,lv)=>{const L=await geo();
   return pick(id,L,cnt(lv,10),x=>x.c).map(c=>({q:"Флаг какой страны на картинке?",img:()=>flag(c.c),...mk(c.n,others(c,L,lv).map(x=>x.n)),x:`${c.n}: столица ${c.cap}.`,key:c.c}))}},
@@ -131,6 +132,6 @@ function runQuiz(def,box,end,ctx){
   def.make(id,ctx.lv).then(q=>{if(over)return;Q=q;if(!Q.length){PLAY.exhausted(id);end(null);return}show()}).catch(()=>{if(over)return;body.innerHTML="";body.append(h("p","q-load","Вопросы не загрузились. Проверь интернет и попробуй ещё раз."),btn("q-next","Повторить",()=>{box.innerHTML="";runQuiz(def,box,end,ctx)}))});
   return()=>{over=true;clearTimeout(tm)};
 }
-QUIZ.forEach(q=>add({...q,t:"quiz",inline:true,run:(box,end,ctx)=>runQuiz(q,box,end,ctx)}));
+QUIZ.forEach(q=>add({...q,t:"quiz",vs:VS.has(q.id),inline:true,run:(box,end,ctx)=>runQuiz(q,box,end,ctx)}));
 PLAY.flag=flag;
 })();
