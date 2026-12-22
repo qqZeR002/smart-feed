@@ -129,12 +129,36 @@ add({id:"mate",t:"logic",n:"Шахматные задачи",d:"Найди хо�
    const P=pick("mate",R.map(l=>{const [d,f,m,q]=l.split("|");return{d:+d,f,m,q}}),9,x=>x.f),L=[];if(P.length<3)return go(null);for(let k=0;k<3;k++){const T=P.slice(Math.floor(k*P.length/3),Math.floor((k+1)*P.length/3));L.push(T.find(x=>!L.some(y=>y.q===x.q))||T[0])}
    L.forEach(x=>use("mate",x.f));go({v:2,L:L.map(x=>[x.d,x.f,x.m]),i:0,ok:0})}).catch(()=>load(box));return()=>{over=true}}});
 /* ================= СОБЕРИ СЛОВО ================= */
-add({id:"anagram",t:"fun",n:"Собери слово",d:"Буквы перепутались. Собери из них слова по подсказкам.",
- how:"Прочитай подсказку и нажимай на буквы по порядку, чтобы получилось слово. Нажми на собранное слово, чтобы убрать последнюю букву. Всего пять слов.",
- run(box,end,ctx){let over=false;rows("words").then(R=>{const P=pick("anagram",R.map(l=>{const [d,w,c]=l.split("|");return{d:+d,w:norm(w),c}}).filter(x=>x.w.length>3),5,x=>x.w);if(over)return;if(!P.length){PLAY.exhausted("anagram");return end(null)}let i=0,ok=0;const cap=h("div","caps"),q=h("h3","q-q"),ans=btn("an-w","",()=>{const b=cur.pop();if(b){b.disabled=false;draw()}}),pool=h("div","g-letters"),msg=h("p","p-msg");let cur=[],W;
-   const draw=()=>{ans.textContent=cur.map(b=>b.textContent).join("")+"·".repeat(W.w.length-cur.length)};
-   const next=()=>{i++;i<P.length?show():(over=true,end(`Собрано слов: ${ok} из ${P.length}`,null,{win:ok>2,p:ok/P.length}))};
-   const show=()=>{W=P[i];use("anagram",W.w);cur=[];cap.textContent=`Слово ${i+1} из ${P.length}`;q.textContent=W.c;q.classList.toggle("emo-q",!/[а-яё0-9]/i.test(W.c));msg.textContent="";pool.innerHTML="";let m=shuffle([...W.w]);for(let k=0;k<9&&m.join("")===W.w;k++)m=shuffle(m);m.forEach(c=>{const b=btn("g-cell let",c,()=>{if(over)return;b.disabled=true;cur.push(b);draw();if(cur.length===W.w.length){if(ans.textContent===W.w){ok++;ans.classList.add("ok");setTimeout(()=>{ans.classList.remove("ok");next()},700)}else{ans.classList.add("shake");msg.textContent="Пока не то слово. Убери буквы и попробуй иначе.";setTimeout(()=>ans.classList.remove("shake"),300)}}});pool.append(b)});draw()};
-   box.append(cap,q,ans,pool,msg,bar(btn("p-b","Показать слово",()=>{if(over||ans.classList.contains("ok"))return;msg.textContent=`Это слово: ${W.w}.`;pool.querySelectorAll("button").forEach(b=>b.disabled=true);over=true;setTimeout(()=>{over=false;next()},1600)})));show()}).catch(()=>load(box));return()=>{over=true}}});
+/* буквы лежат по кругу: слово проводят пальцем от буквы к букве или набирают нажатиями; с ростом уровня на круге появляются лишние буквы */
+add({id:"anagram",t:"fun",n:"Собери слово",d:"Проведи пальцем по буквам на круге и собери слово по подсказке.",
+ how:"Прочитай подсказку. Проведи пальцем от буквы к букве, чтобы получилось слово, или нажимай на буквы по очереди. Чтобы убрать последнюю букву, нажми на неё ещё раз. С 5 уровня на круге появляются лишние буквы. Всего пять слов.",
+ run(box,end,ctx){let over=false,off=()=>{};const start=async()=>{
+   let z=ctx.saved;if(!z){const P=pick("anagram",(await rows("words")).map(l=>{const [d,w,c]=l.split("|");return{d:+d,w:norm(w),c}}).filter(x=>x.w.length>3&&x.w.length<11&&!/[^А-Я]/.test(x.w)),5,x=>x.w);z={P,i:0,r:[],h:0}}
+   if(over)return;const {P}=z;if(!P.length){PLAY.exhausted("anagram");return end(null)}
+   const extra=ctx.lv>=8?2:ctx.lv>=5?1:0;
+   const dots=h("div","wl-d"),q=h("h3","q-q"),slots=h("div","wl-s"),wheel=h("div","wl-w"),msg=h("p","p-msg");let W,L,cur,N,drag=null,busy=false,hint;
+   const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg"),line=document.createElementNS(NS,"polyline");svg.setAttribute("viewBox","0 0 100 100");svg.append(line);
+   const mix=btn("wl-m","",()=>{if(busy)return;cur=[];const p=shuffle(N.map((_,i)=>i));N.forEach((n,i)=>n.k=p[i]);place();draw();FX.slide()});mix.setAttribute("aria-label","Перемешать буквы");mix.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
+   const place=()=>N.forEach(n=>{const a=n.k/N.length*Math.PI*2-Math.PI/2;n.x=50+Math.cos(a)*36;n.y=50+Math.sin(a)*36;n.e.style.left=n.x+"%";n.e.style.top=n.y+"%"});
+   const draw=pt=>{dots.replaceChildren(...P.map((_,i)=>h("i",i<z.i?(z.r[i]?"ok":"no"):i===z.i?"on":"")));N.forEach(n=>n.e.classList.toggle("on",cur.includes(n)));
+     [...slots.children].forEach((s,i)=>{const c=cur[i]?.c,g=!c&&i<hint;s.textContent=c||(g?W.w[i]:"");s.className=c?"f":g?"g":""});
+     line.setAttribute("points",[...cur.map(n=>`${n.x},${n.y}`),...(pt&&cur.length&&cur.length<L?[pt.join()]:[])].join(" "))};
+   const next=()=>{z.i++;busy=false;if(z.i<P.length){ctx.save(z);show()}else{over=true;const ok=z.r.filter(Boolean).length;end(`Собрано слов: ${ok} из ${P.length}`,null,{win:ok>2,p:Math.max(0,(ok-z.h*.25)/P.length)})}};
+   const solve=good=>{busy=true;z.r[z.i]=good;[...slots.children].forEach((s,i)=>{s.textContent=W.w[i];s.className=good?"ok":"g";s.style.animationDelay=i*55+"ms"});good?FX.win():FX.lose();msg.textContent=good?["Верно!","Точно!","Отлично!"][rnd(3)]:`Это слово: ${W.w}.`;cur=[];line.setAttribute("points","");N.forEach(n=>n.e.classList.remove("on"));setTimeout(()=>{if(!over)next()},good?1100:1900)};
+   const check=()=>{if(cur.map(n=>n.c).join("")===W.w)return solve(true);busy=true;slots.classList.add("shake");FX.lose();msg.textContent="Не то слово. Попробуй другой порядок.";setTimeout(()=>{slots.classList.remove("shake");busy=false;cur=[];if(!over)draw()},420)};
+   const push=n=>{if(cur.length>=L||cur.includes(n))return false;cur.push(n);FX.pick();return true};
+   const pt=e=>{const r=wheel.getBoundingClientRect();return[(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]};
+   const hit=([x,y],r)=>N.find(n=>Math.hypot(n.x-x,n.y-y)<r);
+   const show=()=>{W=P[z.i];L=W.w.length;use("anagram",W.w);cur=[];hint=0;msg.textContent="";q.textContent=W.c;q.classList.toggle("emo-q",!/[а-яё0-9]/i.test(W.c));q.classList.toggle("long",W.c.length>34);
+     slots.style.setProperty("--n",L);slots.replaceChildren(...[...W.w].map(()=>h("span")));const bad="АОЕИНТСРВЛКМДПУ",add=shuffle([...bad].filter(c=>!W.w.includes(c))).slice(0,Math.min(extra,10-L));let m;for(let k=0;k<9;k++){m=shuffle([...W.w,...add]);if(m.join("")!==W.w)break}
+     N?.forEach(n=>n.e.remove());N=m.map((c,k)=>({c,k,e:h("span","wl-l",c)}));wheel.classList.toggle("many",N.length>8);wheel.append(...N.map(n=>n.e));place();draw()};
+   wheel.append(svg,mix);
+   wheel.onpointerdown=e=>{if(busy||over||e.target.closest("button"))return;e.preventDefault();const n=hit(pt(e),11);if(!n)return;drag={mv:false};if(cur.at(-1)===n){cur.pop();FX.slide()}else push(n);draw()};
+   const mv=e=>{if(!drag||busy||over)return;const p=pt(e),n=hit(p,8.5);if(n&&n!==cur.at(-1)){if(cur.at(-2)===n){cur.pop();drag.mv=true}else if(push(n))drag.mv=true}draw(p)};
+   const up=()=>{if(!drag||busy||over)return drag=null;const m=drag.mv;drag=null;if(cur.length===L)return check();if(m){if(cur.length>1)msg.textContent=`В слове букв: ${L}. Веди дальше, не отпуская палец.`;cur=[]}draw()};
+   const key=e=>{if(busy||over||e.ctrlKey||e.metaKey)return;const c=norm(e.key);if(e.key==="Backspace"){cur.pop();draw()}else if(/^[А-Я]$/.test(c)){const n=N.find(n=>n.c===c&&!cur.includes(n));if(n){push(n);draw();if(cur.length===L)check()}}};
+   const ev={pointermove:mv,pointerup:up,pointercancel:()=>{drag=null;cur=[];draw()}};for(const k in ev)addEventListener(k,ev[k]);document.addEventListener("keydown",key);off=()=>{for(const k in ev)removeEventListener(k,ev[k]);document.removeEventListener("keydown",key)};
+   box.classList.add("wheelg");box.append(dots,q,slots,msg,wheel,bar(btn("p-b","Открыть букву",()=>{if(busy||over)return;if(hint<L-1){hint++;z.h++;cur=[];FX.pick();draw()}}),btn("p-b","Показать слово",()=>{if(!busy&&!over)solve(false)})));show()};
+  start().catch(()=>load(box));return()=>{over=true;off()}}});
 Object.assign(PLAY.test=PLAY.test||{},{genCase,genFill,genDiff});
 })();

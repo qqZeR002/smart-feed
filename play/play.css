@@ -185,3 +185,12 @@
 @container (max-height:84px){.q-art canvas{visibility:hidden}}
 .q-row{background:var(--i);color:var(--g)}.q-opts.vs.lock .q-opt.vbar{opacity:1}
 @media(max-height:720px){.gameov .q-img svg{max-height:25dvh}.gameov .q-img .fl{max-height:27dvh;width:auto}.gameov .q-opts:not(.two):not(.vs):not(.pics) .q-opt{min-height:50px;padding-block:9px}.gameov .q-img~.q-opts,.gameov .q-body{gap:12px}.gameov .q-body .q-opts{gap:7px}}
+
+/* «Собери слово»: круг с буквами */
+.wl-d{display:flex;gap:6px}.wl-d i{flex:1;height:4px;border-radius:4px;background:var(--soft);transition:background-color .3s}.wl-d .on{background:color-mix(in srgb,var(--i) 45%,transparent)}.wl-d .ok{background:var(--good)}.wl-d .no{background:var(--i)}
+.wl-s{display:grid;grid-template-columns:repeat(var(--n),minmax(0,54px));gap:6px;justify-content:center;margin-top:4px}.wl-s span{aspect-ratio:1/1.12;border-radius:12px;display:grid;place-items:center;font-size:clamp(18px,calc(62vw/var(--n)),30px);font-weight:600;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--i) 26%,transparent);transition:background-color .2s}
+.wl-s .f{background:var(--cell);color:var(--ct);box-shadow:none}.wl-s .g{color:color-mix(in srgb,var(--i) 55%,transparent)}.wl-s .ok{background:var(--good);color:#fff;box-shadow:none;animation:pop .4s var(--spring) backwards}
+.wl-w{position:relative;width:min(100%,340px,44vh);aspect-ratio:1;margin:auto;border-radius:50%;background:var(--soft);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}.wl-w>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.wl-w polyline{fill:none;stroke:var(--a);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wl-l{position:absolute;width:20%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:clamp(22px,7.4vw,32px);font-weight:600;background:var(--cell);color:var(--ct);transition:left .45s var(--spring),top .45s var(--spring),background-color .15s,scale .25s var(--spring);pointer-events:none}.many .wl-l{width:17.5%;font-size:clamp(20px,6.4vw,27px)}.wl-l.on{background:var(--i);color:var(--g);scale:1.1}
+.wl-m{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;opacity:.75}.wl-m svg{width:26px;height:26px}.wl-m:active{transform:scale(.9)}
+@media(max-width:360px),(max-height:700px){.wheelg .p-bar{flex-wrap:nowrap}.wheelg .p-b{padding:0 12px;font-size:14px}.wl-w{width:min(100%,300px,40vh)}}
