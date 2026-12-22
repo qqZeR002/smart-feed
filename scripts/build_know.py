@@ -13,6 +13,8 @@
   1|вопрос|верный|неверный|неверный|неверный|почему         вопрос квиза, сложность 1-5
   ?1|утверждение|1 правда, 0 миф|почему
   =ТЕРМИН|определение
+
+«В этот день»: know/src/_days.txt, строка ММ-ДД|год|тема|хук|текст -> know/days/ММ.json
 """
 import hashlib, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -101,8 +103,25 @@ def parse(key):
     return arts, vids, quiz, terms
 
 
+def days(keys):
+    """366 событий, по одному на день; телефон качает только текущий месяц."""
+    by, seen = {}, set()
+    for n, line in enumerate((SRC / "_days.txt").read_text(encoding="utf-8").splitlines(), 1):
+        p = [x.strip() for x in line.split("|")]
+        if len(p) != 5 or not all(p) or not re.fullmatch(r"\d\d-\d\d", p[0]) or p[0] in seen or p[2] not in keys:
+            errors.append(f"_days:{n}: плохая строка или повтор дня: {line[:50]}"); continue
+        seen.add(p[0])
+        by.setdefault(p[0][:2], {})[p[0][3:]] = {"y": p[1], "topic": p[2], "hook": p[3], "body": p[4]}
+    if len(seen) != 366:
+        errors.append(f"_days: дней {len(seen)}, а нужно 366")
+    (KNOW / "days").mkdir(exist_ok=True)
+    for m, d in by.items():
+        (KNOW / "days" / f"{m}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     topics = [l.split("|") for l in (SRC / "_topics.txt").read_text(encoding="utf-8").splitlines() if l.strip() and l[0] != "/"]
+    days({t[0] for t in topics} | set("ai tech science space brain history psy health code books".split()))
     data = {t[0]: parse(t[0]) for t in topics if (SRC / f"{t[0]}.txt").exists()}
     need = {v[0] for d in data.values() for v in d[1]} - set(meta)
     if need:
