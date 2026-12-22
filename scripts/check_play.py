@@ -80,6 +80,14 @@ for n, line in rows("five"):
         if not re.fullmatch(r"[А-Я]{5}", norm(w)) or norm(w) in seen:
             fail("five", n, f"не пять букв или повтор: {w}")
         seen.add(norm(w))
+known = set()
+for n, line in rows("fivefact"):
+    w, _, fact = line.partition("|")
+    if norm(w) not in seen or norm(w) in known or not 10 < len(fact) < 130:
+        fail("fivefact", n, f"нет такого слова в five, повтор или длина пояснения: {w}")
+    known.add(norm(w))
+if seen - known:
+    fail("fivefact", 0, "нет пояснений: " + ", ".join(sorted(seen - known)))
 theme, seen = None, set()
 for n, line in rows("themes"):
     if line.startswith("="):

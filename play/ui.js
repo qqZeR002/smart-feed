@@ -24,7 +24,7 @@ function start(g,box,{again,back,other}){
   const ctx={lv:PLAY.level(g.id),saved:PLAY.saved(g.id),save:v=>PLAY.save(g.id,v)};
   const end=(title,v,o={})=>{if(dead)return;dead=true;off();stop&&stop();if(title==null)return again(PLAY.get("math"));
     const sec=Math.round((sp+Date.now()-t0)/1000),p=o.p??(o.win?1:o.win===false?0:.5),win=o.win??p>=.5,w0=PLAY.st(g.id).w,ch=PLAY.done(g.id,p),w1=PLAY.st(g.id).w,lv=PLAY.level(g.id),mx=lv===PLAY.top(g.id),rec=window.gameBest&&v!=null?gameBest(g.id,v):{};
-    window.sfDay&&sfDay("g");const dn=win?mark(g.id):0;FX[win?"win":"lose"]();
+    if(window.sfDay){sfDay("g");sfDay("g_"+g.id);sfDay("s",Math.min(1200,sec))}const dn=win?mark(g.id):0;FX[win?"win":"lose"]();
     box.innerHTML="";const r=h("div","g-res"+(win?" win":""));
     const art=h("div","r-art");const fs=ART.forms("",g.n);art.innerHTML=ART.html(win?PLAY.trophy(g.id):"waves",g.id+PLAY.st(g.id).n);r.append(art);
     r.append(h("h2","g-big",title));if(o.text)r.append(h("p","r-t",o.text));
