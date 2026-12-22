@@ -46,3 +46,4 @@ study|Как учиться|Язык и учёба|170|bulb,brain
 speech|Публичные выступления|Язык и учёба|60|masks,head
 lab|Опыты дома|Особое|150|science,bulb
 cross|Перекрёстки наук|Особое|275|brain,bulb
+cheat|Шпаргалки|Особое|45|book,bulb
