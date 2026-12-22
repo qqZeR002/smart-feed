@@ -56,6 +56,7 @@ const GROUPS=[["Логика и доски",g=>g.t==="logic"&&!g.topic],["Что
 PLAY.listHTML=(pal,esc)=>{const pos=g=>{const i=LEAD.indexOf(g.id);return i<0?99:i};
   return`<article class="card story glist" data-id="g-list" style="${pal}"><h2>Все игры</h2><p>Выбери любую или листай дальше, там игры идут вперемешку.</p>${GROUPS.map(([n,f])=>`<h3>${n}</h3><div class="gl">${G.filter(f).sort((a,b)=>pos(a)-pos(b)).map(g=>`<button data-a="pickgame" data-g="${esc(g.id)}"><b>${esc(g.n)}</b><small>${PLAY.saved(g.id)&&!g.inline?"Продолжить":"Уровень "+PLAY.level(g.id)}</small></button>`).join("")}</div>`).join("")}</article>`};
 
+PLAY.hub=(el,o)=>{el.innerHTML='<h1>Игры</h1>'+PLAY.listHTML('',o.esc);el.onclick=e=>{const b=e.target.closest('[data-g]');if(b)openGame(b.dataset.g)}};
 /* ---------- полноэкранное окно ---------- */
 let stopGame=null;
 window.openGame=function(id,style){
