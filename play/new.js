@@ -158,7 +158,7 @@ function planet(x,k,r,q=1){const [,,c]=PL[k];x.save();if(k===8){x.save();x.rotat
   if(k===9){[[-.72,.16],[-.38,.2],[.1,.2],[.52,.18]].forEach(([y,h])=>band(y,h,"#b87448"));band(-.14,.12,"#f2dcc0");x.fillStyle="#c4512f";x.beginPath();x.ellipse(.38*r,.24*r,.24*r,.15*r,0,0,7);x.fill()}if(k===10){spot(-.3,-.2,.5,"#ffe07a");spot(.4,.35,.35,"#ffb52e");spot(.35,-.5,.2,"#ffb52e")}
   x.restore();x.restore();
   /* тень и блик не вращаются вместе с планетой */
-  x.save();x.rotate(-q);x.beginPath();x.arc(0,0,r,0,7);x.clip();x.fillStyle="#0006";x.beginPath();x.arc(0,0,r,0,7);x.arc(-r*.32,-r*.34,r*1.12,0,7,true);x.fill("evenodd");x.restore();if(k===8){x.save();x.rotate(-.35);x.strokeStyle="#f4e3bd";x.lineWidth=r*.16;x.beginPath();x.ellipse(0,0,r*1.32,r*.36,0,0,Math.PI);x.stroke();x.restore()}}
+  x.save();x.rotate(-q);x.beginPath();x.arc(0,0,r,0,7);x.clip();x.fillStyle="#0000004d";x.beginPath();x.arc(0,0,r*1.01,0,2*Math.PI);x.moveTo(r*.8,-r*.34);x.arc(-r*.32,-r*.34,r*1.12,0,2*Math.PI);x.fill("evenodd");x.restore();if(k===8){x.save();x.rotate(-.35);x.strokeStyle="#f4e3bd";x.lineWidth=r*.16;x.beginPath();x.ellipse(0,0,r*1.32,r*.36,0,0,Math.PI);x.stroke();x.restore()}}
 PLAY.planet=planet;
 add({id:"planets",t:"fun",n:"Планеты",d:"Бросай небесные тела: два одинаковых сливаются в следующее по размеру. Дорасти до Солнца.",
  how:"Веди пальцем, чтобы прицелиться, и отпусти, чтобы бросить. Два одинаковых тела при касании превращаются в следующее по размеру: Плутон, Луна, Меркурий, Марс, Венера, Земля, Нептун, Уран, Сатурн, Юпитер, Солнце. Игра закончится, если что-то задержится выше черты.",

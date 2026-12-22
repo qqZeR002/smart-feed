@@ -70,6 +70,7 @@ const ICON={
  shelf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path class="f" d="M6.2 5.400a2 2 0 0 1 2-2h7.600a2 2 0 0 1 2 2v15.200L12 16.400l-5.8 4.200z"/></svg>',
  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle class="f" cx="12" cy="8" r="4.2"/><path class="f" d="M4.2 20.400c.9-4 4-6 7.8-6s6.9 2 7.8 6z" stroke-linejoin="round"/></svg>',
  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.600M7.600 7.600L12 3.400l4.400 4.200M6.400 11.400H6a2 2 0 0 0-2 2v5.200a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5.200a2 2 0 0 0-2-2h-.4"/></svg>',
  off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
 };
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
@@ -143,6 +144,7 @@ function buildOrder(){
   sPos=new Map();
   if(filter==="search")return withVideos(searchList(sq).slice(0,120));
   if(filter==="games")return games(20);
+  if(filter==="session")return APP.session()?.list||[];
   const on=new Set(topicsOn());
   let pool=ALL.filter(pass);
   if(filter!=="for")return sprinkle(withVideos(arrange(pool)),[]);
@@ -205,6 +207,7 @@ function actions(it,T){
    <button class="act" data-a="save" aria-pressed="${!!P.saves[it.id]}">${ICON.save}${it.kind==="book"?"Хочу прочитать":"Сохранить"}</button>
    ${it.kind!=="video"&&"speechSynthesis" in window?`<button class="act" data-a="listen">${ICON.play}Слушать</button>`:""}
    ${filter!==it.topic?`<button class="act" data-a="topic">Лента «${esc(T.n)}»</button>`:""}
+   <button class="act" data-a="share">${ICON.share}Поделиться</button>
   </div>`;
 }
 /* английский текст: предложения и трудные слова кликабельны, перевод готовит Claude заранее (без внешних сервисов) */
@@ -248,7 +251,7 @@ function cardHTML(it){
   ${quiz?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
   :en?`<div class="tb"><button class="act" data-a="tr">Перевод на русский</button><div class="lang-en">${enText(it)}<p class="meta">Нажми на предложение, чтобы увидеть перевод. Подчёркнутые слова переводятся по нажатию.</p></div><div class="lang-ru" hidden><p><b>${esc(it.title)}</b></p><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}</div>${vocab}</div>`
   :`<div class="tb"></div>`}
-  <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}</div></div></article>`;
+  <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}${quiz?"":ib("share",ICON.share,"Поделиться картинкой")}</div></div></article>`;
 }
 /* один раз показываем новые темы: человек сам включает нужные */
 function knowNewHTML(it){const g=new Map();for(const t of KNOW)(g.get(t.g)||g.set(t.g,[]).get(t.g)).push(t);
@@ -259,6 +262,7 @@ function endHTML(){
   if(filter==="search"){const n=order.length;
     return `<article class="card end" id="endCard"><h2>${n?"Это всё, что нашлось":"Пока ничего не нашёл"}</h2><p>По запросу «${esc(sq)}» ${n?`нашлось ${n}`:"в ленте пока нет карточек"}. Я добавил запрос в твой вишлист: как только похожие ролики и статьи появятся, они встанут в ленту «Для тебя» повыше.</p>
     ${(P.wish||[]).length?`<p class="meta">Вишлист: ${(P.wish||[]).map(w=>"«"+esc(w.q)+"»").join(", ")}</p>`:""}<button class="btn" data-a="home">В ленту</button><button class="btn ghost" data-a="clrwish">Очистить вишлист</button></article>`}
+  if(filter==="session")return `<article class="card end" id="endCard">${APP.sessionEnd()}</article>`;
   const nm=filter==="saved";
   const next="";
   if(!nm)return `<article class="card end" id="endCard"><h2>Ты посмотрел всё новое</h2><p>Уже прочитанное я не повторяю. Свежая порция приходит раз в день, утром. Можно заглянуть в другие ленты сверху.</p><button class="btn" data-a="reload">Проверить новое</button><button class="btn ghost" data-a="games">Поиграть в игры и квизы</button></article>`;
@@ -273,11 +277,11 @@ function render(){
   $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
 }
 /* последний экран: вернуть обычную верхнюю панель */
-const endIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){ART.focus(null);if(activeCard?.classList.contains("exp"))collapse(activeCard);topMode(e.target)}},{threshold:.6});
+const endIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){ART.focus(null);if(activeCard?.classList.contains("exp"))collapse(activeCard);leave();if(filter==="session"){APP.sessionCard("");e.target.innerHTML=APP.sessionEnd()}topMode(e.target)}},{threshold:.6});
 /* бесконечная лента без повторов: когда в своих темах всё просмотрено, добираем непросмотренное из соседних тем.
    Уже прочитанное не повторяем. Новое приходит раз в день. */
 function refill(){
-  if(filter==="saved"||filter==="search")return;
+  if(filter==="saved"||filter==="search"||filter==="session")return;
   if(filter==="games"){order=order.concat(games(20));return}
   const inOrder=new Set(order.map(x=>x.id));
   const extra=ALL.filter(it=>!inOrder.has(it.id)&&!seen.has(it.id)&&!P.disliked.some(d=>d.id===it.id))
@@ -286,7 +290,7 @@ function refill(){
 }
 function more(){
   const end=$("endCard");if(!end)return;
-  if(shown>=order.length&&filter!=="saved"&&filter!=="search")refill();
+  if(shown>=order.length)refill();
   const chunk=order.slice(shown,shown+PAGE);shown+=chunk.length;
   end.insertAdjacentHTML("beforebegin",chunk.map(cardHTML).join(""));
   endIO.observe(end);
@@ -295,7 +299,7 @@ function more(){
 function chips(){
   const ks=(P.topics.length?P.topics:Object.keys(TOPICS)).filter(k=>TOPICS[k]).slice().sort((a,b)=>score({topic:b})-score({topic:a})).slice(0,10);
   if(TOPICS[filter]&&!ks.includes(filter))ks.unshift(filter);
-  const all=[["for","Для тебя"],...(filter==="search"?[["search","Поиск: "+sq.slice(0,24)]]:filter==="saved"?[["saved","Сохранённое"]]:filter==="games"?[["games","Игры подряд"]]:[]),...ks.map(k=>[k,TOPICS[k].n])];
+  const all=[["for","Для тебя"],["session",filter==="session"?APP.sessionTab():"Сеанс"],...(filter==="search"?[["search","Поиск: "+sq.slice(0,24)]]:filter==="saved"?[["saved","Сохранённое"]]:filter==="games"?[["games","Игры подряд"]]:[]),...ks.map(k=>[k,TOPICS[k].n])];
   $("chips").innerHTML=all.map(([k,n])=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${esc(n)}</button>`).join("");
   $("chips").querySelector('[aria-pressed="true"]')?.scrollIntoView({inline:"center",block:"nearest"});
 }
@@ -373,7 +377,7 @@ $("snd").onclick=()=>{soundOn=!soundOn;LS.set("sf.sound",soundOn);drawSnd();for(
 
 /* ---------- что сейчас на экране: время чтения, автоплей, подгрузка ---------- */
 let activeCard=null,dwell=null;
-function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id),d0=dwell;dwell=null;if(!it)return;
+function leave(){if(!dwell)return;const sec=(Date.now()-dwell.t)/1000,it=byId.get(dwell.id),d0=dwell;dwell=null;if(!it)return;APP.learned(it,sec);
   /* сколько реально посмотрел: учитываем и долю, и абсолютное время (10 минут часового видео — сильный сигнал).
      Каждую карточку засчитываем ОДИН раз: повторные просмотры и ролик, крутящийся по кругу, ленту не меняют. */
   const done=new Set(LS.get("sf.credited",[]));if(done.has(it.id))return;
@@ -394,7 +398,7 @@ const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
     if(activeCard&&activeCard!==card&&activeCard.classList.contains("exp"))collapse(activeCard);
-    activeCard=card;topMode(card);ART.focus(card);leave();if(!card.dataset.dy){card.dataset.dy=1;day("c")}dwell={id,t:Date.now(),card};if(card.dataset.g)PLAY.shown(card.dataset.g);else seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
+    activeCard=card;topMode(card);ART.focus(card);leave();if(!card.dataset.dy){card.dataset.dy=1;day("c")}dwell={id,t:Date.now(),card};if(filter==="session")APP.sessionCard(id);if(card.dataset.g)PLAY.shown(card.dataset.g);else seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
     if(card.classList.contains("vid"))startVideo(card);
     // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
     const list=cards(),i=list.indexOf(card),nx=list.slice(i+1,i+3).find(c=>c.classList.contains("vid"));
@@ -420,6 +424,7 @@ $("feed").addEventListener("click",e=>{
   if(a==="knowpick"){const k=b.dataset.k,on=!P.topics.includes(k);P.topics=on?[...P.topics,k]:P.topics.filter(x=>x!==k);b.setAttribute("aria-pressed",on);save();return}
   if(a==="knowok"){P.knowV=1;save();setFilter("for");toast("Готово, лента собрана заново");return}
   if(a==="games"){go("games");return}
+  if(a==="session"){APP.sessionStart();return}
   if(a==="home"){setFilter("for");return}
   if(a==="clrwish"){P.wish=[];save();toast("Вишлист очищен");return}
   if(!it)return;
@@ -437,6 +442,7 @@ $("feed").addEventListener("click",e=>{
   if(a==="nope"){bump(it,-1.5);P.disliked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.disliked=P.disliked.slice(-200);save();toast("Понял, такого будет меньше");
     pauseVideo(card);const nx=card.nextElementSibling;card.style.transition="opacity .3s";card.style.opacity=0;setTimeout(()=>{players.get(card)?.destroy?.();players.delete(card);card.remove();nx&&$("feed").scrollTo({top:nx.offsetTop})},300);return}
   if(a==="save"){const on=!P.saves[it.id];if(on)P.saves[it.id]=1;else delete P.saves[it.id];card.querySelectorAll('[data-a="save"]').forEach(x=>x.setAttribute("aria-pressed",on));save();if(on)toast("Сохранено")}
+  if(a==="share"){APP.share(it);return}
   if(a==="listen")listen(it,b);
   if(a==="topic"){setFilter(it.topic);return}
   if(b.dataset.q!=null&&!card.dataset.done){
@@ -483,7 +489,7 @@ async function wishSend(q){if(!LS.get("sf.wtoken",""))return;const sent=LS.get("
 function doSearch(q){q=q.trim().slice(0,80);if(!q)return;sq=q;filter="search";
   P.wish=(P.wish||[]).filter(w=>w.q.toLowerCase()!==q.toLowerCase());P.wish.unshift({q,t:Date.now()});P.wish=P.wish.slice(0,20).map(({q,t})=>({q,t}));save();wishSend(q);
   setFilter("search");const n=order.length;toast(n?`Нашлось: ${n}`:"Пока ничего, добавил в вишлист")}
-$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(filter===b.dataset.f){$("feed").scrollTo({top:0,behavior:"smooth"});return}setFilter(b.dataset.f)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(b.dataset.f==="session"&&filter!=="session")return APP.sessionStart();if(filter===b.dataset.f){$("feed").scrollTo({top:0,behavior:"smooth"});return}setFilter(b.dataset.f)});
 addEventListener("keydown",e=>{if($("onb").classList.contains("on")||$("game").classList.contains("on")||view!=="feed"||/TEXTAREA|INPUT/.test(e.target.tagName))return;const f=$("feed");if(e.key==="ArrowDown"){e.preventDefault();f.scrollTo({top:(cur()+1)*f.clientHeight,behavior:"smooth"})}if(e.key==="ArrowUp"){e.preventDefault();f.scrollTo({top:Math.max(0,cur()-1)*f.clientHeight,behavior:"smooth"})}});
 if(LS.get("sf.seen",[]).length>3)$("hint").hidden=true;$("feed").addEventListener("scroll",()=>{$("hint").style.opacity=0},{once:true,passive:true});
 
@@ -662,10 +668,10 @@ function drawMe(){
   for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const x=D[dkey(d)],v=x?(x.c||0)+(x.g||0)*3:0;cal+=`<i${d>T?' class="no"':v?` data-l="${v>30?3:v>10?2:1}"`:""}></i>`}
   const K=Object.values(PLAY.S.k),games=K.reduce((s,k)=>s+(k.n||0),0),tp=Object.keys(TOPICS).map(k=>[k,P.score[k]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=tp[0]?.[1]||1,F=x=>x.toLocaleString("ru-RU"),pl=PLAY.plural;
   $("v-me").innerHTML=`<h1>Профиль</h1><div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,"день","дня","дней")} подряд</span></div><div class="stat"><b>${F(seen.size)}</b><span>${pl(seen.size,"карточка","карточки","карточек")} изучено</span></div><div class="stat"><b>${F(games)}</b><span>${pl(games,"игра","игры","игр")} сыграно</span></div></div>
-  <h2>Активность</h2><div class="panel"><div class="cal">${cal}</div><div class="cap2"><span>Последние ${W} недель</span><span>Чем ярче, тем больше</span></div></div>
+  ${APP.mapHTML()}${APP.todayHTML()}<h2>Активность</h2><div class="panel"><div class="cal">${cal}</div><div class="cap2"><span>Последние ${W} недель</span><span>Чем ярче, тем больше</span></div></div>
   ${tp.length?`<h2>Чем ты живёшь</h2><div class="panel bars">${tp.map(([k,v])=>`<div class="br" style="--w:${Math.max(6,v/mx*100)}%;--c:${ART.hex(.76,.13,hueOf(k))}"><span>${esc(TOPICS[k].n)}</span><small>${Math.round(v/mx*100)}%</small><i></i></div>`).join("")}</div>`:""}
-  <h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div>`}
-$("v-me").addEventListener("click",e=>{const m=e.target.closest("[data-m]")?.dataset.m;if(!m)return;if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
+  <h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div>`;watchArt($("v-me"));requestAnimationFrame(APP.mapDraw)}
+$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="map")APP.mapOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
 
 /* ---------- загрузка ленты ---------- */
 /* карточки больших тем: сначала выбранные темы, остальные тихо подгружаются потом, чтобы лента открывалась быстро */
@@ -690,7 +696,12 @@ async function loadFeed(manual){
     else if(fresh){order=buildOrder().filter(x=>!document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`));shown=0;toast(`Свежее: ${fresh} новых карточек`)}
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
-drawSnd();drawNav();chips();loadFeed().then(()=>setTimeout(restKnow,1500));
+/* то, чем пользуется extra.js */
+window.APP={learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
+  esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,
+  fresh:()=>{const f=filter;filter="for";const o=buildOrder();filter=f;return o}};
+const boot=()=>{drawSnd();drawNav();chips();loadFeed().then(()=>setTimeout(restKnow,1500))};
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",boot,{once:true}):boot();
 setTimeout(()=>loadYT(),2000);
 /* один раз пересобрать старые «интересы» (раньше туда попадали случайные слова) */
 if(Array.isArray(P.wish))P.wish=P.wish.filter(w=>w&&typeof w.q==="string").map(({q,t})=>({q,t}));
