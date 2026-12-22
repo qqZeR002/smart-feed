@@ -648,7 +648,7 @@ const watchArt=el=>el.querySelectorAll("canvas.live").forEach(c=>tileIO.observe(
 function drawExplore(){
   const n={};for(const it of ALL)if(!seen.has(it.id))n[it.topic]=(n[it.topic]||0)+1;let q=0;
   const wish=(P.wish||[]).slice(0,6),cnt=k=>n[k]?`${n[k]} ${PLAY.plural(n[k],"новая","новые","новых")}`:"Всё просмотрено";
-  $("v-explore").innerHTML=`<h1>Обзор</h1><div class="find">${ICON.look}<input type="search" id="sq" placeholder="Тема, человек, вопрос" enterkeyhint="search" autocomplete="off"><button id="sgo">Найти</button></div>
+  $("v-explore").innerHTML=`<h1>Обзор</h1><div class="find">${ICON.look}<input type="search" id="sq" placeholder="Тема, человек, вопрос" enterkeyhint="search" autocomplete="off"><button id="sgo">Найти</button></div>${APP.radioHTML()}
   ${wish.length?`<div class="wl">${wish.map(w=>`<button class="pill" data-w="${esc(w.q)}">${esc(w.q)}</button>`).join("")}</div>`:""}
   ${GROUPS.map(([g,ks])=>{const L=ks.filter(k=>TOPICS[k]);return L.length?`<h2>${esc(g)}</h2><div class="tiles">${L.map(k=>`<button class="tile" data-t="${k}" style="${ART.css(ART.palette(hueOf(k),[0,1,2,1,0,2][q++%6]))}">${artOf(k,k)}<b>${esc(TOPICS[k].n)}</b><span>${cnt(k)}</span>${P.topics.includes(k)?'<i class="on" title="В твоей ленте"></i>':""}</button>`).join("")}</div>`:""}).join("")}`;
   watchArt($("v-explore"))}
@@ -676,8 +676,8 @@ function drawMe(){
   $("v-me").innerHTML=`<h1>Профиль</h1><div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,"день","дня","дней")} подряд</span></div><div class="stat"><b>${F(seen.size)}</b><span>${pl(seen.size,"карточка","карточки","карточек")} изучено</span></div><div class="stat"><b>${F(games)}</b><span>${pl(games,"игра","игры","игр")} сыграно</span></div></div>
   ${APP.mapHTML()}${APP.todayHTML()}<h2>Активность</h2><div class="panel"><div class="cal">${cal}</div><div class="cap2"><span>Последние ${W} недель</span><span>Чем ярче, тем больше</span></div></div>
   ${tp.length?`<h2>Чем ты живёшь</h2><div class="panel bars">${tp.map(([k,v])=>`<div class="br" style="--w:${Math.max(6,v/mx*100)}%;--c:${ART.hex(.76,.13,hueOf(k))}"><span>${esc(TOPICS[k].n)}</span><small>${Math.round(v/mx*100)}%</small><i></i></div>`).join("")}</div>`:""}
-  ${PLAY.S.miss.length?`<h2>Разбор ошибок</h2><button class="redo" data-m="redo"><b>${PLAY.S.miss.length} ${pl(PLAY.S.miss.length,"вопрос","вопроса","вопросов")}</b><span>Ты ошибся в них раньше. Ответишь верно, и вопрос исчезнет.</span></button>`:""}<h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div>`;watchArt($("v-me"));requestAnimationFrame(APP.mapDraw)}
-$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="redo")openGame("redo");if(m==="map")APP.mapOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
+  ${PLAY.S.miss.length?`<h2>Разбор ошибок</h2><button class="redo" data-m="redo"><b>${PLAY.S.miss.length} ${pl(PLAY.S.miss.length,"вопрос","вопроса","вопросов")}</b><span>Ты ошибся в них раньше. Ответишь верно, и вопрос исчезнет.</span></button>`:""}<h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="big">Размер текста<small>${LS.get("sf.big",0)?"Крупный":"Обычный"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div>`;watchArt($("v-me"));requestAnimationFrame(APP.mapDraw)}
+$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="redo")openGame("redo");if(m==="map")APP.mapOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="big"){LS.set("sf.big",LS.get("sf.big",0)?0:1);bigText();drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
 
 /* ---------- загрузка ленты ---------- */
 /* карточки больших тем: сначала выбранные темы, остальные тихо подгружаются потом, чтобы лента открывалась быстро */
@@ -703,9 +703,10 @@ async function loadFeed(manual){
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
 /* то, чем пользуется extra.js */
-window.APP={nextHTML:()=>"",closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
+window.APP={nextHTML:()=>"",radioHTML:()=>"",day,keep:id=>{P.saves[id]=1;save()},closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
   esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,openOne,leave,
   fresh:()=>{const f=filter;filter="for";const o=buildOrder();filter=f;return o}};
+const bigText=()=>document.documentElement.classList.toggle("bigt",!!LS.get("sf.big",0));bigText();
 const boot=()=>{drawSnd();drawNav();chips();loadFeed().then(()=>setTimeout(restKnow,1500))};
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",boot,{once:true}):boot();
 setTimeout(()=>loadYT(),2000);

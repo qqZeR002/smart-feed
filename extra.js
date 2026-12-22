@@ -108,4 +108,30 @@ A.nextHTML=it=>{const g=PLAY.byTopic(it.topic).find(g=>g.t==="quiz"),tg=new Set(
   const L=A.all().filter(x=>x.id!==it.id&&x.topic===it.topic&&!seen.has(x.id)&&x.kind!=="quiz").map(x=>[(x.tags||[]).filter(t=>tg.has(t.toLowerCase())).length*2+(x.kind!=="video")+(ART.hash(x.id+it.id)%10)/10,x]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
   if(!g&&!L.length)return"";return `<div class="nx">${g?`<button class="nx-q" data-nx="${esc(g.id)}"><b>Проверь себя</b><span>${esc(g.n)}</span></button>`:""}${L.length?`<h3>Дальше по теме</h3><div class="rows">${L.map(A.rowHTML).join("")}</div>`:""}</div>`};
 document.addEventListener("click",e=>{const b=e.target.closest(".nx button");if(!b)return;if(b.dataset.nx)return openGame(b.dataset.nx,b.closest(".card").getAttribute("style"));const it=A.all().find(x=>x.id===b.dataset.id);if(it){A.leave();A.openOne(it)}});
+
+/* ================= СЛУШАТЬ ЛЕНТУ: статьи вслух одна за другой, текст идёт по предложениям ================= */
+const TTS="speechSynthesis" in window;
+A.radioHTML=()=>TTS?`<button class="rad" data-radio><i>${A.ICON.play}</i><span><b>Слушать ленту</b><small>Статьи вслух подряд, руки свободны</small></span></button>`:"";
+const cut=t=>String(t||"").split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«„"0-9])/).map(x=>x.trim()).filter(Boolean);
+A.radio=()=>{
+  const list=A.fresh().filter(x=>["article","fact","news","book"].includes(x.kind)||x.body&&!["video","quiz","game","knownew"].includes(x.kind));if(!list.length)return A.toast("Новых статей пока нет");
+  const el=h("div","radio"),art=h("div","ra-a"),head=h("div","ra-h"),line=h("div","ra-l"),ctl=h("div","ra-c"),pr=h("i","ra-p");el.setAttribute("role","dialog");el.setAttribute("aria-label","Слушать ленту");
+  const ib=(ic,lb,fn,c="ib")=>{const b=btn(c,"",fn);b.innerHTML=ic;b.setAttribute("aria-label",lb);return b},arrow=d=>`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d>0?"M5 5v14l9-7zM16 5h2.600v14H16z":"M19 5v14l-9-7zM8 5H5.400v14H8z"}"/></svg>`,PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.500" y="5" width="3.800" height="14" rx="1.200"/><rect x="13.700" y="5" width="3.800" height="14" rx="1.200"/></svg>';
+  let n=0,k=0,L=[],on=true,dead=false,turn=0,rate=LS.get("sf.rate",1),lock=null;const voice=()=>{const V=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang));return V.find(v=>/enhanced|premium|улучш|natural|siri/i.test(v.name))||V[0]};
+  const show=()=>{line.innerHTML="";[-1,0,1].forEach(d=>{const t=L[k+d];if(t)line.append(h("p",d?d<0?"was":"nxt":"now",t))});pr.style.setProperty("--w",(L.length>1?k/(L.length-1)*100:0)+"%")};
+  /* каждое предложение отдельной фразой: длинный текст браузеры обрывают */
+  const say=()=>{const my=++turn;speechSynthesis.cancel();show();if(!on||dead)return;const u=new SpeechSynthesisUtterance(L[k]);u.lang="ru-RU";u.rate=rate;const v=voice();if(v)u.voice=v;u.onend=()=>{if(my!==turn||dead)return;if(k<L.length-1){k++;say()}else{done();open(n+1)}};u.onerror=e=>{if(my===turn&&!/interrupt|cancel/.test(e.error)){on=false;pp()}};speechSynthesis.speak(u)};
+  const done=()=>{const it=list[n];A.learned(it,99);seen.add(it.id);LS.set("sf.seen",[...seen].slice(-6000));A.day("c")};
+  const open=i=>{if(i>=list.length){close();return A.toast("Статьи закончились, новые будут утром")}n=Math.max(0,i);k=0;const it=list[n],my=n;el.style.cssText=ART.css(palOf(it.topic,n));art.innerHTML=ART.html(ART.pick(it.topic,TOPICS[it.topic]?.n,it.id),it.id);ART.focus(art);head.innerHTML="";head.append(h("span","",TOPICS[it.topic]?.n||""),h("b","",it.title));
+    L=[...cut(it.title+(/[.!?…]$/.test(it.title)?"":".")),...cut(it.body),...cut(it.more)];say();
+    if(it.long)fetch("longreads/"+encodeURIComponent(it.id)+".json").then(r=>r.ok?r.json():null).then(d=>{if(!d||my!==n||dead)return;const T=[];if(d.lead)T.push(...cut(d.lead));(d.sections||[]).forEach(s=>{if(s.h)T.push(s.h);(s.p||[]).forEach(p=>T.push(...cut(p)))});if(T.length>L.length-1&&k===0){L=[L[0],...T];show()}}).catch(()=>{});
+    if(navigator.mediaSession)try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:"Умная лента"})}catch(e){}};
+  const pp=()=>{play.innerHTML=on?PAUSE:A.ICON.play;play.setAttribute("aria-label",on?"Пауза":"Слушать")},play=ib(PAUSE,"Пауза",()=>{on=!on;pp();if(on)say();else{turn++;speechSynthesis.cancel()}},"ra-pp"),sp=btn("ra-s",rate+"×",()=>{rate={1:1.25,1.25:1.5,1.5:.85,.85:1}[rate]||1;LS.set("sf.rate",rate);sp.textContent=String(rate).replace(".",",")+"×";if(on)say()});sp.textContent=String(rate).replace(".",",")+"×";sp.setAttribute("aria-label","Скорость");
+  const sv=ib(A.ICON.save,"Сохранить",()=>{A.keep(list[n].id);A.toast("Сохранено на полку")});ctl.append(sp,ib(arrow(-1),"Назад",()=>{if(k>1){k=0;say()}else open(n-1)}),play,ib(arrow(1),"Следующая статья",()=>open(n+1)),sv);
+  const x=ib(A.ICON.x,"Закрыть",()=>close());x.classList.add("ra-x");el.append(x,art,head,line,pr,ctl);document.body.append(el);
+  const key=e=>{if(e.key==="Escape")close();if(e.key===" "&&e.target===document.body){e.preventDefault();play.click()}};addEventListener("keydown",key);
+  navigator.wakeLock?.request("screen").then(w=>{lock=w;if(dead)w.release()}).catch(()=>{});
+  function close(){if(dead)return;dead=true;turn++;speechSynthesis.cancel();lock?.release?.();removeEventListener("keydown",key);ART.focus(null);el.classList.add("bye");setTimeout(()=>el.remove(),220)}
+  open(0)};
+document.addEventListener("click",e=>{if(e.target.closest("[data-radio]"))A.radio()});
 })();
