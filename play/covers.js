@@ -7,7 +7,9 @@ const W={blocks:[0,268,75],planets:[0,285,60],queens:[1,60,25],zip:[0,18,50],tan
  sea:[0,238,60],four:[2,262,85],reversi:[2,158,100],mines:[0,215,40],nono:[1,25,20],water:[0,300,200],fill:[1,115,145],diff:[0,265,60],cipher:[0,230,85],match:[0,45,65],detect:[0,350,40],code:[0,130,85],pipes:[1,220,245],stroke:[1,340,20],futo:[1,190,220],fifteen:[2,48,95],"2048":[1,55,35],
  snake:[0,145,130],memory:[1,285,330],simon:[0,315,190],stroop:[0,10,90],react:[0,130,150],lights:[0,280,90],schulte:[1,205,250],anagram:[1,40,45],change:[0,330,180]};
 const V2={price:[0,155,90],google:[1,255,25],people:[0,335,70],films:[0,20,75],height:[1,215,45],peaks:[0,250,60],mass:[1,70,40],speed:[0,205,30],kcal:[1,20,140],popul:[0,275,150],born:[1,300,50],flags:[1,235,25],flagpick:[0,220,85],shape:[0,190,65],caps:[1,45,30],neigh:[0,150,85],area:[1,150,60],emoji:[1,345,60],tf:[0,265,85],fact:[1,95,285],hist:[0,45,75],sci:[0,240,190],riddle:[1,310,60],math:[1,200,30],year:[0,60,70],chrono:[0,300,85],odd:[1,175,25],eng:[0,225,25]};
-const world=id=>{const gt=window.PLAY?.get(id)?.topic,k=gt&&(window.KNOW||[]).find(t=>t.k===gt);const w=W[id]||(k&&[ART.hash(id)%2,k.h,(k.h+150)%360])||(V2[id]||[ART.hash(id)%2,(ART.hash(id)*71)%360,(ART.hash(id)*71+140)%360]);return{t:w[0],h:w[1],p:ART.palette(w[1],[0,1,3][w[0]],w[2])}};
+/* игра вдвоём берёт цвета и обложку у обычной */
+const base=id=>id.replace(/^duo-/,"");
+const world=id=>{id=base(id);const gt=window.PLAY?.get(id)?.topic,k=gt&&(window.KNOW||[]).find(t=>t.k===gt);const w=W[id]||(k&&[ART.hash(id)%2,k.h,(k.h+150)%360])||(V2[id]||[ART.hash(id)%2,(ART.hash(id)*71)%360,(ART.hash(id)*71+140)%360]);return{t:w[0],h:w[1],p:ART.palette(w[1],[0,1,3][w[0]],w[2])}};
 const pal=id=>{const w=world(id);return ART.css(w.p)+`;--ap:${w.p[1]}`+(w.t===1?";--cell:color-mix(in srgb,#fff 78%,var(--g))":"")};
 const N="#14181c",r=(x,y,w,h,f,q=6,o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${o}/>`,c=(x,y,q,f,o="")=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${o}/>`,t=(x,y,s,v,f="var(--ct)",w=600)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-weight="${w}" text-anchor="middle">${v}</text>`,p=(d,f="none",o="")=>`<path d="${d}" fill="${f}" ${o}/>`;
 const A="var(--a)",C="var(--cell)",K="var(--ct)",S="var(--s)";
@@ -62,8 +64,8 @@ const D={
 /* объёмные фигуры вместо доски */
 const FORM={chess:"king",detect:"eye"};
 const V={flags:"globe",flagpick:"globe",shape:"terrain",caps:"city",neigh:"globe",area:"globe",price:"coins",google:"net",people:"eye",films:"cone",height:"city",peaks:"terrain",mass:"paw",speed:"road",kcal:"apple",popul:"globe",born:"shell",emoji:"rings",tf:"scale",fact:"bulbs",hist:"column",sci:"atom",riddle:"knot",math:"waves",year:"shell",chrono:"helix",odd:"lattice",eng:"pages"};
-const form=id=>FORM[id]||V[id]||(PLAY.get(id)?.topic?ART.pick(PLAY.get(id).topic,PLAY.get(id).n,id):"rings");
-const cover=id=>D[id]&&!FORM[id]?`<div class="iso"><svg viewBox="0 0 200 200" font-family="Onest,sans-serif">${D[id]()}</svg></div>`:ART.html(form(id),id);
+const form=id=>FORM[id=base(id)]?FORM[id]:FORM[id]||V[id]||(PLAY.get(id)?.topic?ART.pick(PLAY.get(id).topic,PLAY.get(id).n,id):"rings");
+const cover=id=>D[id=base(id)]&&!FORM[id]?`<div class="iso"><svg viewBox="0 0 200 200" font-family="Onest,sans-serif">${D[id]()}</svg></div>`:ART.html(form(id),id);
 /* награда за победу: каждый раз другая живая фигура */
 const TR=["helix","planet","knot","shell","atom","galaxy","flower","globe","rings","lattice","king","orbital","heart","tree","cone","vinyl"];
 const trophy=id=>TR[((PLAY.S.k[id]?.n||0)+ART.hash(id))%TR.length];

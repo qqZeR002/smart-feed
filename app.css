@@ -138,3 +138,4 @@ textarea,.ob input{width:100%;font:400 16px/1.45 var(--font);color:var(--ink);ba
 /* карточка для друзей */
 .fcard{grid-template-columns:100%}.shc{display:block;width:min(100%,50dvh);height:auto;margin:4px auto 6px;border-radius:22px;box-shadow:0 0 0 1px color-mix(in srgb,var(--i) 14%,transparent),0 24px 50px -20px #000a}
 @media(min-width:960px){.mapc{height:380px}}
+.redo{display:grid;gap:4px;width:100%;text-align:left;border:0;border-radius:22px;background:var(--up);padding:18px;color:inherit}.redo b{font-size:22px;font-weight:600;letter-spacing:-.03em}.redo span{font-size:14.5px;line-height:1.35;color:var(--mute)}

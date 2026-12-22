@@ -448,7 +448,7 @@ $("feed").addEventListener("click",e=>{
   if(b.dataset.q!=null&&!card.dataset.done){
     card.dataset.done=1;const ok=+b.dataset.q===it.answer;
     card.querySelectorAll(".opt").forEach((o,i)=>{if(i===it.answer)o.classList.add("ok");else if(o===b)o.classList.add("bad")});
-    const qa=card.querySelector(".qa");qa.hidden=false;qa.textContent=(ok?"Верно! ":"Не совсем. ")+(it.more||"");card.scrollTo({top:card.scrollHeight,behavior:"smooth"});
+    PLAY.slip({q:it.title,o:it.options,a:it.answer,x:it.more},ok);const qa=card.querySelector(".qa");qa.hidden=false;qa.textContent=(ok?"Верно! ":"Не совсем. ")+(it.more||"");card.scrollTo({top:card.scrollHeight,behavior:"smooth"});
     bump(it,.3);save();
   }
 });
@@ -670,8 +670,8 @@ function drawMe(){
   $("v-me").innerHTML=`<h1>Профиль</h1><div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,"день","дня","дней")} подряд</span></div><div class="stat"><b>${F(seen.size)}</b><span>${pl(seen.size,"карточка","карточки","карточек")} изучено</span></div><div class="stat"><b>${F(games)}</b><span>${pl(games,"игра","игры","игр")} сыграно</span></div></div>
   ${APP.mapHTML()}${APP.todayHTML()}<h2>Активность</h2><div class="panel"><div class="cal">${cal}</div><div class="cap2"><span>Последние ${W} недель</span><span>Чем ярче, тем больше</span></div></div>
   ${tp.length?`<h2>Чем ты живёшь</h2><div class="panel bars">${tp.map(([k,v])=>`<div class="br" style="--w:${Math.max(6,v/mx*100)}%;--c:${ART.hex(.76,.13,hueOf(k))}"><span>${esc(TOPICS[k].n)}</span><small>${Math.round(v/mx*100)}%</small><i></i></div>`).join("")}</div>`:""}
-  <h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div>`;watchArt($("v-me"));requestAnimationFrame(APP.mapDraw)}
-$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="map")APP.mapOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
+  ${PLAY.S.miss.length?`<h2>Разбор ошибок</h2><button class="redo" data-m="redo"><b>${PLAY.S.miss.length} ${pl(PLAY.S.miss.length,"вопрос","вопроса","вопросов")}</b><span>Ты ошибся в них раньше. Ответишь верно, и вопрос исчезнет.</span></button>`:""}<h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div>`;watchArt($("v-me"));requestAnimationFrame(APP.mapDraw)}
+$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="redo")openGame("redo");if(m==="map")APP.mapOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
 
 /* ---------- загрузка ленты ---------- */
 /* карточки больших тем: сначала выбранные темы, остальные тихо подгружаются потом, чтобы лента открывалась быстро */
@@ -697,7 +697,7 @@ async function loadFeed(manual){
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
 }
 /* то, чем пользуется extra.js */
-window.APP={learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
+window.APP={closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
   esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,
   fresh:()=>{const f=filter;filter="for";const o=buildOrder();filter=f;return o}};
 const boot=()=>{drawSnd();drawNav();chips();loadFeed().then(()=>setTimeout(restKnow,1500))};

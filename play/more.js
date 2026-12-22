@@ -46,6 +46,7 @@ const flips=(s,i,t)=>{if(s[i])return[];const o=[];for(const d of DR){const l=[];
 const RV={moves:(s,t)=>[...s.keys()].filter(i=>flips(s,i,t).length).sort((a,b)=>WT[b]-WT[a]),make:(s,i,t)=>{const n=s.slice();for(const j of flips(s,i,t))n[j]=t;n[i]=t;return n},
   over:(s,t)=>RV.moves(s,t).length||RV.moves(s,-t).length?null:Math.sign(s.reduce((a,x)=>a+x,0)*t)*1e4+s.reduce((a,x)=>a+x,0)*t,
   eval:(s,t)=>{let v=0,n=0;for(let i=0;i<64;i++)if(s[i]){n++;v+=s[i]*t*WT[i]}return v+(RV.moves(s,t).length-RV.moves(s,-t).length)*6+(n>52?s.reduce((a,x)=>a+x,0)*t*8:0)}};
+PLAY.boards={F4,RV};
 const power=lv=>[clamp(lv,1,10),200+lv*110,[.35,.22,.14,.08,.04][lv-1]||0];
 const duel=(o)=>(box,end,ctx)=>{const R=o.R,z=ctx.saved||{s:o.start(),t:1,me:PLAY.st(o.id).n%2?-1:1,un:[],last:-1};ctx.save(z);let over=false,busy=false,prv=null;const g=h("div",o.cls),msg=h("p","p-msg"),cap=h("div","caps");
   const cs=z.s.map((_,i)=>{const b=btn("dq","",()=>tap(i));g.append(b);return b});
