@@ -150,7 +150,7 @@ function buildOrder(){
   if(filter==="games")return games(20);
   if(filter==="session")return APP.session()?.list||[];
   const on=new Set(topicsOn());
-  let pool=ALL.filter(pass);
+  let pool=ALL.filter(it=>!it.day&&pass(it));
   if(filter!=="for")return sprinkle(withVideos(arrange(pool)),[]);
   const fun=arrange(pool.filter(it=>it.topic==="fun"));pool=pool.filter(it=>it.topic!=="fun");
   // «Для тебя»: блоки по 3 карточки одной темы, темы по интересу; каждая 5-я тема смежная, для кругозора
@@ -168,7 +168,8 @@ function buildOrder(){
       if(++round%often===0&&other.length)out.push(other.shift());
     }
   }
-  const res=sprinkle(withVideos(out),fun);
+  const res=sprinkle(withVideos(out),fun),today=ALL.find(x=>x.id===dayId(new Date()));
+  if(today&&!seen.has(today.id))res.splice(1,0,today);
   if(P.done&&KNOW.length&&!P.knowV)res.splice(2,0,{id:"know-new",kind:"knownew",topic:"science"});
   return res;
 }
@@ -246,20 +247,20 @@ function cardHTML(it){
     <div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
   }
   const quiz=it.kind==="quiz"&&Array.isArray(it.options),en=filter==="english"&&!!it.en&&!quiz,book=it.kind==="book"&&it.book_title;
-  const n=paletteNo++,pal=palOf(it.topic,n),mark=isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
+  const n=paletteNo++,pal=palOf(it.topic,n),mark=it.day?"В этот день, "+it.day:isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
   const ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
   return `<article class="card story${n%3===1&&!quiz?" alt":""}${quiz?" quizc":""}${(it.hook||"").length>58?" longh":""}" data-id="${esc(it.id)}"${en?' data-en="1"':""} style="${ART.css(pal)}">
   <div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover" style="--fs:${coverSize(it.book_title)}cqh"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:feedArt(it)}</div>
-  <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${mark||esc(KIND[it.kind]||"")}</span><span>${fmtDate(it.date)}</span></div>
-  ${it.hook?`<p class="hk2"${fitW(it.hook)}>${esc(it.hook)}</p>`:""}<h2 ${quiz?"":'data-a="open"'}>${esc(en?it.en_title||it.title:it.title)}</h2></div>
+  <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${mark||esc(KIND[it.kind]||"")}</span>${it.day?"":`<span>${fmtDate(it.date)}</span>`}</div>
+  ${it.hook?`<p class="hk2"${fitW(it.hook)}>${esc(it.hook)}</p>`:""}<h2 ${quiz||it.day?"":'data-a="open"'}>${esc(it.day?it.body:en?it.en_title||it.title:it.title)}</h2></div>
   ${quiz?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
   :en?`<div class="tb"><button class="act" data-a="tr">Перевод на русский</button><div class="lang-en">${enText(it)}<p class="meta">Нажми на предложение, чтобы увидеть перевод. Подчёркнутые слова переводятся по нажатию.</p></div><div class="lang-ru" hidden><p><b>${esc(it.title)}</b></p><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}</div>${vocab}</div>`
   :`<div class="tb"></div>`}
-  <div class="bar">${quiz?"":`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}${quiz?"":ib("share",ICON.share,"Поделиться картинкой")}</div></div></article>`;
+  <div class="bar">${quiz?"":it.day?`<button class="act more" data-a="topic">По теме</button>`:`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}${quiz?"":ib("share",ICON.share,"Поделиться картинкой")}</div></div></article>`;
 }
 /* один раз показываем новые темы: человек сам включает нужные */
 function knowNewHTML(it){const g=new Map();for(const t of KNOW)(g.get(t.g)||g.set(t.g,[]).get(t.g)).push(t);
-  return `<article class="card end know" data-id="${it.id}" style="overflow:auto;justify-content:safe center;padding-top:76px"><h2>Новые темы: ${KNOW.length}</h2><p>Отметь, что тебе интересно. Эти темы станут чаще попадаться в ленте, у каждой есть свои квизы.</p>
+  return `<article class="card end know" data-id="${it.id}" style="overflow:auto;justify-content:safe center;padding-top:76px;-webkit-mask:linear-gradient(transparent 48px,#000 72px);mask:linear-gradient(transparent 48px,#000 72px)"><h2>Новые темы: ${KNOW.length}</h2><p>Отметь, что тебе интересно. Эти темы станут чаще попадаться в ленте, у каждой есть свои квизы.</p>
   ${[...g].map(([n,l])=>`<p class="sub grp">${esc(n)}</p><div class="pick">${l.map(t=>`<button class="chip" data-a="knowpick" data-k="${t.k}" aria-pressed="${P.topics.includes(t.k)}">${esc(t.n)}</button>`).join("")}</div>`).join("")}
   <button class="btn" data-a="knowok">Готово</button></article>`}
 function endHTML(){
@@ -692,6 +693,14 @@ const loadKnow=ks=>Promise.race([Promise.all(ks.map(loadPack)),new Promise(r=>se
 function addKnow(){const have=new Set(ALL.map(x=>x.id)),n=knowItems().filter(x=>!have.has(x.id));if(!n.length)return;ALL=ALL.concat(n);for(const x of n)byId.set(x.id,x);chTags=null;simCache.clear()}
 async function restKnow(){const ks=KNOW.map(t=>t.k).filter(k=>!KP.has(k));while(ks.length)await Promise.all(ks.splice(0,4).map(loadPack));
   addKnow();if(view==="explore")drawExplore();if(filter==="for"){const dom=new Set(cards().map(c=>c.dataset.id));order=buildOrder().filter(x=>!dom.has(x.id));shown=0}}
+/* «В этот день»: одно событие на каждую дату, файл месяца собирает scripts/build_know.py */
+const pad2=n=>String(n).padStart(2,"0");
+const dayId=d=>`day-${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+/* первым идёт сегодняшний день, за ним те, что человек сохранил раньше */
+async function dayItems(){const ids=[...new Set([dayId(new Date()),...Object.keys(P.saves).filter(k=>/^day-\d{4}-\d\d-\d\d$/.test(k)&&P.saves[k])])],months={};
+  const get=m=>months[m]??=fetch(`know/days/${m}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  return(await Promise.all(ids.map(async id=>{const [,y,m,d]=id.split("-"),x=(await get(m))[d];
+    return x&&TOPICS[x.topic]&&{id,kind:"article",topic:x.topic,hook:x.hook,title:x.hook,body:x.body,day:/\D/.test(x.y)?x.y:x.y+" год",date:`${y}-${m}-${d}`,tags:["в этот день"],translated:true}}))).filter(Boolean)}
 async function loadFeed(manual){
   try{
     const r=await fetch("feed.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
@@ -701,7 +710,7 @@ async function loadFeed(manual){
     const rv=LS.get("sf.rev",0),nr=+d.rev||0;
     if(nr>rv){for(const it of items)if((+it.rev||0)>rv)seen.delete(it.id);LS.set("sf.seen",[...seen].slice(-6000));LS.set("sf.rev",nr)}
     if(!KP.size)await loadKnow(topicsOn().filter(k=>KN.has(k)).slice(0,12));
-    ALL=items.concat(knowItems());chTags=null;simCache.clear();updated=d.updated||"";
+    ALL=items.concat(knowItems(),await dayItems());chTags=null;simCache.clear();updated=d.updated||"";
     if(!before.size||manual){chips();render();if(manual)toast(fresh?`Новых карточек: ${fresh}`:"Пока ничего нового")}
     else if(fresh){order=buildOrder().filter(x=>!document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`));shown=0;toast(`Свежее: ${fresh} новых карточек`)}
   }catch(e){if(!ALL.length)$("feed").innerHTML='<article class="card end"><h2>Нет связи</h2><p>Не получилось загрузить ленту. Проверь интернет и открой приложение снова.</p><button class="btn" data-a="reload">Повторить</button></article>'}
