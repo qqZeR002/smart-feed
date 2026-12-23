@@ -1910,6 +1910,60 @@
    "handle": "voprosykokosy",
    "topic": "travel",
    "lang": "ru"
+  },
+  {
+   "name": "Insider Food",
+   "handle": "InsiderFood",
+   "topic": "food",
+   "lang": "en"
+  },
+  {
+   "name": "The Food Theorists",
+   "handle": "foodtheory",
+   "topic": "food",
+   "lang": "en"
+  },
+  {
+   "name": "Two Cents",
+   "handle": "TwoCentsPBS",
+   "topic": "save",
+   "lang": "en"
+  },
+  {
+   "name": "Damien Talks Money",
+   "handle": "DamienTalksMoney",
+   "topic": "save",
+   "lang": "en"
+  },
+  {
+   "name": "Artem Kirsanov",
+   "handle": "ArtemKirsanov",
+   "topic": "brain",
+   "lang": "en"
+  },
+  {
+   "name": "Einzelgänger",
+   "handle": "Einzelganger",
+   "topic": "psy",
+   "lang": "en"
+  },
+  {
+   "name": "Charisma on Command",
+   "handle": "CharismaOnCommand",
+   "topic": "psy",
+   "lang": "en"
+  },
+  {
+   "name": "Charles Cornell",
+   "handle": "CharlesCornellStudios",
+   "topic": "music",
+   "lang": "en"
+  },
+  {
+   "name": "Historia Civilis",
+   "handle": "HistoriaCivilis",
+   "topic": "history",
+   "lang": "en"
   }
  ],
  "rss": [
