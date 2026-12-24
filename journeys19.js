@@ -70,5 +70,4 @@ erode(say){const T=K.T,s=new T.Scene(),c=cam(30,0,5.2,8.2,0,.35,0),sun=lights(s,
 D3.add([
 ["erode","Земля","#cfe3ea;#1c2a30;#c2512f","Вода вырезает горы","Веди пальцем: льёшь дождь. Нажми, и вырастет гора","Капля катится вниз, срывает крупинки грунта и бросает их там, где замедлится. Одна капля почти ничего не меняет, но все они стекают в одни и те же низкие места. Так ручей сам углубляет своё русло и отнимает воду у соседей. Река Колорадо прорезала Большой каньон на глубину до 1,8 километра. Здесь путь воды считается заново для каждого клочка земли, а время ускорено.","geo geol climate weather phys ocean energy"]
 ],RUN);
-D3.order("hole net flock erode engine sunf string rain quake snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
