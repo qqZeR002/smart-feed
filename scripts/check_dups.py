@@ -10,9 +10,7 @@ from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent.parent)
 LIMIT = float(sys.argv[1]) if len(sys.argv) > 1 else 0.3
-# land.json это контуры материков, а не статьи
-KN=[d for d in (json.load(open(f)) for f in glob.glob('know/*.json')) if isinstance(d,dict)]
-ids={x['id'] for d in KN for x in d.get('items',[])}|{x['id'] for x in json.load(open('feed.json'))['items']}
+ids={x['id'] for f in glob.glob('know/*.json') for x in (lambda d: d.get('items',[]) if isinstance(d,dict) else [])(json.load(open(f)))}|{x['id'] for x in json.load(open('feed.json'))['items']}
 for f in glob.glob('longreads/k-*.json'):
     if os.path.basename(f)[:-5] not in ids: print('-',f); os.remove(f)
 A=[]
