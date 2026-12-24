@@ -33,10 +33,10 @@ const TOPICS={
 /* большие темы знаний: список в know/topics.js, карточки в know/<ключ>.json. Цвета считаются из оттенка h */
 const KNOW=window.KNOW||[],KN=new Set(KNOW.map(t=>t.k));
 for(const t of KNOW)TOPICS[t.k]={n:t.n,h:t.h,c:`hsl(${t.h} 55% 22%)`,k:`hsl(${t.h} 90% 91%)`,a:`hsl(${(t.h+150)%360} 85% 68%)`};
-/* у темы один оттенок (0–360), из него фон, текст и значки в тёмном и светлом виде, см. ART.palette */
+/* оттенок (0–360) нужен карте знаний; цвета карточек берутся из готовых палитр, см. ART.look */
 const HUE={ai:255,tech:232,science:290,space:272,brain:350,history:55,books:72,code:155,save:112,earn:38,startup:200,psy:322,health:182,english:18,fun:300,comedy:342,mukbang:46,cooking:28,food:130,fitness:165,sport:146,cars:242,gaming:284,film:264,music:310,travel:212,invest:160};
 const hueOf=k=>{const t=TOPICS[k];if(HUE[k]!=null)return HUE[k];if(t?.h!=null)return HUE[k]=+t.h;return HUE[k]=(ART.hash(k)*137)%360};
-const palOf=k=>ART.palette(hueOf(k)),cssOf=k=>ART.css(palOf(TOPICS[k]?k:"science"));
+const palOf=k=>ART.look(k),cssOf=k=>ART.css(palOf(TOPICS[k]?k:"science"));
 /* фигура по содержанию карточки; если такая недавно была в ленте, берётся другая фигура темы */
 const lastForms=[],formMemo=new Map();
 const formOf=it=>formMemo.get(it.id)||ART.about(it.title+" "+(it.hook||""),(it.tags||[]).join(" "))||ART.pick(it.topic,TOPICS[it.topic]?.n,it.id);

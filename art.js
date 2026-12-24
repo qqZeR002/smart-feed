@@ -1,6 +1,6 @@
 /* Живые обложки: облака точек, которые собираются в форму по теме карточки и медленно вращаются.
    Всё считается на устройстве: один общий WebGL-холст рисует, карточка получает готовый кадр.
-   ART.palette(h) даёт цвета темы для тёмного и светлого вида, ART.html(форма, зерно) место под обложку, ART.focus(карточка) оживляет активную. */
+   ART.look(тема) даёт её палитру для тёмного и светлого вида, ART.html(форма, зерно) место под обложку, ART.focus(карточка) оживляет активную. */
 (()=>{
 "use strict";
 const TAU=Math.PI*2,{sin,cos,sqrt,abs,PI,pow,min,max,floor}=Math;
@@ -11,12 +11,49 @@ const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=M
 function rgb(L,C,H){const a=C*cos(H*PI/180),b=C*sin(H*PI/180),l=pow(L+.3963377774*a+.2158037573*b,3),m=pow(L-.1055613458*a-.0638541728*b,3),s=pow(L-.0894841775*a-1.291485548*b,3);
   return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(x=>{x=x<=.0031308?12.92*x:1.055*pow(max(0,x),1/2.4)-.055;return x})}
 const hex=(L,C,H)=>{let c=C,v=rgb(L,c,H);while(c>0&&v.some(x=>x<-.002||x>1.002)){c-=.004;v=rgb(L,c,H)}return"#"+v.map(x=>Math.round(min(1,max(0,x))*255).toString(16).padStart(2,"0")).join("")};
-/* g фон, i текст, s значки и поддержка, a акцент. Два набора на одну тему: тёмный (d) и светлый (l), оба приглушённые.
-   Сам массив отвечает тому виду, который включён сейчас: он нужен холстам и картинкам, а карточка получает оба набора через css */
-const DARK=[[.24,.04],[.955,.014],[.66,.105],[.82,.1]],LIGHT=[[.905,.036],[.25,.05],[.6,.105],[.5,.13]];
-/* болотные оттенки сдвигаем к листве */
-function palette(h,a2){if(h>80&&h<150)h+=22;const k=a2??(h+38)%360,mk=t=>t.map(([l,c],i)=>hex(l,c,i===3?k:h)),d=mk(DARK),l=mk(LIGHT),p=(document.documentElement.dataset.look==="light"?l:d).slice();p.d=d;p.l=l;return p}
-const css=p=>["g","i","s","a"].map((k,n)=>p.d?`--${k}d:${p.d[n]};--${k}l:${p.l[n]}`:`--${k}:${p[n]}`).join(";");
+/* Палитры подобраны вручную: фон, свечение на нём, значки и акцент живут вместе, у каждой есть глубокий и мягкий вид.
+   Порядок цветов: g фон, i текст, s значки, a акцент, b свечение. Текст на любом из них читается с контрастом не ниже 4,5.
+   Почти белого фона нет намеренно: так решил пользователь. */
+const SETS={
+ malachite:["0e2a24 f3ecdc c2a468 e6c684 1f4c3e","a5b8a2 14261e 4c6a55 633812 c6c8a2"],
+ navy:["121c33 f1ece4 c58f6c ecb592 2a3a60","9badc4 111b31 506a90 662c13 c7b9b3"],
+ burgundy:["34121d f8ece4 cf9a86 f2c0a8 602535","c99e97 320f1a 8a474d 6d1a30 dcbd9f"],
+ aubergine:["261a34 f3ebe2 c4aa86 e9cd9f 4a335f","b1a0bd 211430 69547f 5e224e cfb8b0"],
+ espresso:["2a1c15 f7ecdd d29a5c f4bc7c 533625","c8ad8d 28180e 845c33 6f2c0e d9c08e"],
+ petrol:["0d2b33 f1ecdf cbb084 edcf98 1d5059","8fb0b2 0a262e 3b6b71 612e12 c2c4a4"],
+ graphite:["1d2022 f0ebe1 b89f78 e4c493 3b403f","afada3 191b1c 646257 5d3612 c9bea4"],
+ olive:["26290f f4eedb c6b974 e9d78e 484c22","b0b183 1f220c 666936 61310d d0c288"],
+ terracotta:["41200f f9ecdd 96b8a9 f5bf92 6e381c","cd9175 32150a 84452c 0d3939 dfb489"],
+ ice:["0f1a2b eef0ee 8db5c6 e9cc92 21405a","8aa6b9 0c1929 426479 5a2712 b8c4bd"],
+ plum:["301527 f6ebe5 adb898 ebc8a6 582c45","bb9aa8 29101f 77495f 2d3b23 cfbaa3"],
+ forest:["16271c f4ede0 d6a594 f3c4b2 304f37","9fb192 132215 506b4b 6b2724 cfbb9f"],
+ cobalt:["18234f f2ece8 d9a58d f5c7ab 30418a","94a1ca 101842 485a98 5f2417 c4b7c4"],
+ oxblood:["3a1512 f9ebe0 a5b6ba f3c495 6c2c22","c58a7d 2f0f0c 843d33 13333a dbb593"],
+ lagoon:["062f2f f3ede1 e09a7e f8c1a4 115a54","82afa1 042624 2c6b60 692412 bec5a0"],
+ smoke:["221f2c f3ebe6 cf9fac efc8ba 433c57","a5a0b4 1c1827 605a78 5f2038 cab7b3"]};
+/* какая палитра у какой темы */
+const TOPIC={};for(const[k,l]of Object.entries({
+ malachite:"bio money save invest bioch pharma nutri logic",
+ navy:"space stars law polit tech rocket ww2 english",
+ burgundy:"med cardio cinema film books rushist",
+ aubergine:"ai psy neural relat music myth sleep",
+ espresso:"history cooking archeo anthro mukbang evo",
+ petrol:"ocean cs web explor engin health geo",
+ graphite:"cars mater chips archi geol transp gamet cyber",
+ olive:"zoo insect paleo food ancient fungi earn",
+ terracotta:"solar energy travel behav vet pets startup venture invent",
+ ice:"polar weather math robot chem miner immun",
+ plum:"brain neuro art gene senses fun relig musicth",
+ forest:"climate plants birds study micro cheat sportsci",
+ cobalt:"phys quant electro code algo light geom engl",
+ oxblood:"anat aid market fitness sport medi comedy lit",
+ lagoon:"science lab organ stats econ cross design",
+ smoke:"philos bias socio poetry media speech sound ling rus gaming python"}))l.split(" ").forEach(t=>TOPIC[t]=k);
+const NAMES=Object.keys(SETS),kit=n=>{const[d,l]=SETS[n].map(x=>x.split(" ").map(c=>"#"+c)),p=(document.documentElement.dataset.look==="light"?l:d).slice();p.d=d;p.l=l;return p};
+const look=t=>kit(TOPIC[t]||NAMES[hash(t)%NAMES.length]);
+/* по номеру оттенка: для игр и находок */
+const palette=h=>kit(NAMES[Math.floor(((h%360+360)%360)/360*NAMES.length)]);
+const css=p=>["g","i","s","a","b"].map((k,n)=>`--${k}d:${p.d[n]};--${k}l:${p.l[n]}`).join(";");
 
 /* ---------- формы: каждая точка это x,y,z, нормаль и доля акцентного цвета ---------- */
 function cloud(n){const d=new Float32Array(n*7);let k=0;return{d,n,get full(){return k>=n},p(x,y,z,nx=0,ny=0,nz=1,a=0){if(k<n){d.set([x,y,z,nx,ny,nz,a],k*7);k++}},end(){return d.subarray(0,k*7)}}}
@@ -178,5 +215,5 @@ const ABOUT=[["вирус|бактери|микроб|инфекц|оспа|ос
  ["деньг|рубл|копи(?:ть|лк)|вклад|зарплат|экономи[ияйт]|бюджет|подписк|покупк|налог|доход","coins"],["акци[ияй](?![а-яё]*в)|инвест|рынок|рынк|рост(?![а-яё])|график|статистик|процент|вероятн|индекс","ridges"],["книг|роман(?![а-яё])|читат|чтени|словар|слов[аоу]?(?![а-яё])|фраз|язык(?!и программ)|английск","pages"],["автомоб|машин(?!н)|дорог[аиеу](?![а-яё])|tesla|беспилот|водител","road"],
  ["музык(?!альн.. слух)|песн|альбом|пластинк|мелоди|концерт","vinyl"],["футбол|мяч|баскетбол|матч|чемпион","ball"],["кино|фильм|сериал|режисс|голливуд","cone"],["код[ауе]?(?![а-яё])|кодом|программир|github|уязвим|разработч|python|claude code|codex|баг[аи]?(?![а-яё])","code"],["иде[яюи]|изобрет|энерги[яию]|ламп|свет(?![а-яё])","bulbs"],["стартап|mvp|предпринимат","rocket"],["нейросет|нейронн|openai|gpt|claude|gemini|deepseek|модел[ьией]|агент|соцсет|интернет|сеть","net"],["толп|муравь","swarm"],["головоломк|парадокс|загадк|логик|узел","knot"],["привычк|дыхани|медитац|сон(?![а-яё])|стресс|сосредоточ|фокус|цикл","rings"],["эволюц|ракушк|ископаем|динозавр","shell"]].map(([r,f])=>[new RegExp("(?:^|[^а-яёa-z])(?:"+r+")","i"),f]);
 const about=(title,tags="")=>{for(const x of[title,tags]){let b=null;for(const[r,f]of ABOUT){const m=r.exec(x);if(m&&F[f]&&(!b||m.index<b[0]))b=[m.index,f]}if(b)return b[1]}return null};
-window.ART={morph,hands,burst,recolor:c=>{if(c)c._c=null},about,palette,css,hex,html,focus,still,draw,forms:formsOf,F,hash,has:f=>!!F[f],pick:(t,name,id)=>{const l=formsOf(t,name);return l[hash(id)%l.length]}};
+window.ART={look,morph,hands,burst,recolor:c=>{if(c)c._c=null},about,palette,css,hex,html,focus,still,draw,forms:formsOf,F,hash,has:f=>!!F[f],pick:(t,name,id)=>{const l=formsOf(t,name);return l[hash(id)%l.length]}};
 })();

@@ -1,6 +1,6 @@
 /* Статьи экранами, «Угадай», передышки, находки. Основа в app.css и play/play.css. */
-@property --g{syntax:"<color>";inherits:true;initial-value:#0c0f12}
-@property --i{syntax:"<color>";inherits:true;initial-value:#f3f5f6}
+@property --g{syntax:"<color>";inherits:true;initial-value:#141210}
+@property --i{syntax:"<color>";inherits:true;initial-value:#f3ecdf}
 .story .art{touch-action:pan-y;-webkit-user-select:none;user-select:none;z-index:1}.story .txt{position:relative;z-index:2}.story.alt:not(.exp) .bar{z-index:2}
 /* движение строк */
 .w{display:inline-block;overflow:hidden;overflow:clip;overflow-clip-margin:0;vertical-align:top;padding:.06em .05em .16em;margin:-.06em -.05em -.16em}.w>span{display:inline-block;will-change:transform}
