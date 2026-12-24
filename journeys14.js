@@ -47,5 +47,4 @@ float h1=-2.35+n(P.x*.8),h2=-2.95+n(P.x*.6+4.)*1.2;k=mix(k,vec3(.24,.075,.15),sm
 D3.add([
 ["flock","Природа","#160d26;#fff0e4;#ffb469","Стая без вожака","Веди пальцем: ты ястреб. Нажми, и одно правило исчезнет","В стае скворцов никто не командует. Каждая птица следит за несколькими соседями, примерно за шестью или семью, и держится трёх правил: не сталкиваться, лететь туда же, не отставать. Из этого сами складываются живые облака. Ястребу трудно выбрать одну цель, когда движется всё сразу. По тем же правилам рисуют толпы и стаи в кино.","bio vet psy ai math science code film movies nature"]
 ],RUN);
-D3.order("hole net flock engine snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
