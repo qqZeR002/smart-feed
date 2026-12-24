@@ -64,7 +64,7 @@ const kind=g=>g.vs?"vs":g.t;
 const seq=()=>{const q={vs:[],quiz:[],logic:[],fun:[]};
   /* раньше всех то, чего человек ещё не видел, а среди невиденного главные игры */
   const rank=g=>S.sh[g.id]||(FIRST.includes(g.id)?0:1);
-  shuffle(G.filter(g=>!g.topic&&!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
+  shuffle(G.filter(g=>!g.topic&&!g.breath&&!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
   let i=G.some(g=>g.vs&&S.sh[g.id])?S.i||0:0;
   return()=>{let g;for(let k=0;k<PLAN.length&&!g;k++){const t=PLAN[i++%PLAN.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
 /* следующая игра в чередовании идёт после той, которую только что увидели */

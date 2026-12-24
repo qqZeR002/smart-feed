@@ -34,7 +34,7 @@ function start(g,box,{again,back,other}){
     if(dn)r.append(h("p","r-day",dn===3?"Все три задания дня выполнены!":`Задание дня: ${dn} из 3`));
     if(o.miss?.length){const d=h("details","g-miss");d.open=o.miss.length<3;d.append(h("summary","",`Разобрать ошибки (${o.miss.length})`));o.miss.slice(0,6).forEach(([q,a])=>{const e=h("p","");e.append(h("span","",q+" "),h("strong","",a));d.append(e)});r.append(d)}
     const how=h("div","g-how");how.append(h("span","","Сложность"));[["Легко",1],["Как надо",0],["Сложно",-1]].forEach(([t,d])=>how.append(btn("g-hb",t,()=>{if(d)PLAY.move(g.id,d);how.innerHTML="";how.append(h("span","",d>0?"Понял, дальше будет сложнее.":d<0?"Понял, дальше будет легче.":"Отлично, так и продолжим."))})));if(!g.flat)r.append(how);
-    const act=h("div","r-act");act.append(btn("q-next",g.t==="quiz"?"Ещё раунд":"Следующее",()=>again(g)));if(other)act.append(btn("q-next ghost","Другая игра",other));r.append(act);box.append(r);if(box.parentElement)box.parentElement.scrollTop=0;requestAnimationFrame(()=>ART.focus(r))};
+    const act=h("div","r-act");PLAY.teaser?.(r);act.append(btn("q-next"+(r.querySelector(".tz")?" ghost":""),g.t==="quiz"?"Ещё раунд":"Следующее",()=>again(g)));if(other)act.append(btn("q-next ghost","Другая игра",other));r.append(act);box.append(r);if(box.parentElement)box.parentElement.scrollTop=0;requestAnimationFrame(()=>ART.focus(r))};
   stop=g.run(box,end,ctx)||null;return()=>{if(!dead)off();dead=true;stop&&stop()}}
 
 /* ---------- игра прямо в карточке ---------- */
@@ -42,8 +42,12 @@ const live=new Map();
 PLAY.mount=function(card){const box=card.querySelector(".qz");if(!box||live.has(card))return;let id=card.dataset.g;const go=g=>{live.get(card)?.();if(g.id!==id){id=g.id;card.querySelector(".qn").textContent=g.n}live.set(card,start(g,box,{again:go}))};go(PLAY.get(id))};
 PLAY.sweep=()=>{for(const [c,s] of live)if(!c.isConnected){s();live.delete(c)}};
 PLAY.cardHTML=function(it,pal,esc){const g=PLAY.get(it.game);if(!g)return"";const st=PLAY.S.k[g.id],sv=PLAY.saved(g.id),lv=PLAY.level(g.id);
-  if(g.inline)return`<article class="card story qcard" data-id="${esc(it.id)}" data-g="${esc(g.id)}" style="${pal}"><div class="qtop"><b class="qn">${esc(g.n)}</b><span>Уровень ${lv}</span></div><div class="qz"></div></article>`;
+  if(g.inline)return`<article class="card story qcard${g.breath?" breath":""}" data-id="${esc(it.id)}" data-g="${esc(g.id)}" style="${pal}">${g.breath&&window.MATTER?MATTER.html({second:"ripple",hue:"wave",eyeb:"maze",calm:"fluid",kaleido:"nerve"}[g.id],it.id):""}<div class="qtop"><b class="qn">${esc(g.n)}</b><span>${g.breath?"Передышка":`Уровень ${lv}`}</span></div>${it.note?`<p class="br-note">${esc(it.note)}</p>`:""}<div class="qz"></div></article>`;
   return`<article class="card story gamecard" data-id="${esc(it.id)}" data-g="${esc(g.id)}" style="${pal}"><div class="art">${PLAY.cover(g.id)}</div><div class="txt"><div class="head"><div class="meta"><b>Игра</b><span>Уровень ${lv}</span>${st?.n?`<span>сыграно ${st.n}</span>`:""}</div><h2>${esc(PLAY.short(g))}</h2><p>${esc(g.d)}</p></div><div class="bar"><button class="act more" data-a="game">${sv?"Продолжить":"Играть"}</button></div></div></article>`};
+
+/* после игры человека ждёт лента: показываем, какая мысль следующая, и возвращаем к ней одним нажатием */
+let shut=null;
+PLAY.teaser=box=>{const t=window.APP?.tease?.();if(!t)return;const b=btn("tz","",()=>{shut&&shut();APP.advance()});b.style.cssText=t.css;b.append(h("small","","Дальше в ленте"),h("b","",t.hook));box.append(b)};
 
 /* ---------- раздел «Игры» ---------- */
 const SEC=[["Головоломки","Доска, правила и ничего лишнего",["blocks","queens","zip","tango","arrows","patches","sudoku","mines","nono","pipes","water","futo","code","stroke","fifteen","match","lights"]],
@@ -55,10 +59,10 @@ const tile=(g,x="")=>`<button class="gt" data-g="${g.id}" style="${PLAY.pal(g.id
 let see;
 PLAY.hub=(el,o)=>{PLAY.redraw=()=>{const y=el.scrollTop;PLAY.hub(el,o);el.scrollTop=y};const D=dayS(),dl=daily(),used=new Set();
   const sv=G.filter(g=>!g.inline&&PLAY.saved(g.id)),row=l=>`<div class="gr">${l.map(g=>tile(g)).join("")}</div>`;
-  const secs=SEC.map(([n,s,ids])=>{const l=ids.map(PLAY.get).filter(Boolean);l.forEach(g=>used.add(g.id));return[n,s,l]}),vs=G.filter(g=>g.vs),qz=G.filter(g=>g.t==="quiz"&&!g.vs&&!g.topic),rest=G.filter(g=>!g.inline&&!g.topic&&!used.has(g.id));if(rest.length)secs[4][2].push(...rest);
+  const br=G.filter(g=>g.breath),secs=SEC.map(([n,s,ids])=>{const l=ids.map(PLAY.get).filter(Boolean);l.forEach(g=>used.add(g.id));return[n,s,l]}),vs=G.filter(g=>g.vs),qz=G.filter(g=>g.t==="quiz"&&!g.vs&&!g.topic),rest=G.filter(g=>!g.inline&&!g.topic&&!used.has(g.id));if(rest.length)secs[4][2].push(...rest);
   const tp=[...new Set(G.filter(g=>g.topic&&o.topics[g.topic]).map(g=>g.topic))];
   el.innerHTML=`<h1>Игры</h1><section class="dayc"><div class="dc-h"><h2>Задание дня</h2><span>${D.x.length===3?"Готово, новое завтра":`${D.x.length} из 3`}${D.s>1?`, дней подряд: ${D.s}`:""}</span></div><div class="dc-r">${dl.map((id,i)=>{const g=PLAY.get(id),d=D.x.includes(id);return`<button class="gt${d?" done":""}" data-g="${id}" style="${PLAY.pal(id)}"><i class="gt-a">${PLAY.cover(id)}${d?`<u>${IC.ok}</u>`:""}</i><b>${PLAY.short(g)}</b><small>${["Логика","Слова и доски","Квиз"][i]}</small></button>`}).join("")}</div></section>
-  ${sv.length?`<h2>Продолжить</h2>${row(sv)}`:""}${secs.map(([n,s,l],i)=>`<h2>${n}</h2>${row(l)}${i===2?`<h2>Вдвоём на одном телефоне</h2><div class="gr">${G.filter(g=>g.duo).map(g=>tile({...g,n:g.n.replace(" вдвоём","")},(S=>S&&S[0]+S[1]?`Счёт ${S[0]} : ${S[1]}`:"С другом рядом")(PLAY.S.duo?.[g.like]))).join("")}</div>`:""}`).join("")}
+  <h2>Передышка на полминуты</h2><div class="gr">${br.map(g=>tile(g,{second:"Время",hue:"Цвет",eyeb:"Глаз",calm:"Дыхание",kaleido:"Рисунок"}[g.id])).join("")}</div>${sv.length?`<h2>Продолжить</h2>${row(sv)}`:""}${secs.map(([n,s,l],i)=>`<h2>${n}</h2>${row(l)}${i===2?`<h2>Вдвоём на одном телефоне</h2><div class="gr">${G.filter(g=>g.duo).map(g=>tile({...g,n:g.n.replace(" вдвоём","")},(S=>S&&S[0]+S[1]?`Счёт ${S[0]} : ${S[1]}`:"С другом рядом")(PLAY.S.duo?.[g.like]))).join("")}</div>`:""}`).join("")}
   <h2>Что больше, дороже, раньше</h2>${row(vs)}<h2>Квизы</h2>${row(qz)}${PLAY.S.miss?.length?`<button class="q-next ghost hub-all" data-g="redo">Разобрать ошибки: ${PLAY.S.miss.length}</button>`:""}
   ${tp.length?`<h2>Квизы по одной теме</h2><p class="lede">Внутри вопросы, термины, задачи и кроссворд только об этом.</p><div class="tpg">${tp.map(k=>`<button data-t="${k}" style="${ART.css(o.palOf(k,0))}">${o.esc(o.topics[k].n)}</button>`).join("")}</div>`:""}
   <button class="q-next hub-all" data-all="1">Листать игры подряд</button>`;
@@ -78,7 +82,7 @@ let stopGame=null;
 window.openGame=function(id,style){
   const ov=document.getElementById("game");let g=PLAY.get(id);if(!g)return;let tm;
   const key=e=>{if(e.key==="Escape"){const w=ov.querySelector(".sh-w");w?w.click():close()}};
-  const close=()=>{clearInterval(tm);removeEventListener("keydown",key);stopGame&&stopGame();stopGame=null;ov.classList.remove("on");setTimeout(()=>{if(!ov.classList.contains("on"))ov.innerHTML=""},260);document.querySelectorAll(`.gamecard[data-g="${g.id}"] .act.more`).forEach(b=>b.textContent=PLAY.saved(g.id)?"Продолжить":"Играть");
+  const close=()=>{shut=null;clearInterval(tm);removeEventListener("keydown",key);stopGame&&stopGame();stopGame=null;ov.classList.remove("on");setTimeout(()=>{if(!ov.classList.contains("on"))ov.innerHTML=""},260);document.querySelectorAll(`.gamecard[data-g="${g.id}"] .act.more`).forEach(b=>b.textContent=PLAY.saved(g.id)?"Продолжить":"Играть");
     const hub=document.getElementById("v-games");if(hub?.classList.contains("on")&&PLAY.redraw)PLAY.redraw();window.APP?.closed?.()};
   const rules=first=>{const n=h("div","rul");const c=h("div","rul-a");c.innerHTML=PLAY.cover(g.id);n.append(c,h("h2","",g.n));(g.how||g.d).split(/(?<=[.!?])\s+(?=[А-ЯA-Z«0-9])/).forEach(t=>n.append(h("p","",t)));let cl;n.append(btn("q-next",first?"Начать":"Понятно",()=>{FX.tap();cl()}));cl=sheet(ov,n);requestAnimationFrame(()=>ART.focus(n))};
   const open=x=>{g=x;stopGame&&stopGame();clearInterval(tm);ov.innerHTML="";ov.style.cssText=g.topic&&style?style:PLAY.pal(g.id);ov.dataset.g=g.like||g.id;ov.className="gameov on"+(g.inline?" quiz":"");
@@ -88,7 +92,7 @@ window.openGame=function(id,style){
     if(!g.inline)top.append(ic("q","Как играть",()=>rules()));top.append(sn);
     const box=h("div","g-box");ov.append(top,box);ov.scrollTop=0;let s=0;tm=setInterval(()=>{if(!document.hidden&&!ov.querySelector(".g-res"))clk.textContent=mmss(++s)},1000);
     stopGame=start(g,box,{again:open,back:close,other:()=>{const nx=PLAY.seq();let y;do y=nx();while(y.inline||y.id===g.id);PLAY.shown(y.id);open(y)}});if(!g.inline&&!PLAY.S.k[g.id]?.n&&!PLAY.S.k[g.id]?.ru){PLAY.st(g.id).ru=1;PLAY.store();rules(1)}};
-  addEventListener("keydown",key);open(g)};
+  addEventListener("keydown",key);shut=close;open(g)};
 /* мягкий щелчок на любое нажатие в игре */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.(".gameov button,.qcard button");if(b&&!b.disabled&&!b.closest("[data-hush]"))FX.tap()},{passive:true});
 })();
