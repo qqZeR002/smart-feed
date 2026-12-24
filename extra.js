@@ -151,11 +151,12 @@ document.addEventListener("click",e=>{const b=e.target.closest(".nx button");if(
 const TTS="speechSynthesis" in window;
 A.radioHTML=()=>TTS?`<button class="rad" data-radio><i>${A.ICON.play}</i><span><b>Слушать ленту</b><small>Статьи вслух подряд, руки свободны</small></span></button>`:"";
 const cut=t=>String(t||"").split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«„"0-9])/).map(x=>x.trim()).filter(Boolean);
+A.cut=cut;A.ruVoice=()=>{const V=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang));return V.find(v=>/enhanced|premium|улучш|natural|siri/i.test(v.name))||V[0]};
 A.radio=()=>{
   const list=A.fresh().filter(x=>["article","fact","news","book"].includes(x.kind)||x.body&&!["video","quiz","game","knownew"].includes(x.kind));if(!list.length)return A.toast("Новых статей пока нет");
   const el=h("div","radio"),art=h("div","ra-a"),head=h("div","ra-h"),line=h("div","ra-l"),ctl=h("div","ra-c"),pr=h("i","ra-p");el.setAttribute("role","dialog");el.setAttribute("aria-label","Слушать ленту");
   const ib=(ic,lb,fn,c="ib")=>{const b=btn(c,"",fn);b.innerHTML=ic;b.setAttribute("aria-label",lb);return b},arrow=d=>`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d>0?"M5 5v14l9-7zM16 5h2.600v14H16z":"M19 5v14l-9-7zM8 5H5.400v14H8z"}"/></svg>`,PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.500" y="5" width="3.800" height="14" rx="1.200"/><rect x="13.700" y="5" width="3.800" height="14" rx="1.200"/></svg>';
-  let n=0,k=0,L=[],on=true,dead=false,turn=0,rate=LS.get("sf.rate",1),lock=null;const voice=()=>{const V=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang));return V.find(v=>/enhanced|premium|улучш|natural|siri/i.test(v.name))||V[0]};
+  let n=0,k=0,L=[],on=true,dead=false,turn=0,rate=LS.get("sf.rate",1),lock=null;const voice=A.ruVoice;
   const show=()=>{line.innerHTML="";[-1,0,1].forEach(d=>{const t=L[k+d];if(t)line.append(h("p",d?d<0?"was":"nxt":"now",t))});pr.style.setProperty("--w",(L.length>1?k/(L.length-1)*100:0)+"%")};
   /* каждое предложение отдельной фразой: длинный текст браузеры обрывают */
   const say=()=>{const my=++turn;speechSynthesis.cancel();show();if(!on||dead)return;const u=new SpeechSynthesisUtterance(L[k]);u.lang="ru-RU";u.rate=rate;const v=voice();if(v)u.voice=v;u.onend=()=>{if(my!==turn||dead)return;if(k<L.length-1){k++;say()}else{done();open(n+1)}};u.onerror=e=>{if(my===turn&&!/interrupt|cancel/.test(e.error)){on=false;pp()}};speechSynthesis.speak(u)};

@@ -76,17 +76,24 @@ function pages(it,L){const P=[{c:"lead",h:it.title,p:[L.lead||it.body]}];
   for(const s of L.sections||[]){let cur=[],n=0,first=1;const put=()=>{if(cur.length){P.push({h:first?s.h:"",p:cur});first=0;cur=[];n=0}};for(const p of s.p||[]){if(n&&n+p.length>330)put();cur.push(p);n+=p.length}put()}
   P.push({c:"fin",t:L.takeaways?.length?L.takeaways:[it.more||it.body].filter(Boolean)});return P}
 let D=null;
+/* статья вслух: читает экран и сама листает дальше; выбор действует до закрытия статьи */
+const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.500" width="4.500" height="7" rx="1.800"/><rect x="16.500" y="13.500" width="4.500" height="7" rx="1.800"/></svg>';
+let vt=0;const hush=()=>{vt++;if("speechSynthesis" in window)speechSynthesis.cancel()};
+function tell(d,p){hush();if(!d.voice)return;const my=vt,W=[...d.box.querySelectorAll(".dk-p>h3,.dk-p>p:not(.dk-h):not(.dk-f),.dk-p li")];let i=0,k=0,S=[];
+  const next=()=>{if(my!==vt||D!==d)return;if(k>=S.length){W[i-1]?.classList.remove("say");if(i>=W.length){if(p.c!=="fin")setTimeout(()=>{if(my===vt&&D===d)step(1)},450);else voiceOn(d,false);return}const e=W[i++];e.classList.add("say");S=(A.cut?.(e.textContent)||[e.textContent]).filter(Boolean);k=0;if(!S.length)return next()}
+    const u=new SpeechSynthesisUtterance(S[k++]);u.lang="ru-RU";u.rate=LS.get("sf.rate",1);const v=A.ruVoice?.();if(v)u.voice=v;u.onend=next;u.onerror=e=>{if(my===vt&&!/interrupt|cancel/.test(e.error))voiceOn(d,false)};speechSynthesis.speak(u)};next()}
+function voiceOn(d,on){d.voice=on;d.el.classList.toggle("vo",on);const b=d.bar.querySelector(".dk-v");if(b){b.setAttribute("aria-label",on?"Остановить чтение вслух":"Слушать статью");b.classList.toggle("on",on)}if(on)tell(d,d.P[d.i]);else{hush();d.box.querySelectorAll(".say").forEach(e=>e.classList.remove("say"))}}
 /* ближайшая по смыслу непрочитанная карточка той же темы */
 const near=it=>{const tg=new Set((it.tags||[]).map(t=>t.toLowerCase()));return A.all().filter(x=>x.id!==it.id&&x.topic===it.topic&&!A.seen.has(x.id)&&x.hook&&x.kind!=="quiz"&&x.kind!=="video").map(x=>[(x.tags||[]).filter(t=>tg.has(t.toLowerCase())).length*2+(ART.hash(x.id+it.id)%10)/10,x]).sort((a,b)=>b[0]-a[0])[0]?.[1]};
 A.deck=(it,L,card)=>{A.deckClose();const P=pages(it,L),el=h("div","deck"),seg=h("div","dk-s"),box=h("div","dk-b"),bar=h("div","dk-c"),art=card.querySelector(".art"),cv=art.querySelector("canvas.live"),css=card.getAttribute("style"),n0=+card.dataset.n||0,r0=art.getBoundingClientRect();
   P.forEach(()=>seg.append(h("i")));const ib=(ic,lb,a,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
   const on=a=>card.querySelector(`.bar [data-a="${a}"]`)?.getAttribute("aria-pressed")||"false";
-  bar.innerHTML=`<button class="dk-t" data-dk="text">Весь текст</button>${ib(ICON.like,"Интересно","like",on("like"))}${ib(ICON.save,"Сохранить","save",on("save"))}${ib(ICON.share,"Поделиться картинкой","share")}`;
+  bar.innerHTML=`<button class="dk-t" data-dk="text">Весь текст</button>${"speechSynthesis" in window?`<button class="ia dk-v" data-dk="say" aria-label="Слушать статью">${EAR}</button>`:""}${ib(ICON.like,"Интересно","like",on("like"))}${ib(ICON.save,"Сохранить","save",on("save"))}${ib(ICON.share,"Поделиться картинкой","share")}`;
   const x=h("button","ib dk-x");x.innerHTML=ICON.x;x.dataset.dk="x";x.setAttribute("aria-label","Закрыть статью");el.append(seg,x,box,bar);card.append(el);
   const alt=card.classList.contains("alt");card.classList.add("dk");card.classList.remove("alt");A.reading(card,true);
   const r1=art.getBoundingClientRect(),H=card.clientHeight,top=r1.top-card.getBoundingClientRect().top;
   /* у каждой части статьи своя фигура, если в заголовке или первой фразе есть о чём её собрать */const f0=cv?.dataset.form;const own=ART.forms(it.topic,TOPICS[it.topic]?.n).filter(x=>x!==f0);let fl=f0,oi=0;/* ничего не нашлось: по очереди фигуры темы и своя */P.forEach((x,k)=>{if(x.c)fl=f0;else if(x.h)fl=ART.about(x.h)||ART.about((x.p[0]||"").split(/[.!?]/)[0])||(fl===f0&&own.length?own[oi++%own.length]:f0);x.f=fl})
-  D={f0,it,L,card,el,P,i:-1,seg,box,art,cv,css,n0,alt,top,ah:r1.height,H,pose:{y:r0.top-r1.top,scale:Math.min(1.4,r0.height/r1.height)||1,x:0}};show(0,1)};
+  D={f0,it,L,card,el,bar,P,i:-1,seg,box,art,cv,css,n0,alt,top,ah:r1.height,H,pose:{y:r0.top-r1.top,scale:Math.min(1.4,r0.height/r1.height)||1,x:0}};show(0,1)};
 function fin(p){const {it}=D,w=h("div","dk-p fin");w.append(h("h3","",p.t.length>1?"Главное":"Коротко"));const u=h("ul");p.t.slice(0,4).forEach(t=>{const l=h("li");l.innerHTML=mark(t);u.append(l)});w.append(u);
   if(!D.done){D.done=1;D.find=find(it);A.finished(it);if(GU[it.id]){const m=LS.get("sf.mem",{});if(!m[it.id]){m[it.id]={b:0,r:Date.now(),t:Date.now()+GAP[0]*DAY-36e5*8};LS.set("sf.mem",m)}}}
   const f=D.find;if(f)w.append(h("p","dk-f",f.fresh?`Новая находка: ${NAME[f.k].toLowerCase()}. В коллекции ${f.n} из ${ALLF.length}`:`${NAME[f.k]} уже в коллекции, теперь с ещё одной историей`));
@@ -102,13 +109,13 @@ function show(i,dir){const d=D,p=d.P[i];if(!p)return;d.i=i;[...d.seg.children].f
   const free=d.H-(d.H-(w.getBoundingClientRect().top-d.card.getBoundingClientRect().top))-d.top-8,sc=Math.max(.3,Math.min(i%3===2?1.5:1.18,free/d.ah*1.06)),to={scale:sc,y:(free-d.ah)/2,x:i%3===2?d.card.clientWidth*.2:i%3===1?-d.card.clientWidth*.06:0};
   const o=free<84?0:1;if(calm){d.art.style.transform=`translate(${to.x}px,${to.y}px) scale(${to.scale})`;d.art.style.opacity=o}else{go(d.art,{x:[d.pose.x,to.x],y:[d.pose.y,to.y],scale:[d.pose.scale,to.scale]},{type:"spring",stiffness:120,damping:20});go(d.art,{opacity:o},{duration:.3});
     if(d.cv)d.cv._vy=dir*.085;[...w.children].forEach((e,k)=>go(e,{opacity:[0,1],x:[dir*34,0]},{...SPR,delay:.04+k*.055}))}
-  d.pose=to;if(p.c==="fin"){ART.burst(d.cv);FX.clear(3)}}
+  d.pose=to;if(d.voice)tell(d,p);if(p.c==="fin"){ART.burst(d.cv);FX.clear(3)}}
 function step(k){if(!D)return;const i=D.i+k;if(i<0)return A.deckClose();if(i>=D.P.length)return A.advance();if(k>0)FX.slide();show(i,k)}
-A.deckClose=()=>{const d=D;if(!d)return;D=null;clearInterval(d.rc);if(d.cv&&d.f0)ART.morph(d.cv,d.f0);d.el.remove();d.card.classList.remove("dk");if(d.alt)d.card.classList.add("alt");d.card.setAttribute("style",d.css);if(!calm){const a=go(d.art,{x:0,y:0,scale:1,opacity:1},{duration:.01});a?.finished?.then?.(()=>{d.art.style.transform="";d.art.style.opacity=""})}else{d.art.style.transform="";d.art.style.opacity=""}ART.recolor(d.cv);setTimeout(()=>{ART.recolor(d.cv);if(calm&&d.card.isConnected){ART.focus(null);ART.focus(d.card);MATTER.focus(null);MATTER.focus(d.card)}},calm?30:520);A.reading(d.card,false)};
-A.deckOn=()=>!!D;
+A.deckClose=()=>{const d=D;if(!d)return;D=null;if(d.voice)hush();clearInterval(d.rc);if(d.cv&&d.f0)ART.morph(d.cv,d.f0);d.el.remove();d.card.classList.remove("dk");if(d.alt)d.card.classList.add("alt");d.card.setAttribute("style",d.css);if(!calm){const a=go(d.art,{x:0,y:0,scale:1,opacity:1},{duration:.01});a?.finished?.then?.(()=>{d.art.style.transform="";d.art.style.opacity=""})}else{d.art.style.transform="";d.art.style.opacity=""}ART.recolor(d.cv);setTimeout(()=>{ART.recolor(d.cv);if(calm&&d.card.isConnected){ART.focus(null);ART.focus(d.card);MATTER.focus(null);MATTER.focus(d.card)}},calm?30:520);A.reading(d.card,false)};
+A.deckOn=()=>!!D;document.addEventListener("visibilitychange",()=>{if(document.hidden&&D?.voice)voiceOn(D,false)});
 {let x0=0,y0=0,t0=0,on=0;feed.addEventListener("pointerdown",e=>{on=D&&e.target.closest(".deck")&&!e.target.closest("button");x0=e.clientX;y0=e.clientY;t0=Date.now()});
  feed.addEventListener("pointerup",e=>{if(!on||!D)return;on=0;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.3)return step(dx<0?1:-1);if(Math.abs(dx)+Math.abs(dy)>12||Date.now()-t0>600)return;const r=D.card.getBoundingClientRect();step(e.clientX-r.left<r.width*.3?-1:1)});
- feed.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(!b||!D)return;if(b.dataset.dk==="x")return A.deckClose();const {it,card}=D;A.deckClose();A.openText(it,card)});
+ feed.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(!b||!D)return;if(b.dataset.dk==="x")return A.deckClose();if(b.dataset.dk==="say")return voiceOn(D,!D.voice);const {it,card}=D;A.deckClose();A.openText(it,card)});
  addEventListener("keydown",e=>{if(!D||document.querySelector(".sh-w,.gameov.on"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();step(1)}if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}if(e.key==="Escape")A.deckClose()})}
 
 /* ================= ЛАЙК ДВОЙНЫМ НАЖАТИЕМ по фигуре ================= */
