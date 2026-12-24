@@ -3,7 +3,7 @@
 (()=>{
 "use strict";
 /* тон (0 глубокий, 1 светлый, 2 насыщенный), оттенок, оттенок акцента */
-const W={blocks:[0,268,75],planets:[0,285,60],queens:[1,60,25],zip:[0,18,50],tango:[1,85,265],arrows:[0,190,150],patches:[1,140,30],sudoku:[1,250,262],cross:[1,80,28],scan:[1,165,30],five:[0,160,90],links:[1,305,300],mahjong:[2,165,85],assoc:[0,20,60],chess:[0,55,75],mate:[0,250,85],checkers:[2,30,85],
+const W={second:[2,38,85],hue:[1,320,200],eyeb:[2,200,70],calm:[2,185,95],kaleido:[0,295,60],sling:[0,225,35],turn:[0,232,45],slice:[1,30,350],blocks:[0,268,75],planets:[0,285,60],queens:[1,60,25],zip:[0,18,50],tango:[1,85,265],arrows:[0,190,150],patches:[1,140,30],sudoku:[1,250,262],cross:[1,80,28],scan:[1,165,30],five:[0,160,90],links:[1,305,300],mahjong:[2,165,85],assoc:[0,20,60],chess:[0,55,75],mate:[0,250,85],checkers:[2,30,85],
  sea:[0,238,60],four:[2,262,85],reversi:[2,158,100],mines:[0,215,40],nono:[1,25,20],water:[0,300,200],fill:[1,115,145],diff:[0,265,60],cipher:[0,230,85],match:[0,45,65],detect:[0,350,40],code:[0,130,85],pipes:[1,220,245],stroke:[1,340,20],futo:[1,190,220],fifteen:[2,48,95],"2048":[1,55,35],
  snake:[0,145,130],memory:[1,285,330],simon:[0,315,190],stroop:[0,10,90],react:[0,130,150],lights:[0,280,90],schulte:[1,205,250],anagram:[1,40,45],change:[0,330,180]};
 const V2={price:[0,155,90],google:[1,255,25],people:[0,335,70],films:[0,20,75],height:[1,215,45],peaks:[0,250,60],mass:[1,70,40],speed:[0,205,30],kcal:[1,20,140],popul:[0,275,150],born:[1,300,50],flags:[1,235,25],flagpick:[0,220,85],shape:[0,190,65],caps:[1,45,30],neigh:[0,150,85],area:[1,150,60],emoji:[1,345,60],tf:[0,265,85],fact:[1,95,285],hist:[0,45,75],sci:[0,240,190],riddle:[1,310,60],math:[1,200,30],year:[0,60,70],chrono:[0,300,85],odd:[1,175,25],eng:[0,225,25]};
@@ -19,6 +19,14 @@ const map=(rows,f,gap,pad)=>g(rows.length,(x,y,a,b,s)=>f(rows[y][x],a,b,s,x,y),g
 const line=(d,w,col=A,o="")=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
 const mj=f=>PLAY.test.face(f).replace("<svg",'<svg width="40" height="54"');
 const D={
+ turn:()=>{const q=26,P=(x,y,z)=>[100+(x-z)*q*.866,112+(x+z)*q*.5-y*q],F=(a,f)=>p("M"+a.map(v=>v.map(n=>n.toFixed(1)).join(" ")).join("L")+"z",f,'stroke="var(--g)" stroke-width="2" stroke-linejoin="round"'),B=[[-1,0,1],[0,0,1],[1,0,1],[1,0,0],[1,0,-1],[-1,1,1],[-1,2,1],[1,1,-1]];return B.sort((a,b)=>a[0]+a[2]+a[1]-(b[0]+b[2]+b[1])).map(([x,y,z],i)=>{const o=i===B.length-1?["#ffd08a","#f0a13c","#d8842a"]:["#eef2fb","#a9b9e8","#7488cf"];return F([P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)],o[0])+F([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],o[1])+F([P(x+1,y,z),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z)],o[2])}).join("")},
+ sling:()=>line("M24 172C40 96 70 74 104 78s54-2 66-34",5,"var(--ct)",'stroke-dasharray="1 12"')+c(104,128,34,A)+line("M60 138c22 22 72 14 88-14",6,K)+c(172,36,16,"none",`stroke="${K}" stroke-width="7"`)+c(24,176,9,K),
+ slice:()=>p("M40 176h120L112 92 88 76z",C)+p("M28 118 172 62 184 82 40 140z",A,'opacity=".9"')+`<ellipse cx="104" cy="101" rx="40" ry="14" transform="rotate(-21 104 101)" fill="var(--ct)"/>`+p("M96 58 110 20 128 48z",C),
+ second:()=>c(100,100,84,C)+Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30} 100 100)">${r(97,24,6,i%3?10:20,K,3)}</g>`).join("")+line("M100 100V44",9,A)+c(100,100,9,A),
+ hue:()=>g(3,(x,y,a,b,s,i)=>r(a,b,s,s,ART.hex(.74,.15,i*40),14),6,6),
+ eyeb:()=>r(4,4,192,192,C,26)+line("M30 160H170",7,K,'opacity=".35"')+line("M30 160L128 62",7,A)+`<path d="M78 160a48 48 0 0 0-14-34" fill="none" stroke="${K}" stroke-width="5"/>`,
+ calm:()=>[92,70,48,26].map((q,i)=>c(100,100,q,i===3?A:C,i===3?"":`opacity="${.35+i*.25}"`)).join(""),
+ kaleido:()=>Array.from({length:10},(_,i)=>`<g transform="rotate(${i*36} 100 100)">${line("M100 86Q122 60 100 12",11,ART.hex(.75,.15,i*36))}${c(112,44,7,A)}</g>`).join(""),
  sudoku:()=>map(["53..7.","6..195",".98..6","8..6.3","4.8.31","7..2.8"],(v,x,y,s,i,j)=>r(x,y,s,s,i===3&&j===2?A:(i/3^0)+(j/2^0)&1?"color-mix(in srgb,var(--ct) 7%,var(--cell))":C,5)+(v!=="."?t(x+s/2,y+s*.73,19,v):""),2,4),
  cross:()=>map(["......","КОСМОС",".Р..К.",".БОР..",".И..Н.",".ТЕЛО."],(v,x,y,s,i,j)=>v==="."?"":r(x,y,s,s,j===1?A:C,4)+t(x+s/2,y+s*.73,19,v,j===1?N:K),3,2),
  scan:()=>map(["?ЛИСА","МОРЕ.","О?НОС","СЫР?Т","Т.АРК"],(v,x,y,s)=>v==="?"?r(x,y,s,s,A,5)+line(`M${x+9} ${y+12}h${s-18}M${x+9} ${y+19}h${s-24}`,3,N)+p(`M${x+s-6} ${y+s-14}l-7-5v10z`,N):v==="."?r(x,y,s,s,"color-mix(in srgb,var(--ct) 12%,transparent)",5):r(x,y,s,s,C,5)+t(x+s/2,y+s*.7,22,v),3,4),

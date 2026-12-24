@@ -51,37 +51,9 @@ function world(wide=1){
   for(const t of T){const r=rng(t.k);t.S=t.ids.map((id,i)=>{const a=i*2.39996+r()*.7,d=Math.sqrt((i+.6)/t.ids.length)*t.R*(.82+r()*.3);return{x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d,on:seen.has(id),q:r()*6.283}});t.on=t.S.filter(s=>s.on).length;t.c=ART.hex(.84,.12,t.h)}
   const b=[1e9,1e9,-1e9,-1e9];for(const t of T){b[0]=Math.min(b[0],t.x-t.R);b[1]=Math.min(b[1],t.y-t.R);b[2]=Math.max(b[2],t.x+t.R);b[3]=Math.max(b[3],t.y+t.R)}
   return{T,E,b,on:T.reduce((s,t)=>s+t.on,0),all:T.reduce((s,t)=>s+t.ids.length,0)}}
-const fit=(W,w,ht,pad)=>{const b=W.b,z=Math.min((w-pad*2)/(b[2]-b[0]),(ht-pad*2)/(b[3]-b[1]));return{z,x:w/2-(b[0]+b[2])/2*z,y:ht/2-(b[1]+b[3])/2*z}};
-function paint(c,W,v,t,o={}){const D=Math.min(2,devicePixelRatio||1),w=c.clientWidth,ht=c.clientHeight;if(!w||!ht)return;if(c.width!==Math.round(w*D)||c.height!==Math.round(ht*D)){c.width=Math.round(w*D);c.height=Math.round(ht*D)}
-  const x=c.getContext("2d");x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,w,ht);const X=a=>a*v.z+v.x,Y=a=>a*v.z+v.y,k=Math.max(.62,Math.min(2.6,v.z)),vis=T=>X(T.x)+T.R*v.z>-40&&X(T.x)-T.R*v.z<w+40&&Y(T.y)+T.R*v.z>-40&&Y(T.y)-T.R*v.z<ht+40;
-  x.lineWidth=1;for(const [,a,b] of W.E){const f=Math.min(1,a.on/5)*Math.min(1,b.on/5);x.strokeStyle=`rgba(160,190,215,${.09+.4*f})`;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;x.beginPath();x.moveTo(X(a.x+dx/d*(a.R+3)),Y(a.y+dy/d*(a.R+3)));x.lineTo(X(b.x-dx/d*(b.R+3)),Y(b.y-dy/d*(b.R+3)));x.stroke()}
-  for(const T of W.T){if(!vis(T))continue;const f=T.on/T.ids.length;
-    if(T.on){const r=T.R*v.z*1.5,g=x.createRadialGradient(X(T.x),Y(T.y),0,X(T.x),Y(T.y),r);g.addColorStop(0,T.c+Math.round(26+90*Math.sqrt(f)).toString(16).padStart(2,"0"));g.addColorStop(1,T.c+"00");x.fillStyle=g;x.fillRect(X(T.x)-r,Y(T.y)-r,r*2,r*2)}
-    x.fillStyle="rgba(178,196,212,.6)";for(const s of T.S)if(!s.on)x.fillRect(X(s.x)-.6*k,Y(s.y)-.6*k,1.2*k,1.2*k);
-    x.fillStyle=T.c;for(const s of T.S)if(s.on){x.globalAlpha=.78+.22*Math.sin(t*1.6+s.q);x.beginPath();x.arc(X(s.x),Y(s.y),1.75*k,0,6.3);x.fill()}x.globalAlpha=1;
-    if(o.sel===T){x.strokeStyle=T.c;x.lineWidth=1.5;x.beginPath();x.arc(X(T.x),Y(T.y),T.R*v.z+7,0,6.3);x.stroke();x.lineWidth=1}}
-  /* подписи: сначала те темы, где больше открыто; если места нет, подпись появится при приближении */
-  const fs=o.fs||13;x.font=`600 ${fs}px Onest,sans-serif`;x.textAlign="center";x.textBaseline="top";const B=[];
-  for(const T of W.T.slice().sort((a,b)=>(b===o.sel)-(a===o.sel)||b.on-a.on||b.ids.length-a.ids.length)){if(!vis(T)||o.max&&B.length>=o.max)continue;const tw=x.measureText(T.n).width,cx=X(T.x),y=Y(T.y)+T.R*v.z+5,r=[cx-tw/2-5,y-2,cx+tw/2+5,y+fs+3];if(r[0]<2||r[2]>w-2||B.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;B.push(r);x.fillStyle=T.on||T===o.sel?"#eef3f6":"#93a1ac";x.fillText(T.n,cx,y)}}
+A.world=world;
 A.mapHTML=()=>`<h2>Карта знаний</h2><button class="mapc" data-m="map" aria-label="Открыть карту знаний"><canvas></canvas><span id="mapn"></span></button>`;
-A.mapDraw=()=>{const c=document.querySelector(".mapc canvas");if(!c)return;const W=world();$("mapn").textContent=W.on?`Открыто ${W.on} из ${W.all} звёзд`:`${W.all} звёзд ждут тебя`;paint(c,W,fit(W,c.clientWidth,c.clientHeight-44,16),1,{max:9,fs:12})};
-A.mapOpen=()=>{
-  const W=world(Math.max(1,Math.min(2,innerWidth/innerHeight))),el=h("div","kmap");el.setAttribute("role","dialog");el.setAttribute("aria-label","Карта знаний");const c=h("canvas"),top=h("div","km-t"),info=h("div","km-i"),x=btn("ib","",()=>close());x.innerHTML=A.ICON.x;x.setAttribute("aria-label","Закрыть");const tt=h("div");tt.append(h("b","","Карта знаний"),h("span","",`Одна звезда это одна карточка. Открыто ${W.on} из ${W.all}.`));top.append(tt,x);el.append(c,top,info);document.body.append(el);
-  const full=()=>fit(W,c.clientWidth,c.clientHeight-150,18),f0=full();f0.y+=70;let v={...f0},sel=null,raf=0,last=0,anim=null;const min=f0.z*.8;
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,loop=n=>{raf=requestAnimationFrame(loop);if(n-last<30)return;last=n;if(anim){const p=Math.min(1,(n-anim.t)/520),e=1-Math.pow(1-p,4);for(const k of["x","y","z"])v[k]=anim.a[k]+(anim.b[k]-anim.a[k])*e;if(p===1)anim=null}paint(c,W,v,calm?1:n/1000,{sel})};raf=requestAnimationFrame(loop);
-  const fly=b=>anim={a:{...v},b,t:performance.now()};
-  const pick=T=>{sel=T;info.innerHTML="";info.classList.toggle("on",!!T);if(!T)return;const p=Math.round(T.on/T.ids.length*100),z=Math.max(v.z,Math.min(2.2,c.clientWidth/(T.R*5)));fly({z,x:c.clientWidth/2-T.x*z,y:c.clientHeight*.44-T.y*z});info.style.setProperty("--c",T.c);
-    const b=h("div");b.append(h("b","",T.n),h("span","",`${GROUPS[T.g][0]}. Открыто ${T.on} из ${T.ids.length}`));const br=h("i");br.style.setProperty("--w",Math.max(p,T.on?3:0)+"%");info.append(b,btn("btn",T.on<T.ids.length?"Зажечь ещё":"Вся тема открыта",()=>{close();A.setFilter(T.k)}),br)};
-  const zoom=(k,x0,y0)=>{const z=Math.max(min,Math.min(5,v.z*k)),q=z/v.z;v={z,x:x0-(x0-v.x)*q,y:y0-(y0-v.y)*q};anim=null};
-  const P=new Map();let moved=0,d0=0;const mid=()=>{const [a,b]=[...P.values()];return[(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(a.x-b.x,a.y-b.y)]};
-  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!P.size)moved=0;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=mid();moved=99}};
-  c.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){v.x+=dx;v.y+=dy;anim=null}}else if(P.size===2){const m=mid();v.x+=m[0]-d0[0];v.y+=m[1]-d0[1];if(d0[2]>0)zoom(m[2]/d0[2],m[0],m[1]);d0=m}};
-  c.onpointercancel=e=>P.delete(e.pointerId);
-  c.onpointerup=e=>{if(!P.delete(e.pointerId)||moved>6)return;const x0=(e.clientX-v.x)/v.z,y0=(e.clientY-v.y)/v.z;let b=null;for(const T of W.T){const d=Math.hypot(T.x-x0,T.y-y0)-T.R;if(d<22/v.z&&(!b||d<b[0]))b=[d,T]}PLAY.FX.tap();if(b)pick(b[1]);else if(sel){pick(null);fly({...f0})}};
-  c.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),e.clientX,e.clientY)},{passive:false});
-  const key=e=>{if(e.key==="Escape")close()};addEventListener("keydown",key);
-  function close(){cancelAnimationFrame(raf);removeEventListener("keydown",key);el.classList.add("bye");setTimeout(()=>el.remove(),220)}
-  x.focus()};
+/* сама галактика и её полный экран живут в galaxy.js */
 
 /* ================= КАРТОЧКА ДЛЯ ДРУЗЕЙ: картинка рисуется прямо на устройстве ================= */
 function wrap(x,t,w){const L=[];let l="";for(const s of t.split(/\s+/)){const n=l?l+" "+s:s;if(x.measureText(n).width>w&&l){L.push(l);l=s}else l=n}if(l)L.push(l);return L}
@@ -103,6 +75,15 @@ const show=async([c,p],title)=>{const blob=await new Promise(r=>c.toBlob(r,"imag
   const save=()=>{const u=URL.createObjectURL(blob),a=h("a");a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e4);A.toast("Картинка сохранена")};
   n.append(c,btn("q-next",can?"Отправить другу":"Скачать картинку",()=>{if(!can)return save();navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")save()})}));if(can)n.append(btn("q-next ghost","Скачать",save));PLAY.sheet(document.body,n,ART.css(p))};
 A.share=async it=>show(await picture(it),it.title);
+/* 3D-сцена такой, какой её сделал человек: своя снежинка, свой пульс, свой рисунок из кругов */
+A.share3d=async()=>{const s=D3.shot();if(!s)return;const W=1080,H=1350,M=84,c=h("canvas","shc"),g=s.it.css.match(/--g:([^;]+)/)[1],i=s.it.css.match(/--i:([^;]+)/)[1];c.width=W;c.height=H;const x=c.getContext("2d");
+  try{await Promise.all([600,500].map(w=>document.fonts.load(`${w} 60px Onest`,"Ая")))}catch(e){}
+  x.fillStyle=g;x.fillRect(0,0,W,H);const [s1,L1]=big(x,s.it.title,W-M*2,600,84,52,3),[s2,L2]=big(x,s.say,W-M*2,500,40,32,4),y0=H-M-84-L2.length*s2*1.28-22-(L1.length-1)*s1*1.06,top=y0-s1-20;
+  /* где на кадре сама сцена: ищем всё, что отличается от фона */const m=h("canvas"),mw=m.width=72,mh=m.height=Math.round(72*s.c.height/s.c.width),y2=m.getContext("2d");y2.drawImage(s.c,0,0,mw,mh);const D=y2.getImageData(0,0,mw,mh).data;const X=Array(mw).fill(0),Y=Array(mh).fill(0);for(let j=0;j<mh;j++)for(let e=0;e<mw;e++){const o=(j*mw+e)*4;if(Math.abs(D[o]-D[0])+Math.abs(D[o+1]-D[1])+Math.abs(D[o+2]-D[2])>70){X[e]++;Y[j]++}}/* отдельные звёзды и снежинки фона не в счёт */const ed=N=>{const i=N.findIndex(n=>n>3);return i<0?[0,N.length]:[i,N.length-[...N].reverse().findIndex(n=>n>3)]},[a,b]=ed(X),[t,l]=ed(Y);
+  const u=s.c.width/mw,k=Math.min((W-90)/((b-a)*u),(top-(s.big?150:90))/((l-t)*u),W/s.c.width*1.7),w=s.c.width*k,hh=s.c.height*k,ox=W/2-(a+b)/2*u*k,oy=top*(s.big?.54:.5)-(t+l)/2*u*k,q=x.createLinearGradient(0,top-130,0,top);x.save();x.beginPath();x.rect(0,0,W,top);x.clip();x.drawImage(s.c,ox,oy,w,hh);x.restore();q.addColorStop(0,g+"00");q.addColorStop(1,g);x.fillStyle=q;x.fillRect(0,top-130,W,131);/* края кадра растворяются в фоне */for(const d of[-1,1]){const e=d<0?ox:ox+w;if(d<0?e<=0:e>=W)continue;const z=x.createLinearGradient(e-d*90,0,e,0);z.addColorStop(0,g+"00");z.addColorStop(1,g);x.fillStyle=z;x.fillRect(d>0?e-90:e-2,0,92,top)}
+  x.fillStyle=i;x.textBaseline="alphabetic";if(s.big){x.font="500 34px Onest,sans-serif";x.fillText(s.big[0],M,M+30);x.font="700 92px Onest,sans-serif";x.letterSpacing="-3px";x.fillText(s.big[1],M,M+122);x.letterSpacing="0px"}
+  let y=y0;x.font=`600 ${s1}px Onest,sans-serif`;x.letterSpacing=-.03*s1+"px";for(const l of L1){x.fillText(l,M,y);y+=s1*1.06}x.letterSpacing="0px";y+=22-s1*1.06+s2*1.28;x.globalAlpha=.86;x.font=`500 ${s2}px Onest,sans-serif`;for(const l of L2){x.fillText(l,M,y);y+=s2*1.28}
+  x.globalAlpha=.6;x.font="500 30px Onest,sans-serif";x.fillText("Умная лента",M,H-M+8);x.textAlign="right";x.fillText(location.host+location.pathname.replace(/\/(index\.html)?$/,""),W-M,H-M+8);show([c,[g,i,i,i]],s.it.title)};
 
 /* ================= ИТОГИ НЕДЕЛИ: последние семь дней как короткая живая история ================= */
 const WD=["вс","пн","вт","ср","чт","пт","сб"];
@@ -151,11 +132,12 @@ document.addEventListener("click",e=>{const b=e.target.closest(".nx button");if(
 const TTS="speechSynthesis" in window;
 A.radioHTML=()=>TTS?`<button class="rad" data-radio><i>${A.ICON.play}</i><span><b>Слушать ленту</b><small>Статьи вслух подряд, руки свободны</small></span></button>`:"";
 const cut=t=>String(t||"").split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«„"0-9])/).map(x=>x.trim()).filter(Boolean);
+A.cut=cut;A.ruVoice=()=>{const V=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang));return V.find(v=>/enhanced|premium|улучш|natural|siri/i.test(v.name))||V[0]};
 A.radio=()=>{
   const list=A.fresh().filter(x=>["article","fact","news","book"].includes(x.kind)||x.body&&!["video","quiz","game","knownew"].includes(x.kind));if(!list.length)return A.toast("Новых статей пока нет");
   const el=h("div","radio"),art=h("div","ra-a"),head=h("div","ra-h"),line=h("div","ra-l"),ctl=h("div","ra-c"),pr=h("i","ra-p");el.setAttribute("role","dialog");el.setAttribute("aria-label","Слушать ленту");
   const ib=(ic,lb,fn,c="ib")=>{const b=btn(c,"",fn);b.innerHTML=ic;b.setAttribute("aria-label",lb);return b},arrow=d=>`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d>0?"M5 5v14l9-7zM16 5h2.600v14H16z":"M19 5v14l-9-7zM8 5H5.400v14H8z"}"/></svg>`,PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.500" y="5" width="3.800" height="14" rx="1.200"/><rect x="13.700" y="5" width="3.800" height="14" rx="1.200"/></svg>';
-  let n=0,k=0,L=[],on=true,dead=false,turn=0,rate=LS.get("sf.rate",1),lock=null;const voice=()=>{const V=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang));return V.find(v=>/enhanced|premium|улучш|natural|siri/i.test(v.name))||V[0]};
+  let n=0,k=0,L=[],on=true,dead=false,turn=0,rate=LS.get("sf.rate",1),lock=null;const voice=A.ruVoice;
   const show=()=>{line.innerHTML="";[-1,0,1].forEach(d=>{const t=L[k+d];if(t)line.append(h("p",d?d<0?"was":"nxt":"now",t))});pr.style.setProperty("--w",(L.length>1?k/(L.length-1)*100:0)+"%")};
   /* каждое предложение отдельной фразой: длинный текст браузеры обрывают */
   const say=()=>{const my=++turn;speechSynthesis.cancel();show();if(!on||dead)return;const u=new SpeechSynthesisUtterance(L[k]);u.lang="ru-RU";u.rate=rate;const v=voice();if(v)u.voice=v;u.onend=()=>{if(my!==turn||dead)return;if(k<L.length-1){k++;say()}else{done();open(n+1)}};u.onerror=e=>{if(my===turn&&!/interrupt|cancel/.test(e.error)){on=false;pp()}};speechSynthesis.speak(u)};

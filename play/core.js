@@ -20,7 +20,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const skill=()=>{const a=Object.values(S.k).filter(k=>k.n>1).map(k=>k.w);return a.length>2?Math.min(3,a.reduce((x,y)=>x+y,0)/a.length*.6):0};
 const st=id=>S.k[id]=S.k[id]||{n:0,w:Math.round(skill()*10)/10,u:[]};
 /* высший уровень: дальше игра уже не умеет становиться труднее, поэтому и число не растёт */
-const MAX={queens:10,zip:10,tango:10,arrows:10,patches:10,blocks:12,planets:9,price:7,google:7,people:7,films:7,height:7,peaks:7,mass:7,speed:7,kcal:7,popul:7,born:5,odd:9,match:7,diff:7,nono:8,water:7,mines:9,sudoku:10,mahjong:20,cross:11,scan:12,assoc:10,detect:9,fill:9,mate:9,chess:11,checkers:11,memory:5,lights:5,fact:11,hist:11,sci:11,riddle:11,tf:11,schulte:10,sea:8,four:10,reversi:10,code:8,pipes:10,stroke:12,futo:9,fifteen:11,change:8,snake:9};
+const MAX={sling:10,turn:10,slice:9,queens:10,zip:10,tango:10,arrows:10,patches:10,blocks:12,planets:9,price:7,google:7,people:7,films:7,height:7,peaks:7,mass:7,speed:7,kcal:7,popul:7,born:5,odd:9,match:7,diff:7,nono:8,water:7,mines:9,sudoku:10,mahjong:20,cross:11,scan:12,assoc:10,detect:9,fill:9,mate:9,chess:11,checkers:11,memory:5,lights:5,fact:11,hist:11,sci:11,riddle:11,tf:11,schulte:10,sea:8,four:10,reversi:10,code:8,pipes:10,stroke:12,futo:9,fifteen:11,change:8,snake:9};
 const top=id=>MAX[id]||8;
 const level=id=>Math.min(top(id),1+Math.floor(st(id).w+1e-6));
 const move=(id,d)=>{const s=st(id);s.w=Math.max(0,Math.min(top(id)-.5,Math.round((s.w+d)*100)/100));store()};
@@ -58,13 +58,13 @@ function pick(id,items,n,key,d=x=>x.d){
 const G=[];
 const add=(...g)=>{G.push(...g)};
 /* сравнения («что дороже», «кто тяжелее») идут отдельным видом vs: каждая четвёртая игра, и начинаем с них */
-const FIRST=["blocks","queens","planets","arrows","chess","sea","checkers","cross","scan","sudoku","mahjong","price","google","flags"];
+const FIRST=["sling","turn","slice","blocks","queens","planets","arrows","chess","sea","checkers","cross","scan","sudoku","mahjong","price","google","flags"];
 const PLAN=["vs","logic","quiz","logic","vs","quiz","fun","logic"];
 const kind=g=>g.vs?"vs":g.t;
 const seq=()=>{const q={vs:[],quiz:[],logic:[],fun:[]};
   /* раньше всех то, чего человек ещё не видел, а среди невиденного главные игры */
   const rank=g=>S.sh[g.id]||(FIRST.includes(g.id)?0:1);
-  shuffle(G.filter(g=>!g.topic&&!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
+  shuffle(G.filter(g=>!g.topic&&!g.breath&&!S.sh["x-"+g.id])).sort((a,b)=>rank(a)-rank(b)).forEach(g=>q[kind(g)].push(g));
   let i=G.some(g=>g.vs&&S.sh[g.id])?S.i||0:0;
   return()=>{let g;for(let k=0;k<PLAN.length&&!g;k++){const t=PLAN[i++%PLAN.length];if(q[t].length){g=q[t].shift();q[t].push(g)}}return g}};
 /* следующая игра в чередовании идёт после той, которую только что увидели */
@@ -90,7 +90,7 @@ function tone(f,d,v=.12,t=0,w="sine",to){const a=ctx();if(!a)return;const o=a.cr
 function tick(v=.1,f=1800,d=.03,t=0){const a=ctx();if(!a)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type="bandpass";q.frequency.value=f;q.Q.value=1.1;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);s.start(a.currentTime+t)}
 /* Android вибрирует напрямую, iPhone отдаёт щелчок через системный переключатель */
 function buzz(p){try{if(navigator.vibrate){navigator.vibrate(p);return}if(!sw){sw=document.createElement("label");sw.style.cssText="position:fixed;left:-99px;opacity:0;pointer-events:none";sw.ariaHidden="true";sw.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(sw)}sw.click()}catch(e){}}
-const S={tap:()=>{tick(.09,2200,.02);buzz(6)},place:()=>{tone(210,.09,.16,0,"sine",130);tick(.12,900,.03);buzz(10)},slide:()=>tick(.07,700,.09),pick:()=>{tone(420,.05,.06,0,"sine",520);buzz(6)},
+const S={beat:()=>{tone(62,.13,.3,0,"sine",44);tone(78,.1,.2,.26,"sine",52);buzz(12)},/* струна: основной тон и обертоны со своей громкостью */str:(f,A)=>{A.forEach((v,i)=>{if(v>.0015)tone(f*(i+1),2.2/(1+i*.4),v)});buzz(8)},note:(f,v=.05,d=.6)=>{tone(f,d,v);tone(f*2,d*.5,v*.25)},steel:v=>{tone(2100,.09,.05*v);tone(3370,.06,.03*v);tick(.1*v,4200,.012);buzz(6)},tap:()=>{tick(.09,2200,.02);buzz(6)},place:()=>{tone(210,.09,.16,0,"sine",130);tick(.12,900,.03);buzz(10)},slide:()=>tick(.07,700,.09),pick:()=>{tone(420,.05,.06,0,"sine",520);buzz(6)},
  ok:()=>{tone(660,.12,.1);tone(990,.2,.09,.07);buzz([8,40,12])},bad:()=>{tone(180,.16,.13,0,"triangle",120);buzz([24,50,24])},pour:()=>{for(let i=0;i<7;i++)tone(300+i*55+Math.random()*40,.07,.045,i*.05)},
  clear:n=>{const b=[523,587,659,784,880,1047][Math.min(5,n||0)];tone(b,.16,.1);tone(b*1.5,.26,.08,.06);tick(.1,3000,.06);buzz([10,30,16])},coin:n=>tone(440*Math.pow(1.122,n||0),.12,.09,0,"triangle"),
  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.42,.09,i*.085,"triangle"));buzz([12,60,12,60,30])},lose:()=>{[392,330,262].forEach((f,i)=>tone(f,.34,.08,i*.13,"triangle"));buzz([30,60,30])}};
