@@ -44,5 +44,4 @@ net(say){const T=K.T,s=new T.Scene(),c=cam(28,0,0,10,0,0,0);lights(s,{p:[-3,5,7]
 D3.add([
 ["net","Искусственный интеллект","#0e0b22;#f1edff;#ffd36b","Как нейросеть узнаёт цифру","Нарисуй цифру пальцем на клетках","Это настоящая маленькая нейросеть, она считает прямо у тебя на экране. Клетки рисунка умножаются на веса, это 7002 числа, подобранных при обучении на 60 тысячах рукописных цифр. Голубые линии голосуют за, розовые против. Из 100 незнакомых цифр она верно узнаёт примерно 96. У больших языковых моделей тот же принцип, но чисел миллиарды.","ai tech code math science neuro brain"]
 ],RUN);
-D3.order("hole net engine snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
