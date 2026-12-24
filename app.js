@@ -240,7 +240,7 @@ const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* разный дизайн текстовых карточек: соседние никогда не совпадают */
 const coverAt=new Map();let paletteNo=0;
 /* название на обложке: самое длинное слово должно влезть в строку */
-const coverSize=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return Math.min(21,Math.floor(140/w),t.length>40?13:t.length>16?16:21)};
+const coverSize=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return Math.min(21,Math.max(6,88/w),t.length>40?13:t.length>16?16:21)};
 /* самое длинное слово заголовка должно помещаться в строку */
 const fitW=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return w>13?` style="--fit:${Math.floor(570/w*Math.min(1.25,innerWidth/390))}px"`:""};
 const readLabel=(it,en)=>en||!it.long?"Читать":`Читать<small>${+it.long||2} мин</small>`;
