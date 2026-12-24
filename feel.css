@@ -77,3 +77,4 @@
 
 /* в конце статьи: 3D-сцена и следующая карточка рядом */
 .dk-2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.dk-2:empty{display:none}.dk-2 .dk-n{margin:0;width:auto}.dk-3{display:grid;align-content:end;gap:4px;text-align:left;border:0;border-radius:20px;padding:14px 16px;min-height:128px;color:var(--i);background:var(--g) center 36%/118% no-repeat;position:relative;overflow:hidden;isolation:isolate}.dk-3::after{content:"";position:absolute;inset:34% 0 0;z-index:-1;background:linear-gradient(#0000,color-mix(in srgb,var(--g) 94%,transparent) 55%)}.dk-3 small{font-size:13px;opacity:.8}.dk-3 b{font-size:16px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.d3b:not(.was)::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--a)}
