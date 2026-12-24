@@ -99,7 +99,7 @@ html[data-look=light] :is(.tb,.story:not(.exp,.quizc,.gamecard) h2,.dk-p p,.dk-p
 html[data-look=light] .story.exp .tb :is(h3,b,strong){font-weight:700}
 html[data-look=light] .nav button{opacity:.72}html[data-look=light] .nav button[aria-current]{opacity:1}
 /* плашки, которые светлые в обоих видах, держат тёмный текст */
-:is(.kk.near,.wc.near,.lf,.ac,.t15){color:#14181c}:is(.c0,.c1,.c2,.c3,.c4,.c5){color:#14181c!important}
+:is(.kk.near,.wc.near,.lf:not(.d3-l),.ac,.t15){color:#14181c}:is(.c0,.c1,.c2,.c3,.c4,.c5){color:#14181c!important}
 /* «Лоскуты»: числа цвета текста, поэтому лоскуты в тёмном виде глубже */
 .pt i{color:var(--ct)}html:not([data-look=light]) .pt-o b{background:color-mix(in oklab,var(--c) 48%,var(--g)) padding-box}
 .ac.cat,.t15.ok{color:var(--on)}
