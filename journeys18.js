@@ -41,5 +41,4 @@ sunf(say){const T=K.T,s=new T.Scene(),c=cam(28,0,-3.4,9.4,0,0,0);lights(s,{p:[-3
 D3.add([
 ["sunf","Природа и математика","#10357d;#fff6dc;#ffc21f","Одно число рисует подсолнух","Веди вбок: меняй угол между семечками","Каждое новое семечко появляется в середине и повёрнуто от прошлого на один и тот же угол. Если угол это простая доля круга, семечки встают лучами и место пропадает. При угле около 137,5° щелей не остаётся. Растение ничего не считает: новый зачаток возникает там, где соседи меньше всего его подавляют, и угол выходит сам. Поэтому в подсолнухах так часто насчитывают 34 и 55 спиралей.","plants bio math evo art science food"]
 ],RUN);
-D3.order("hole net flock engine sunf string rain quake snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
