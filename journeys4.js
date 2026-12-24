@@ -28,7 +28,7 @@ speed(say){const T=K.T,s=new T.Scene(),c=cam(28,0,0,10),d=lights(s,{p:[-8,3,6],k
       EG.visible=p<1.7;ringL.material.opacity=.9*near(p,1,.7);sun.visible=orb.visible=e2.visible=p>1.1&&p<2.9;gal.visible=so.visible=s2.visible=p>2.05&&p<3.95;const w=sm(cl((p-3.1)/.6));wp.visible=tail.visible=w>.01;if(w>.01){const L=.4+2.6*w,A=wa.array;for(let j=0;j<N;j++){let z=A[j*3+2]+(calm?0:dt*34*w);if(z>12)z-=72;A[j*3+2]=z;const r=SQ[j*4+3]*.12;M.makeScale(r,r,L).setPosition(A[j*3],A[j*3+1],z-L/2);tail.setMatrixAt(j,M)}wa.needsUpdate=tail.instanceMatrix.needsUpdate=true}go(p,t,.05)}}},
 
 /* ---------- история Вселенной за год ---------- */
-year(say){const T=K.T,s=new T.Scene(),c=cam(28,0,0,10);lights(s,{p:[-4,8,8],k:2.4,sky:.8});const N=365,TURN=4.2,B=many(new T.SphereGeometry(1,24,16),mat("#ffffff",{roughness:.34,clearcoat:.4}),N,s),C=new T.Color();
+year(say){const T=K.T,s=new T.Scene(),c=cam(28,0,0,10);lights(s,{p:[-4,8,8],k:2.4,sky:.8});const N=365,TURN=4.2,B=many(new T.SphereGeometry(1,16,10),mat("#ffffff",{roughness:.34,clearcoat:.4}),N,s),C=new T.Color();
   /* спираль: первое января наверху и далеко, тридцать первое декабря внизу и близко */
   const at=i=>{const f=i/(N-1),a=f*TAU*TURN-.6,r=mix(.5,2.05,f**.8);return[sin(a)*r,mix(2.3,-1.3,f),cos(a)*r]},day=y=>N*(1-y/13800),MC=[262,275,290,310,330,350,12,32,52,85,140,168];const md=[31,28,31,30,31,30,31,31,30,31,30,31];const mo=i=>{let k=0;while(i>=md[k])i-=md[k++];return k};
   const X={bang:0,earth:floor(day(4540)),life:floor(day(3700)),dino:floor(day(66)),last:364},hot=new Set(Object.values(X)),col=[];for(let i=0;i<N;i++){const h=ART.hex(.72,.15,MC[mo(i)]);col.push(new T.Color(h))}
