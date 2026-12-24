@@ -27,5 +27,4 @@ heart(say){const T=K.T,s=new T.Scene(),c=cam(28,0,0,10,0,0,0);lights(s,{p:[-3,4,
 D3.add([
 ["heart","Тело","#14070c;#fff0f0;#ff6a5a","Сердце в ритме твоего пульса","Найди пульс на шее и нажимай на экран в такт","Сердце это два насоса рядом. Правый гонит тёмную кровь в лёгкие за кислородом, левый отправляет алую по всему телу. За один спокойный удар выходит примерно 70 миллилитров, за минуту около пяти литров, то есть вся кровь успевает обойти круг. Сосуды здесь показаны схемой. Это не медицинский прибор: пульс считается только по твоим нажатиям.","bio med sport psy"]
 ],RUN);
-D3.order("hole engine fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
