@@ -29,5 +29,4 @@ string(say){const T=K.T,s=new T.Scene(),c=cam(30,0,.55,10,0,.1,0);lights(s,{p:[-
 D3.add([
 ["string","Музыка","#150c1c;#fff3e6;#ffcf5c","Из чего сложен звук струны","Оттяни нижнюю струну и отпусти","Струна качается сразу многими способами: целиком, половинами, третями. Каждый способ даёт свой тон, вместе они складываются в тембр. Поэтому одна нота на гитаре и на скрипке звучит по-разному. Чем ближе к краю щипок, тем больше высоких обертонов, гитаристы этим пользуются. Верхние волны это части нижней: сложи их и получишь струну. Слабые волны нарисованы крупнее.","music sound phys math science art neuro senses"]
 ],RUN);
-D3.order("hole net flock engine string rain quake snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
