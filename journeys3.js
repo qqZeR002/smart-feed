@@ -4,7 +4,7 @@
 "use strict";
 const K=D3.K,{cl,mix,sm,mat,lights,floor3,shade,many,cam,onPlane,canvasTex,calm,FX,nf,pl,seed}=K,{PI,sin,cos,abs,min,max,floor,round,sqrt,hypot,exp,random}=Math,TAU=PI*2;
 const DOT="varying vec4 C;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;float l=.66+.46*max(0.,dot(vec3(q.x,-q.y,sqrt(1.-d)),vec3(-.4,.6,.7)));gl_FragColor=vec4(C.rgb*l,C.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}";
-const soundOn=()=>{try{return localStorage.getItem("sf.sound")!=="false"&&JSON.parse(localStorage.getItem("sf.fx"))??true}catch(e){return true}};
+const soundOn=()=>{try{return localStorage.getItem("sf.sound")!=="false"&&(JSON.parse(localStorage.getItem("sf.fx"))??true)}catch(e){return true}};
 
 const RUN={
 /* ---------- фигуры Хладни ---------- */
