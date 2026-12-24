@@ -4,10 +4,12 @@
 "use strict";
 const K=D3.K,{cl,mix,sm,mat,lights,floor3,shade,many,put,rod,cam,canvasTex,onPlane,calm,FX,nf}=K,{PI,sin,cos,abs,min,max,floor,round,sqrt,hypot,exp}=Math,TAU=PI*2;
 /* полёт камеры по ключам {at, hw, yaw, pitch}: hw это сколько помещается от центра до края экрана */
-function fly(c,keys){const f=Math.tan(c.fov*PI/360),g=(p,k)=>{const i=cl(floor(p),0,keys.length-2),t=sm(cl(p-i)),a=keys[i],b=keys[i+1];return k==="hw"?a.hw*(b.hw/a.hw)**t:k==="at"?a.at.map((v,j)=>mix(v,b.at[j],t)):mix(a[k]||0,b[k]||0,t)};
+function fly(c,keys){const f=Math.tan(c.fov*PI/360),g=(p,k)=>{const i=cl(floor(p),0,keys.length-2),t=sm(cl(p-i)),a=keys[i],b=keys[i+1],w=b.hw/a.hw>6||a.hw/b.hw>6?(a.hw*(b.hw/a.hw)**t-a.hw)/(b.hw-a.hw):t;/* при большом приближении цель не должна убегать из кадра */return k==="hw"?a.hw*(b.hw/a.hw)**t:k==="at"?a.at.map((v,j)=>mix(v,b.at[j],w)):mix(a[k]||0,b[k]||0,t)};
   return(p,t=0,sway=.05)=>{const at=g(p,"at"),r=g(p,"hw")/(f*min(c.aspect,.62)),y=g(p,"yaw")+(calm?0:sin(t*.5)*sway),q=g(p,"pitch");c.position.set(at[0]+r*sin(y)*cos(q),at[1]+r*sin(q),at[2]+r*cos(y)*cos(q));c.near=max(.01,r*.02);c.far=r*30+60;c.updateProjectionMatrix();c.lookAt(...at)}}
 const near=(p,k,w=.45)=>1-sm((abs(p-k)-w*.5)/(w*.6));
 const seed=(a=>()=>(a=(a*16807)%2147483647)/2147483647);
+
+Object.assign(K,{fly,near,seed});
 
 const RUN={
 /* ---------- двигатель: четыре такта ---------- */
