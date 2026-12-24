@@ -238,7 +238,7 @@ function enText(it){
 }
 const hook=it=>it.hook?`<p class="hook">${esc(it.hook)}</p>`:"";
 /* разный дизайн текстовых карточек: соседние никогда не совпадают */
-let paletteNo=0;
+const coverAt=new Map();let paletteNo=0;
 /* название на обложке: самое длинное слово должно влезть в строку */
 const coverSize=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return Math.min(21,Math.floor(140/w),t.length>40?13:t.length>16?16:21)};
 /* самое длинное слово заголовка должно помещаться в строку */
@@ -262,7 +262,7 @@ function cardHTML(it){
     <div class="dsc" hidden><div class="sh-in"><button class="ib sh-x" data-a="undesc" aria-label="Закрыть">${ICON.x}</button>
     <div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
   }
-  const quiz=it.kind==="quiz"&&Array.isArray(it.options),en=filter==="english"&&!!it.en&&!quiz,book=it.kind==="book"&&it.book_title;
+  const quiz=it.kind==="quiz"&&Array.isArray(it.options),en=filter==="english"&&!!it.en&&!quiz,/* обложку одной книги дважды подряд не показываем: у второй карточки живая фигура */book=it.kind==="book"&&it.book_title&&!(paletteNo-(coverAt.get(it.book_title)??-99)<14&&coverAt.get(it.book_title)!==paletteNo);if(book)coverAt.set(it.book_title,paletteNo);
   const n=paletteNo++,pal=palOf(it.topic,n),mark=it.day?"В этот день, "+it.day:isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
   const bet=!quiz&&!en&&!it.day&&!book&&!okVid(it.video_id)&&!plain.has(it.id)?APP.guess(it.id):null,yr=it.day&&/^\d{3,4} год$/.test(it.day)?it.day.slice(0,-4):"",hk=it.hook?APP.hookHTML(it.hook):null;
   const ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;

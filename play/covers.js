@@ -20,7 +20,7 @@ const line=(d,w,col=A,o="")=>`<path d="${d}" fill="none" stroke="${col}" stroke-
 const mj=f=>PLAY.test.face(f).replace("<svg",'<svg width="40" height="54"');
 const D={
  turn:()=>{const q=26,P=(x,y,z)=>[100+(x-z)*q*.866,112+(x+z)*q*.5-y*q],F=(a,f)=>p("M"+a.map(v=>v.map(n=>n.toFixed(1)).join(" ")).join("L")+"z",f,'stroke="var(--g)" stroke-width="2" stroke-linejoin="round"'),B=[[-1,0,1],[0,0,1],[1,0,1],[1,0,0],[1,0,-1],[-1,1,1],[-1,2,1],[1,1,-1]];return B.sort((a,b)=>a[0]+a[2]+a[1]-(b[0]+b[2]+b[1])).map(([x,y,z],i)=>{const o=i===B.length-1?["#ffd08a","#f0a13c","#d8842a"]:["#eef2fb","#a9b9e8","#7488cf"];return F([P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)],o[0])+F([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],o[1])+F([P(x+1,y,z),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z)],o[2])}).join("")},
- sling:()=>line("M24 172C40 96 70 74 104 78s54-2 66-34",5,"var(--ct)",'stroke-dasharray="1 12"')+c(104,128,34,A)+line("M60 138c22 22 72 14 88-14",6,C)+c(172,36,16,"none",`stroke="${C}" stroke-width="7"`)+c(24,176,9,C),
+ sling:()=>line("M24 172C40 96 70 74 104 78s54-2 66-34",5,"var(--ct)",'stroke-dasharray="1 12"')+c(104,128,34,A)+line("M60 138c22 22 72 14 88-14",6,K)+c(172,36,16,"none",`stroke="${K}" stroke-width="7"`)+c(24,176,9,K),
  slice:()=>p("M40 176h120L112 92 88 76z",C)+p("M28 118 172 62 184 82 40 140z",A,'opacity=".9"')+`<ellipse cx="104" cy="101" rx="40" ry="14" transform="rotate(-21 104 101)" fill="var(--ct)"/>`+p("M96 58 110 20 128 48z",C),
  second:()=>c(100,100,84,C)+Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30} 100 100)">${r(97,24,6,i%3?10:20,K,3)}</g>`).join("")+line("M100 100V44",9,A)+c(100,100,9,A),
  hue:()=>g(3,(x,y,a,b,s,i)=>r(a,b,s,s,ART.hex(.74,.15,i*40),14),6,6),
