@@ -19,7 +19,7 @@ vec3 q=mix(vec3(1.5,.16,.1),vec3(1.1,.62,.12),smoothstep(0.,.3,v));q=mix(q,vec3(
 #include <colorspace_fragment>
 }`})),.004);
   const body=many(new T.RoundedBoxGeometry(LEN*U,.062,.094,3,.022),mat("#ffffff",{roughness:.28,clearcoat:.9,metalness:.15}),MAXN,G),cab=many(new T.RoundedBoxGeometry(LEN*U*.52,.05,.08,3,.02),mat("#10131f",{roughness:.12,clearcoat:1}),MAXN,G);
-  const lamp=many(new T.SphereGeometry(.0125,10,8),new T.MeshBasicMaterial({color:"#ffffff"}),MAXN*4,G),pool=many(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:2,vertexShader:"varying vec2 P;varying vec3 C;void main(){P=uv*2.-1.;C=instanceColor;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}",fragmentShader:"varying vec2 P;varying vec3 C;void main(){float d=max(0.,1.-dot(P,P));gl_FragColor=vec4(C*d*d,1.);}"}),MAXN*2,G);
+  const lamp=many(new T.SphereGeometry(.0125,10,8),new T.MeshBasicMaterial({color:"#ffffff"}),MAXN*4,G),pool=many(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:2,vertexShader:"varying vec2 P;varying vec3 C;void main(){P=uv*2.-1.;C=instanceColor;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}",fragmentShader:"varying vec2 P;varying vec3 C;void main(){float d=max(0.,1.-dot(P,P));vec3 k=C*d*d;float A=min(1.,max(k.r,max(k.g,k.b)));if(A<.004)discard;gl_FragColor=vec4(k/A,A);}"}),MAXN*2,G);
   const M=new T.Matrix4(),q=new T.Quaternion(),qf=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-PI/2),q2=new T.Quaternion(),Y=new T.Vector3(0,1,0),E=new T.Vector3(),S=new T.Vector3(),C=new T.Color(),PAL=["#f2f4ff","#7fb4ff","#ffd36b","#b9a4ff","#7fe0c4","#ff9f7a"];
   /* машина: место, скорость, цвет, педаль тормоза */let A=[],acc=0,hold=0,avg=30,state=0,time=0,own=0,said=0,seq=0,since=0;const fill=n=>{A=Array.from({length:n},(_,i)=>({x:i*L/n,v:7,k:seq++,b:0,p:0}))};fill(20);
   const brake=()=>{let j=0,m=-2;A.forEach((a,i)=>{const z=cos(a.x*U/RR-PI/2);if(z>m&&a.v>2){m=z;j=i}});A[j].p=1.2;hold=3;since=0;state=2;return A[j]};
@@ -43,5 +43,4 @@ vec3 q=mix(vec3(1.5,.16,.1),vec3(1.1,.62,.12),smoothstep(0.,.3,v));q=mix(q,vec3(
 D3.add([
 ["jam","Физика","#0b0e1a;#eff2ff;#ff6a55","Пробка из ничего","Нажми, и один водитель притормозит","В 2008 году японские физики попросили 22 водителя ехать по кругу длиной 230 метров с одной скоростью. Скоро пробка появилась сама, без аварий и светофоров. Когда машин много, каждый тормозит чуть позже и чуть сильнее переднего, и торможение растёт. Пробка при этом катится назад. Помогает ровная езда с запасом впереди. Водители здесь смоделированы программой.","phys math psy city tech science cars code"]
 ],RUN);
-D3.order("hole engine snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
