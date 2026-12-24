@@ -50,7 +50,7 @@ let shut=null;
 PLAY.teaser=box=>{const t=window.APP?.tease?.();if(!t)return;const b=btn("tz","",()=>{shut&&shut();APP.advance()});b.style.cssText=t.css;b.append(h("small","","Дальше в ленте"),h("b","",t.hook));box.append(b)};
 
 /* ---------- раздел «Игры» ---------- */
-const SEC=[["Головоломки","Доска, правила и ничего лишнего",["turn","slice","blocks","queens","zip","tango","arrows","patches","sudoku","mines","nono","pipes","water","futo","code","stroke","fifteen","match","lights"]],
+const SEC=[["Головоломки","Доска, правила и ничего лишнего",["sling","turn","slice","blocks","queens","zip","tango","arrows","patches","sudoku","mines","nono","pipes","water","futo","code","stroke","fifteen","match","lights"]],
  ["Слова",null,["cross","scan","five","links","fill","cipher","anagram"]],
  ["Настольные",null,["chess","checkers","mahjong","assoc","sea","four","reversi","mate"]],
  ["Азарт и реакция","Партия на одну-две минуты",["planets","2048","snake","memory","simon","schulte","stroop","react","change"]],
