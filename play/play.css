@@ -212,3 +212,10 @@
 .sg{position:relative;height:clamp(330px,calc(100dvh - 210px),760px);touch-action:none;cursor:crosshair;margin-inline:-14px}.sg-c{position:absolute;inset:0;width:100%;height:100%}.sg-b{position:relative;min-height:52px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.sg-t{margin:0;text-align:center;font-size:16px;font-weight:500;text-wrap:balance}
 /* «Найди числа», первые уровни: ровная сетка */
 .g-grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(100%,54dvh);margin:auto}.g-grid5 .g-cell{aspect-ratio:1;font-size:clamp(20px,6.4vw,30px);font-weight:600;padding:0}.g-grid5 .g-cell.ok{opacity:.28}.g-grid5 .g-cell.bad{background:var(--bad);color:#fff}
+
+/* ИИ или фото */
+.rl{position:relative;width:min(100%,46dvh);aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--cell);cursor:zoom-in;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.rl.in{cursor:grab;touch-action:none}
+.rl img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .32s var(--out);pointer-events:none}.rl.in img{transition-duration:.12s}
+.rl-s{position:absolute;right:12px;bottom:12px;padding:7px 14px;border-radius:99px;font-size:14px;font-weight:600;color:#fff;background:#14181ce0;animation:up .3s var(--out)}.rl-m{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 3px #fff,0 0 0 5px #0008;animation:up .4s .15s var(--out) both;pointer-events:none}.rl.in .rl-m,.rl.in .rl-s{display:none}
+.rl-z{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#14181ca8;pointer-events:none}.rl.in .rl-z{opacity:0}@media(max-height:720px){.q-body:has(.q-fb) .rl{width:min(100%,34dvh)}}
+.rl-e{position:absolute;inset:0;border:0;background:var(--cell);color:var(--ct);font-size:15px;padding:20px}.rl-c{font-size:13px;opacity:.75}.rl-c a{color:inherit}
