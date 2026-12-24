@@ -200,3 +200,11 @@
 .page .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 12px;margin:0;padding:0}.page .dayc{display:grid;grid-template-columns:1fr 500px;gap:24px;align-items:center;padding:20px 20px 20px 26px;margin:0}.page .dc-h{display:grid;gap:8px;margin:0;padding:0}.page .dc-h h2{font-size:34px;letter-spacing:-.035em}.page .dc-h span{font-size:16px}.page .tpg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .page .hub-all{max-width:420px;display:block;margin-inline:auto}.page .rows{grid-template-columns:1fr 1fr}
 .mecol{columns:2;column-gap:28px}.mecol>*{break-inside:avoid}.mecol h2{margin-top:0;padding-top:28px}.mecol .rows{grid-template-columns:1fr}.mecol .mapc{height:300px}#v-me>.stats{gap:14px}#v-me .stat{padding:22px 20px}#v-me .stat b{font-size:44px}#v-me .stat span{font-size:15px}}
+
+/* игры с объёмом */
+.so{position:relative;display:grid;gap:12px;grid-template-rows:minmax(170px,34dvh) auto}.so-c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.sl .so-c{height:minmax(170px,34dvh);height:max(170px,34dvh)}
+.so-r{position:relative;touch-action:none}.sl .so-r{cursor:grab}.so-o{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.so-b{height:max(118px,19dvh);border:0;border-radius:22px;background:var(--cell);color:inherit;padding:0;display:grid;place-items:center;transition:box-shadow .2s,opacity .3s;cursor:pointer}.so-b svg{height:86%;max-width:86%;aspect-ratio:1}.so-b path{fill:color-mix(in srgb,var(--i) 86%,var(--g))}
+.so-b.ok{box-shadow:inset 0 0 0 3px var(--good)}.so-b.bad{box-shadow:inset 0 0 0 3px var(--bad)}.so-b.no{opacity:.35}
+.so-g{position:absolute!important;right:0;bottom:4px;z-index:3;animation:rise .3s var(--out)}.so-t{margin:0;position:absolute;z-index:2;left:0;right:0;top:0;text-align:center;font-size:16px;font-weight:500;pointer-events:none}
+.so-n{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}.so-n i{width:26px;height:6px;border-radius:6px;background:color-mix(in srgb,var(--i) 20%,transparent)}.so-n .ok{background:var(--good)}.so-n .bad{background:var(--bad)}
