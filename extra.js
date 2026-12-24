@@ -51,37 +51,9 @@ function world(wide=1){
   for(const t of T){const r=rng(t.k);t.S=t.ids.map((id,i)=>{const a=i*2.39996+r()*.7,d=Math.sqrt((i+.6)/t.ids.length)*t.R*(.82+r()*.3);return{x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d,on:seen.has(id),q:r()*6.283}});t.on=t.S.filter(s=>s.on).length;t.c=ART.hex(.84,.12,t.h)}
   const b=[1e9,1e9,-1e9,-1e9];for(const t of T){b[0]=Math.min(b[0],t.x-t.R);b[1]=Math.min(b[1],t.y-t.R);b[2]=Math.max(b[2],t.x+t.R);b[3]=Math.max(b[3],t.y+t.R)}
   return{T,E,b,on:T.reduce((s,t)=>s+t.on,0),all:T.reduce((s,t)=>s+t.ids.length,0)}}
-const fit=(W,w,ht,pad)=>{const b=W.b,z=Math.min((w-pad*2)/(b[2]-b[0]),(ht-pad*2)/(b[3]-b[1]));return{z,x:w/2-(b[0]+b[2])/2*z,y:ht/2-(b[1]+b[3])/2*z}};
-function paint(c,W,v,t,o={}){const D=Math.min(2,devicePixelRatio||1),w=c.clientWidth,ht=c.clientHeight;if(!w||!ht)return;if(c.width!==Math.round(w*D)||c.height!==Math.round(ht*D)){c.width=Math.round(w*D);c.height=Math.round(ht*D)}
-  const x=c.getContext("2d");x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,w,ht);const X=a=>a*v.z+v.x,Y=a=>a*v.z+v.y,k=Math.max(.62,Math.min(2.6,v.z)),vis=T=>X(T.x)+T.R*v.z>-40&&X(T.x)-T.R*v.z<w+40&&Y(T.y)+T.R*v.z>-40&&Y(T.y)-T.R*v.z<ht+40;
-  x.lineWidth=1;for(const [,a,b] of W.E){const f=Math.min(1,a.on/5)*Math.min(1,b.on/5);x.strokeStyle=`rgba(160,190,215,${.09+.4*f})`;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;x.beginPath();x.moveTo(X(a.x+dx/d*(a.R+3)),Y(a.y+dy/d*(a.R+3)));x.lineTo(X(b.x-dx/d*(b.R+3)),Y(b.y-dy/d*(b.R+3)));x.stroke()}
-  for(const T of W.T){if(!vis(T))continue;const f=T.on/T.ids.length;
-    if(T.on){const r=T.R*v.z*1.5,g=x.createRadialGradient(X(T.x),Y(T.y),0,X(T.x),Y(T.y),r);g.addColorStop(0,T.c+Math.round(26+90*Math.sqrt(f)).toString(16).padStart(2,"0"));g.addColorStop(1,T.c+"00");x.fillStyle=g;x.fillRect(X(T.x)-r,Y(T.y)-r,r*2,r*2)}
-    x.fillStyle="rgba(178,196,212,.6)";for(const s of T.S)if(!s.on)x.fillRect(X(s.x)-.6*k,Y(s.y)-.6*k,1.2*k,1.2*k);
-    x.fillStyle=T.c;for(const s of T.S)if(s.on){x.globalAlpha=.78+.22*Math.sin(t*1.6+s.q);x.beginPath();x.arc(X(s.x),Y(s.y),1.75*k,0,6.3);x.fill()}x.globalAlpha=1;
-    if(o.sel===T){x.strokeStyle=T.c;x.lineWidth=1.5;x.beginPath();x.arc(X(T.x),Y(T.y),T.R*v.z+7,0,6.3);x.stroke();x.lineWidth=1}}
-  /* подписи: сначала те темы, где больше открыто; если места нет, подпись появится при приближении */
-  const fs=o.fs||13;x.font=`600 ${fs}px Onest,sans-serif`;x.textAlign="center";x.textBaseline="top";const B=[];
-  for(const T of W.T.slice().sort((a,b)=>(b===o.sel)-(a===o.sel)||b.on-a.on||b.ids.length-a.ids.length)){if(!vis(T)||o.max&&B.length>=o.max)continue;const tw=x.measureText(T.n).width,cx=X(T.x),y=Y(T.y)+T.R*v.z+5,r=[cx-tw/2-5,y-2,cx+tw/2+5,y+fs+3];if(r[0]<2||r[2]>w-2||B.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;B.push(r);x.fillStyle=T.on||T===o.sel?"#eef3f6":"#93a1ac";x.fillText(T.n,cx,y)}}
+A.world=world;
 A.mapHTML=()=>`<h2>Карта знаний</h2><button class="mapc" data-m="map" aria-label="Открыть карту знаний"><canvas></canvas><span id="mapn"></span></button>`;
-A.mapDraw=()=>{const c=document.querySelector(".mapc canvas");if(!c)return;const W=world();$("mapn").textContent=W.on?`Открыто ${W.on} из ${W.all} звёзд`:`${W.all} звёзд ждут тебя`;paint(c,W,fit(W,c.clientWidth,c.clientHeight-44,16),1,{max:9,fs:12})};
-A.mapOpen=()=>{
-  const W=world(Math.max(1,Math.min(2,innerWidth/innerHeight))),el=h("div","kmap");el.setAttribute("role","dialog");el.setAttribute("aria-label","Карта знаний");const c=h("canvas"),top=h("div","km-t"),info=h("div","km-i"),x=btn("ib","",()=>close());x.innerHTML=A.ICON.x;x.setAttribute("aria-label","Закрыть");const tt=h("div");tt.append(h("b","","Карта знаний"),h("span","",`Одна звезда это одна карточка. Открыто ${W.on} из ${W.all}.`));top.append(tt,x);el.append(c,top,info);document.body.append(el);
-  const full=()=>fit(W,c.clientWidth,c.clientHeight-150,18),f0=full();f0.y+=70;let v={...f0},sel=null,raf=0,last=0,anim=null;const min=f0.z*.8;
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,loop=n=>{raf=requestAnimationFrame(loop);if(n-last<30)return;last=n;if(anim){const p=Math.min(1,(n-anim.t)/520),e=1-Math.pow(1-p,4);for(const k of["x","y","z"])v[k]=anim.a[k]+(anim.b[k]-anim.a[k])*e;if(p===1)anim=null}paint(c,W,v,calm?1:n/1000,{sel})};raf=requestAnimationFrame(loop);
-  const fly=b=>anim={a:{...v},b,t:performance.now()};
-  const pick=T=>{sel=T;info.innerHTML="";info.classList.toggle("on",!!T);if(!T)return;const p=Math.round(T.on/T.ids.length*100),z=Math.max(v.z,Math.min(2.2,c.clientWidth/(T.R*5)));fly({z,x:c.clientWidth/2-T.x*z,y:c.clientHeight*.44-T.y*z});info.style.setProperty("--c",T.c);
-    const b=h("div");b.append(h("b","",T.n),h("span","",`${GROUPS[T.g][0]}. Открыто ${T.on} из ${T.ids.length}`));const br=h("i");br.style.setProperty("--w",Math.max(p,T.on?3:0)+"%");info.append(b,btn("btn",T.on<T.ids.length?"Зажечь ещё":"Вся тема открыта",()=>{close();A.setFilter(T.k)}),br)};
-  const zoom=(k,x0,y0)=>{const z=Math.max(min,Math.min(5,v.z*k)),q=z/v.z;v={z,x:x0-(x0-v.x)*q,y:y0-(y0-v.y)*q};anim=null};
-  const P=new Map();let moved=0,d0=0;const mid=()=>{const [a,b]=[...P.values()];return[(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(a.x-b.x,a.y-b.y)]};
-  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!P.size)moved=0;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=mid();moved=99}};
-  c.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){v.x+=dx;v.y+=dy;anim=null}}else if(P.size===2){const m=mid();v.x+=m[0]-d0[0];v.y+=m[1]-d0[1];if(d0[2]>0)zoom(m[2]/d0[2],m[0],m[1]);d0=m}};
-  c.onpointercancel=e=>P.delete(e.pointerId);
-  c.onpointerup=e=>{if(!P.delete(e.pointerId)||moved>6)return;const x0=(e.clientX-v.x)/v.z,y0=(e.clientY-v.y)/v.z;let b=null;for(const T of W.T){const d=Math.hypot(T.x-x0,T.y-y0)-T.R;if(d<22/v.z&&(!b||d<b[0]))b=[d,T]}PLAY.FX.tap();if(b)pick(b[1]);else if(sel){pick(null);fly({...f0})}};
-  c.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),e.clientX,e.clientY)},{passive:false});
-  const key=e=>{if(e.key==="Escape")close()};addEventListener("keydown",key);
-  function close(){cancelAnimationFrame(raf);removeEventListener("keydown",key);el.classList.add("bye");setTimeout(()=>el.remove(),220)}
-  x.focus()};
+/* сама галактика и её полный экран живут в galaxy.js */
 
 /* ================= КАРТОЧКА ДЛЯ ДРУЗЕЙ: картинка рисуется прямо на устройстве ================= */
 function wrap(x,t,w){const L=[];let l="";for(const s of t.split(/\s+/)){const n=l?l+" "+s:s;if(x.measureText(n).width>w&&l){L.push(l);l=s}else l=n}if(l)L.push(l);return L}
