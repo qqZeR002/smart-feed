@@ -504,7 +504,7 @@ async function openReader(it,card,text){card=card||[...document.querySelectorAll
 ${APP.nextHTML(it)}`;
   watchArt(tb);
   expand(card)}
-function expand(card){card.classList.add("exp");const m=card.querySelector(".go[data-a=open]");if(m)m.textContent="Закрыть";
+function expand(card){card.classList.add("exp");$("hint").hidden=true;const m=card.querySelector(".go[data-a=open]");if(m)m.textContent="Закрыть";
   if(!$("prog")){const b=document.createElement("div");b.id="prog";b.className="prog";$("v-feed").append(b)}card.onscroll=()=>{const h=card.scrollHeight-card.clientHeight;$("prog").style.transform=`scaleX(${h>0?Math.min(1,card.scrollTop/h):0})`;const f=card.querySelector(".tk");if(f&&!f.dataset.x&&f.getBoundingClientRect().top<innerHeight*.8){f.dataset.x=1;APP.readDone(byId.get(card.dataset.id),f)}};
   card.scrollTop=0;card.querySelector(".txt").scrollTop=0;topMode(card)}
 const hexOf=s=>{s=s.trim();return s[0]==="#"?s:"#"+(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>Math.round(+x).toString(16).padStart(2,"0")).join("")};
