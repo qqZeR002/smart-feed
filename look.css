@@ -74,13 +74,13 @@ html:not([data-look=light]) .story.exp>.mat{opacity:.85}
 .rw .th .mat i{-webkit-mask-size:215px 440px;mask-size:215px 440px;background:var(--p)}
 .ob-a .mat i{background:var(--p)}
 .br i::before{background:var(--s)}
-.bk{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);min-height:40px;padding:0;margin:-8px 0 2px;font-size:15px;font-weight:500}.bk svg{width:20px;height:20px}.shelfm{margin-bottom:14px}
+.toback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);min-height:40px;padding:0;margin:-8px 0 2px;font-size:15px;font-weight:500}.toback svg{width:20px;height:20px}.shelfm{margin-bottom:14px}
 .row.stick{background:linear-gradient(#0000,var(--base) 38%)}.chip[aria-pressed=true]{background:var(--ink);color:var(--base)}
 
 /* ---------- светлый вид: то, что раньше было рассчитано только на тёмный ---------- */
 html[data-look=light] :is(.gameov,.qcard,.gt,.gamecard,.sh-w){--cell:color-mix(in oklab,#fffaf0 34%,var(--g));--on:#fff}
 html[data-look=light] .sh{background:color-mix(in oklab,var(--b) 40%,var(--g))}
-html[data-look=light] .toast{background:#1f1b16;color:#f3ecdf}
+html[data-look=light] .toast{background:#1f1b16!important;color:#f3ecdf!important}
 .cal i[data-l="1"]{background:color-mix(in oklab,var(--a) 30%,var(--up2))}.cal i[data-l="2"]{background:color-mix(in oklab,var(--a) 62%,var(--up2))}.cal i[data-l="3"]{background:var(--a)}
 /* карта знаний всегда ночная, как небо */
 .mapc,.kmap{--ink:#f3f5f6;--mute:#9aa5ad;--base:#0c0f12;--i:#f3f5f6;--g:#0c0f12;color:#f3f5f6}
@@ -98,3 +98,9 @@ html[data-look=light] :is(.story h2,.k,.meta>*,.gamecard .head p,.q-head span,.d
 html[data-look=light] :is(.tb,.story:not(.exp,.quizc,.gamecard) h2,.dk-p p,.dk-p li,.rul p,.q-fb p,.gs-f p,.dsc p){font-weight:500}
 html[data-look=light] .story.exp .tb :is(h3,b,strong){font-weight:700}
 html[data-look=light] .nav button{opacity:.72}html[data-look=light] .nav button[aria-current]{opacity:1}
+/* плашки, которые светлые в обоих видах, держат тёмный текст */
+:is(.kk.near,.wc.near,.lf,.ac,.t15){color:#14181c}:is(.c0,.c1,.c2,.c3,.c4,.c5){color:#14181c!important}
+/* «Лоскуты»: числа цвета текста, поэтому лоскуты в тёмном виде глубже */
+.pt i{color:var(--ct)}html:not([data-look=light]) .pt-o b{background:color-mix(in oklab,var(--c) 48%,var(--g)) padding-box}
+.ac.cat,.t15.ok{color:var(--on)}
+.toast{background:#f3ecdf;color:#141210}
