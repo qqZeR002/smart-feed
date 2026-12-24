@@ -9,8 +9,8 @@ const W={second:[2,38,85],hue:[1,320,200],eyeb:[2,200,70],calm:[2,185,95],kaleid
 const V2={price:[0,155,90],google:[1,255,25],people:[0,335,70],films:[0,20,75],height:[1,215,45],peaks:[0,250,60],mass:[1,70,40],speed:[0,205,30],kcal:[1,20,140],popul:[0,275,150],born:[1,300,50],flags:[1,235,25],flagpick:[0,220,85],shape:[0,190,65],caps:[1,45,30],neigh:[0,150,85],area:[1,150,60],emoji:[1,345,60],tf:[0,265,85],fact:[1,95,285],hist:[0,45,75],sci:[0,240,190],riddle:[1,310,60],math:[1,200,30],year:[0,60,70],chrono:[0,300,85],odd:[1,175,25],eng:[0,225,25]};
 /* игра вдвоём берёт цвета и обложку у обычной */
 const base=id=>id.replace(/^duo-/,"");
-const world=id=>{id=base(id);const gt=window.PLAY?.get(id)?.topic,k=gt&&(window.KNOW||[]).find(t=>t.k===gt);const w=W[id]||(k&&[ART.hash(id)%2,k.h,(k.h+150)%360])||(V2[id]||[ART.hash(id)%2,(ART.hash(id)*71)%360,(ART.hash(id)*71+140)%360]);return{t:w[0],h:w[1],p:ART.palette(w[1],[0,1,3][w[0]],w[2])}};
-const pal=id=>{const w=world(id);return ART.css(w.p)+`;--ap:${w.p[1]}`+(w.t===1?";--cell:color-mix(in srgb,#fff 78%,var(--g))":"")};
+const world=id=>{id=base(id);const gt=window.PLAY?.get(id)?.topic,k=gt&&(window.KNOW||[]).find(t=>t.k===gt);const w=W[id]||(k&&[ART.hash(id)%2,k.h,(k.h+150)%360])||(V2[id]||[ART.hash(id)%2,(ART.hash(id)*71)%360,(ART.hash(id)*71+140)%360]);return{t:w[0],h:w[1],p:ART.palette(w[1],w[2])}};
+const pal=id=>{const w=world(id);return ART.css(w.p)};
 const N="#14181c",r=(x,y,w,h,f,q=6,o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${o}/>`,c=(x,y,q,f,o="")=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${o}/>`,t=(x,y,s,v,f="var(--ct)",w=600)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-weight="${w}" text-anchor="middle">${v}</text>`,p=(d,f="none",o="")=>`<path d="${d}" fill="${f}" ${o}/>`;
 const A="var(--a)",C="var(--cell)",K="var(--ct)",S="var(--s)";
 /* сетка n×n внутри 200×200 */

@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="play/play.css">
 <link rel="stylesheet" href="feel.css">
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -25,7 +26,8 @@
     <section class="view on" id="v-feed" aria-label="Лента">
       <div class="top">
         <div class="tabs" id="chips" role="toolbar" aria-label="Темы ленты"></div>
-        <button class="ib" id="snd" aria-label="Включить звук" title="Звук"></button>
+        <button id="tnow" title="Лента этой темы"></button>
+        <button class="ib" id="snd" hidden aria-label="Включить звук" title="Звук"></button>
       </div>
       <main id="feed"><article class="card end load"><div class="spin" aria-hidden="true"></div><p>Собираю ленту</p></article></main>
       <div class="hint" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>Листай</div>
@@ -42,9 +44,9 @@
 <section class="gameov" id="game" aria-label="Игра"></section>
 <script src="know/topics.js"></script>
 <script src="vendor/motion.js"></script>
-<script src="vendor/paper-shaders.js"></script>
 <script src="art.js"></script>
-<script src="matter.js"></script>
+<script src="fon/list.js"></script>
+<script src="fon.js"></script>
 <script src="play/core.js"></script>
 <script src="play/quiz.js"></script>
 <script src="play/logic.js"></script>

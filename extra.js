@@ -4,7 +4,7 @@
 "use strict";
 const A=window.APP,{esc,LS,TOPICS,GROUPS,hueOf,palOf,seen}=A,{h,btn,plural}=PLAY;
 const $=id=>document.getElementById(id),cards=n=>`${n} ${plural(n,"карточка","карточки","карточек")}`,mins=n=>`${n} ${plural(n,"минута","минуты","минут")}`;
-const DARK="--g:#0c0f12;--i:#f3f5f6;--s:#5d6a73;--a:#7fd0ff";
+const DARK="";
 
 /* ================= ДНЕВНИК: что человек действительно прочитал или посмотрел ================= */
 const log=()=>LS.get("sf.log",{});
@@ -60,15 +60,12 @@ function wrap(x,t,w){const L=[];let l="";for(const s of t.split(/\s+/)){const n=
 /* самый крупный размер, при котором текст встаёт в отведённые строки */
 function big(x,t,w,wt,from,to,max){for(let s=from;s>to;s-=3){x.font=`${wt} ${s}px Onest,sans-serif`;const L=wrap(x,t,w);if(L.length<=max&&L.every(l=>x.measureText(l).width<=w))return[s,L]}x.font=`${wt} ${to}px Onest,sans-serif`;const L=wrap(x,t,w);if(L.length>max){L.length=max;L[max-1]=L[max-1].replace(/[\s,.:;]*$/,"…")}return[to,L]}
 async function picture(it){
-  const W=1080,H=1350,M=84,c=h("canvas","shc"),p=palOf(it.topic,ART.hash(it.id)%5);c.width=W;c.height=H;const x=c.getContext("2d");
+  const W=1080,H=1350,M=84,c=h("canvas","shc"),p=palOf(it.topic);c.width=W;c.height=H;const x=c.getContext("2d");
   try{await Promise.all([600,500].map(w=>document.fonts.load(`${w} 60px Onest`,"Ая")))}catch(e){}
   x.fillStyle=p[0];x.fillRect(0,0,W,H);
-  /* живая фигура темы: рисуем её за экраном и переносим готовый кадр */
-  const off=h("div");off.style.cssText=ART.css(p)+`;--ap:${p[1]};position:fixed;left:-2000px;top:0;width:540px;height:400px`;off.innerHTML=ART.html(A.formOf(it),it.id);const a=off.firstElementChild;a.style.cssText="width:540px;height:400px;display:block";document.body.append(off);
+  await MATTER.paint(x,it.topic,it.id,p,W,H);
     const own=it.hook&&it.hook!==it.title,main=own?it.hook:it.title;x.fillStyle=p[1];x.textBaseline="alphabetic";x.font="600 36px Onest,sans-serif";x.fillText(TOPICS[it.topic]?.n||"",M,M+34);
   const [s2,L2]=own?big(x,it.title,W-M*2,500,42,34,3):[0,[]],[s1,L1]=big(x,main,W-M*2,600,104,56,5);const y0=H-M-84-L2.length*s2*1.28-(own?26:0)-(L1.length-1)*s1*1.06;let y=y0;
-  /* фигура занимает всё место между темой и заголовком */
-  const at=y0-s1-24-170,ah=Math.min(733,at),aw=ah*1.35;if(ART.draw(a,3,1))x.drawImage(a,(W-aw)/2,150+(at-ah)/2,aw,ah);off.remove();
   x.font=`600 ${s1}px Onest,sans-serif`;x.letterSpacing=-.03*s1+"px";for(const l of L1){x.fillText(l,M,y);y+=s1*1.06}x.letterSpacing="0px";y+=26-s1*1.06+s2*1.28;x.globalAlpha=.86;x.font=`500 ${s2}px Onest,sans-serif`;for(const l of L2){x.fillText(l,M,y);y+=s2*1.28}
   x.globalAlpha=.6;x.font="500 30px Onest,sans-serif";x.fillText("Умная лента",M,H-M+8);x.textAlign="right";x.fillText(location.host+location.pathname.replace(/\/(index\.html)?$/,""),W-M,H-M+8);return[c,p]}
 const show=async([c,p],title)=>{const blob=await new Promise(r=>c.toBlob(r,"image/png")),f=blob&&new File([blob],"umnaya-lenta.png",{type:"image/png"}),can=f&&navigator.canShare?.({files:[f]}),n=h("div","rul fcard");c.setAttribute("role","img");c.setAttribute("aria-label",title);
@@ -93,17 +90,17 @@ function week(){const D=LS.get("sf.days",{}),L=log(),T=LS.get("sf.long",{}),now=
   return{days,it,n:new Set(ids).size,g,min:Math.round(s/60),top:Object.entries(t).filter(x=>TOPICS[x[0]]).sort((a,b)=>b[1]-a[1]),best:best&&best[1]>=30?[items([best[0]])[0],best[1]]:null,game:Object.entries(G).filter(x=>PLAY.get(x[0])).sort((a,b)=>b[1]-a[1])[0]}}
 const span=W=>{const f=d=>d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}),a=W.days[0].d,b=W.days[6].d;return a.getMonth()===b.getMonth()?`${a.getDate()}–${f(b)}`:`${f(a)} – ${f(b)}`};
 const games=n=>`${n} ${plural(n,"игра","игры","игр")}`,ready=W=>W.n+W.g>=5&&W.it.length>=3;
-A.weekHTML=()=>{const W=week();if(!ready(W))return"";const k=W.top[0][0],p=ART.palette(hueOf(k),2);return`<h2>Твоя неделя</h2><button class="wkc" data-m="week" style="${ART.css(p)};--ap:${p[1]}"><span class="wkc-a">${ART.html(ART.pick(k,TOPICS[k].n,"week"),"week")}</span><b>${cards(W.n)}${W.g?`<br>и ${games(W.g)}`:""}</b><small>${span(W)}</small><i>Смотреть итоги</i></button>`};
+A.weekHTML=()=>{const W=week();if(!ready(W))return"";const k=W.top[0][0],p=ART.palette(hueOf(k));return`<h2>Твоя неделя</h2><button class="wkc" data-m="week" style="${ART.css(p)};--ap:${p[1]}"><span class="wkc-a">${ART.html(ART.pick(k,TOPICS[k].n,"week"),"week")}</span><b>${cards(W.n)}${W.g?`<br>и ${games(W.g)}`:""}</b><small>${span(W)}</small><i>Смотреть итоги</i></button>`};
 /* тема, в которой ещё ничего не открыто: сначала из выбранных человеком */
 function fresher(W){const mine=new Set(A.all().filter(x=>seen.has(x.id)).map(x=>x.topic)),n={};A.fresh().forEach(x=>{if(x.kind!=="game"&&x.kind!=="knownew")n[x.topic]=(n[x.topic]||0)+1});const G=GROUPS.find(g=>g[1].includes(W.top[0][0]))?.[1]||[];return Object.keys(n).filter(k=>TOPICS[k]&&n[k]>=5&&!mine.has(k)).map(k=>[(G.includes(k)?0:1)+ART.hash(k+A.dkey())%100/100,k]).sort((a,b)=>a[0]-b[0])[0]?.[1]}
-async function weekPic(W){const w=1080,H=1350,M=84,k=W.top[0][0],p=ART.palette(hueOf(k),0),c=h("canvas","shc");c.width=w;c.height=H;const x=c.getContext("2d");try{await Promise.all([600,500].map(q=>document.fonts.load(`${q} 60px Onest`,"Ая")))}catch(e){}
+async function weekPic(W){const w=1080,H=1350,M=84,k=W.top[0][0],p=ART.palette(hueOf(k)),c=h("canvas","shc");c.width=w;c.height=H;const x=c.getContext("2d");try{await Promise.all([600,500].map(q=>document.fonts.load(`${q} 60px Onest`,"Ая")))}catch(e){}
   x.fillStyle=p[0];x.fillRect(0,0,w,H);const off=h("div");off.style.cssText=ART.css(p)+`;--ap:${p[1]};position:fixed;left:-2000px;top:0;width:540px;height:400px`;off.innerHTML=ART.html(ART.pick(k,TOPICS[k].n,"week"),"week");const a=off.firstElementChild;a.style.cssText="width:540px;height:400px;display:block";document.body.append(off);if(ART.draw(a,3,1))x.drawImage(a,(w-864)/2,130,864,640);off.remove();
   const T=(t,X,Y,f,al=1,right)=>{x.font=f+" Onest,sans-serif";x.globalAlpha=al;x.textAlign=right?"right":"left";x.fillStyle=p[1];x.fillText(t,X,Y);x.globalAlpha=1};
   T("Моя неделя",M,M+34,"600 36px");T(span(W),w-M,M+34,"500 32px",.7,true);
   const S=[[W.n,plural(W.n,"карточка","карточки","карточек")],...(W.g?[[W.g,plural(W.g,"игра","игры","игр")]]:[]),...(W.min>=2?[[W.min,plural(W.min,"минута","минуты","минут")]]:[])];S.forEach(([n,t],i)=>{T(String(n),M+i*310,892,"600 120px");T(t,M+i*310,940,"500 34px",.75)});
   W.top.slice(0,3).forEach(([k,n],i)=>{const y=1010+i*76;x.fillStyle=ART.hex(.78,.14,hueOf(k));x.beginPath();x.roundRect(M,y+30,Math.max(20,(w-M*2)*n/W.top[0][1]),10,5);x.fill();T(TOPICS[k].n,M,y+12,"600 34px");T(String(n),w-M,y+12,"600 34px",.8,true)});
   T("Умная лента",M,H-M+8,"500 30px",.6);T(location.host+location.pathname.replace(/\/(index\.html)?$/,""),w-M,H-M+8,"500 30px",.6,true);return[c,p]}
-A.weekOpen=()=>{const W=week();if(!ready(W))return;const S=[],k=W.top[0][0],fig=(t,s)=>ART.html(ART.pick(t,TOPICS[t].n,s),s),add=(hue,tone,art,...n)=>S.push({p:ART.palette(hue,tone),art,n});
+A.weekOpen=()=>{const W=week();if(!ready(W))return;const S=[],k=W.top[0][0],fig=(t,s)=>ART.html(ART.pick(t,TOPICS[t].n,s),s),add=(hue,tone,art,...n)=>S.push({p:ART.palette(hue%360),art,n});
   const big=(n,t)=>{const e=h("div","wk-n");e.append(h("b","",String(n)),h("span","",t));return e};
   add(265,0,ART.html("galaxy","wk"),h("p","wk-k",span(W)),h("h2","","Твоя неделя в ленте"),h("p","","Семь дней за минуту. Нажимай справа, чтобы листать дальше."));
   const mx=Math.max(...W.days.map(d=>d.n),1),bars=h("div","wk-b");W.days.forEach(d=>{const e=h("div",d.n===mx?"mx":"");const i=h("i");i.style.height=Math.max(3,d.n/mx*100)+"%";e.append(i,h("small","",WD[d.d.getDay()]));bars.append(e)});const nums=h("div","wk-g");nums.append(big(W.n,plural(W.n,"карточка","карточки","карточек")));if(W.g)nums.append(big(W.g,plural(W.g,"игра","игры","игр")));if(W.min>=2)nums.append(big(W.min,plural(W.min,"минута","минуты","минут")));const act=W.days.filter(d=>d.n).length;
@@ -142,7 +139,7 @@ A.radio=()=>{
   /* каждое предложение отдельной фразой: длинный текст браузеры обрывают */
   const say=()=>{const my=++turn;speechSynthesis.cancel();show();if(!on||dead)return;const u=new SpeechSynthesisUtterance(L[k]);u.lang="ru-RU";u.rate=rate;const v=voice();if(v)u.voice=v;u.onend=()=>{if(my!==turn||dead)return;if(k<L.length-1){k++;say()}else{done();open(n+1)}};u.onerror=e=>{if(my===turn&&!/interrupt|cancel/.test(e.error)){on=false;pp()}};speechSynthesis.speak(u)};
   const done=()=>{const it=list[n];A.learned(it,99);seen.add(it.id);LS.set("sf.seen",[...seen].slice(-6000));A.day("c")};
-  const open=i=>{if(i>=list.length){close();return A.toast("Статьи закончились, новые будут утром")}n=Math.max(0,i);k=0;const it=list[n],my=n;el.style.cssText=ART.css(palOf(it.topic,n));art.innerHTML=ART.html(A.formOf(it),it.id);ART.focus(art);head.innerHTML="";head.append(h("span","",TOPICS[it.topic]?.n||""),h("b","",it.title));
+  const open=i=>{if(i>=list.length){close();return A.toast("Статьи закончились, новые будут утром")}n=Math.max(0,i);k=0;const it=list[n],my=n;el.style.cssText=ART.css(palOf(it.topic));art.innerHTML=ART.html(A.formOf(it),it.id);ART.focus(art);head.innerHTML="";head.append(h("span","",TOPICS[it.topic]?.n||""),h("b","",it.title));
     L=[...cut(it.title+(/[.!?…]$/.test(it.title)?"":".")),...cut(it.body),...cut(it.more)];say();
     if(it.long)fetch("longreads/"+encodeURIComponent(it.id)+".json").then(r=>r.ok?r.json():null).then(d=>{if(!d||my!==n||dead)return;const T=[];if(d.lead)T.push(...cut(d.lead));(d.sections||[]).forEach(s=>{if(s.h)T.push(s.h);(s.p||[]).forEach(p=>T.push(...cut(p)))});if(T.length>L.length-1&&k===0){L=[L[0],...T];show()}}).catch(()=>{});
     if(navigator.mediaSession)try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:"Умная лента"})}catch(e){}};
