@@ -1964,6 +1964,66 @@
    "handle": "HistoriaCivilis",
    "topic": "history",
    "lang": "en"
+  },
+  {
+   "name": "Thomas Flight",
+   "handle": "ThomasFlight",
+   "topic": "film",
+   "lang": "en"
+  },
+  {
+   "name": "Like Stories of Old",
+   "handle": "LikeStoriesofOld",
+   "topic": "film",
+   "lang": "en"
+  },
+  {
+   "name": "Technology Connections",
+   "handle": "TechnologyConnections",
+   "topic": "tech",
+   "lang": "en"
+  },
+  {
+   "name": "AlphaPhoenix",
+   "handle": "AlphaPhoenixChannel",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Primer",
+   "handle": "PrimerBlobs",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Itchy Boots",
+   "handle": "itchyboots",
+   "topic": "travel",
+   "lang": "en"
+  },
+  {
+   "name": "Medlife Crisis",
+   "handle": "MedlifeCrisis",
+   "topic": "health",
+   "lang": "en"
+  },
+  {
+   "name": "Hagerty",
+   "handle": "Hagerty",
+   "topic": "cars",
+   "lang": "en"
+  },
+  {
+   "name": "Chef Jean-Pierre",
+   "handle": "ChefJeanPierre",
+   "topic": "cooking",
+   "lang": "en"
+  },
+  {
+   "name": "David Bennett",
+   "handle": "DavidBennettPiano",
+   "topic": "music",
+   "lang": "en"
   }
  ],
  "rss": [
