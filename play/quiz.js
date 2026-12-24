@@ -120,11 +120,11 @@ function runQuiz(def,box,end,ctx){
     const f=t=>{const p=Math.min(1,(t-t0)/650);if(p===1||over)return void(e.textContent=v);const x=to*(1-Math.pow(1-p,3));e.textContent=(d>0?x.toFixed(d).replace(".",","):Math.round(x).toLocaleString("ru-RU"))+rest;requestAnimationFrame(f)};requestAnimationFrame(f)};
   let Q=[];
   const bar=()=>{head.innerHTML="";const d=h("div","q-dots");Q.forEach((q,k)=>d.append(h("i",k<i||q.done?(q.res?"ok":"bad"):k===i?"on":"")));head.append(d);if(row>1)head.append(h("b","q-row",`${row} подряд`));head.append(h("span","",`${Math.min(i+1,Q.length)} из ${Q.length}`))};
-  const fin=()=>{over=true;const f=ok/Q.length,k=Q[0].order?0:1/Q[0].o.length;end(`${ok} из ${Q.length}`,null,{win:f>=.6,p:(f-k)/(1-k),best,miss})};
+  const fin=()=>{over=true;const f=ok/Q.length,k=Q[0].order?0:1/Q[0].o.length;end(`${ok} из ${Q.length}`,null,{win:f>=.6,p:(f-k)/(1-k),best,miss,text:def.text})};
   const next=()=>{clearTimeout(tm);i++;i<Q.length?show():fin()};
   const after=(right,x,auto)=>{const it=Q[i];it.res=right;PLAY.slip?.(it,right);PLAY.FX[right?"ok":"bad"]();[].concat(it.key).forEach(k=>use(id,k));if(it.names){const C=PLAY.st(id).c;it.names.forEach(x=>C[x]=(C[x]||0)+1);PLAY.store()}if(right){ok++;row++;best=Math.max(best,row)}else{row=0;if(!it.order)miss.push([it.q,it.o[it.a]])}
     it.done=1;bar();const cv=art.firstChild;if(right&&cv&&near()){cv._t0=0;cv._in=0;ART.focus(art)}
-    const f=h("div","q-fb "+(right?"ok":"bad"));f.append(h("b","",right?(row>2?`Верно! Уже ${row} подряд`:"Верно!"):it.order?"Порядок был другим":"Неверно"),h("p","",x));
+    const f=h("div","q-fb "+(right?"ok":"bad"));f.append(h("b","",right?(row>2?`Верно! Уже ${row} подряд`:"Верно!"):it.order?"Порядок был другим":"Неверно"),h("p","",x));it.more?.(f);
     f.append(btn("q-next",i+1<Q.length?"Дальше":"Итог",next));body.append(f);f.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const show=()=>{const it=Q[i];bar();body.innerHTML="";body.scrollTop=0;figure(it);
     if(it.img){const w=h("div","q-img");w.append(it.img());body.append(w)}

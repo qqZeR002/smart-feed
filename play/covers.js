@@ -6,7 +6,7 @@
 const W={second:[2,38,85],hue:[1,320,200],eyeb:[2,200,70],calm:[2,185,95],kaleido:[0,295,60],sling:[0,225,35],turn:[0,232,45],slice:[1,30,350],blocks:[0,268,75],planets:[0,285,60],queens:[1,60,25],zip:[0,18,50],tango:[1,85,265],arrows:[0,190,150],patches:[1,140,30],sudoku:[1,250,262],cross:[1,80,28],scan:[1,165,30],five:[0,160,90],links:[1,305,300],mahjong:[2,165,85],assoc:[0,20,60],chess:[0,55,75],mate:[0,250,85],checkers:[2,30,85],
  sea:[0,238,60],four:[2,262,85],reversi:[2,158,100],mines:[0,215,40],nono:[1,25,20],water:[0,300,200],fill:[1,115,145],diff:[0,265,60],cipher:[0,230,85],match:[0,45,65],detect:[0,350,40],code:[0,130,85],pipes:[1,220,245],stroke:[1,340,20],futo:[1,190,220],fifteen:[2,48,95],"2048":[1,55,35],
  snake:[0,145,130],memory:[1,285,330],simon:[0,315,190],stroop:[0,10,90],react:[0,130,150],lights:[0,280,90],schulte:[1,205,250],anagram:[1,40,45],change:[0,330,180]};
-const V2={price:[0,155,90],google:[1,255,25],people:[0,335,70],films:[0,20,75],height:[1,215,45],peaks:[0,250,60],mass:[1,70,40],speed:[0,205,30],kcal:[1,20,140],popul:[0,275,150],born:[1,300,50],flags:[1,235,25],flagpick:[0,220,85],shape:[0,190,65],caps:[1,45,30],neigh:[0,150,85],area:[1,150,60],emoji:[1,345,60],tf:[0,265,85],fact:[1,95,285],hist:[0,45,75],sci:[0,240,190],riddle:[1,310,60],math:[1,200,30],year:[0,60,70],chrono:[0,300,85],odd:[1,175,25],eng:[0,225,25]};
+const V2={real:[0,170,30],price:[0,155,90],google:[1,255,25],people:[0,335,70],films:[0,20,75],height:[1,215,45],peaks:[0,250,60],mass:[1,70,40],speed:[0,205,30],kcal:[1,20,140],popul:[0,275,150],born:[1,300,50],flags:[1,235,25],flagpick:[0,220,85],shape:[0,190,65],caps:[1,45,30],neigh:[0,150,85],area:[1,150,60],emoji:[1,345,60],tf:[0,265,85],fact:[1,95,285],hist:[0,45,75],sci:[0,240,190],riddle:[1,310,60],math:[1,200,30],year:[0,60,70],chrono:[0,300,85],odd:[1,175,25],eng:[0,225,25]};
 /* игра вдвоём берёт цвета и обложку у обычной */
 const base=id=>id.replace(/^duo-/,"");
 const world=id=>{id=base(id);const gt=window.PLAY?.get(id)?.topic,k=gt&&(window.KNOW||[]).find(t=>t.k===gt);const w=W[id]||(k&&[ART.hash(id)%2,k.h,(k.h+150)%360])||(V2[id]||[ART.hash(id)%2,(ART.hash(id)*71)%360,(ART.hash(id)*71+140)%360]);return{t:w[0],h:w[1],p:ART.palette(w[1])}};
@@ -71,7 +71,7 @@ const D={
 };
 /* объёмные фигуры вместо доски */
 const FORM={chess:"king",detect:"eye"};
-const V={flags:"globe",flagpick:"globe",shape:"terrain",caps:"city",neigh:"globe",area:"globe",price:"coins",google:"net",people:"eye",films:"cone",height:"city",peaks:"terrain",mass:"paw",speed:"road",kcal:"apple",popul:"globe",born:"shell",emoji:"rings",tf:"scale",fact:"bulbs",hist:"column",sci:"atom",riddle:"knot",math:"waves",year:"shell",chrono:"helix",odd:"lattice",eng:"pages"};
+const V={real:"eye",flags:"globe",flagpick:"globe",shape:"terrain",caps:"city",neigh:"globe",area:"globe",price:"coins",google:"net",people:"eye",films:"cone",height:"city",peaks:"terrain",mass:"paw",speed:"road",kcal:"apple",popul:"globe",born:"shell",emoji:"rings",tf:"scale",fact:"bulbs",hist:"column",sci:"atom",riddle:"knot",math:"waves",year:"shell",chrono:"helix",odd:"lattice",eng:"pages"};
 const form=id=>FORM[id=base(id)]?FORM[id]:FORM[id]||V[id]||(PLAY.get(id)?.topic?ART.pick(PLAY.get(id).topic,PLAY.get(id).n,id):"rings");
 const cover=id=>D[id=base(id)]&&!FORM[id]?`<div class="iso"><svg viewBox="0 0 200 200" font-family="Onest,sans-serif">${D[id]()}</svg></div>`:ART.html(form(id),id);
 /* награда за победу: каждый раз другая живая фигура */

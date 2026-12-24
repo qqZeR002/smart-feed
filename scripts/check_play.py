@@ -100,5 +100,24 @@ for n, line in rows("themes"):
         fail("themes", n, f"слово 3–9 букв без повторов в теме и вопрос: {line}")
     seen.add(norm(p[0]))
 
+# «ИИ или фото»: у каждой картинки известно происхождение, у каждой строки есть файл и наоборот
+IMG = BANK.parent.parent / "img" / "real"
+files = set()
+for n, line in rows("real"):
+    p = line.split("|")
+    if len(p) != 8 or p[0] not in "12345" or p[1] not in ("0", "1") or not all(x.strip() for x in (p[2], p[3], p[4], p[6])):
+        fail("real", n, "8 колонок: сложность|ИИ 1 или 0|файл|подпись|разбор|x,y|нейросеть или автор|ссылка")
+        continue
+    if p[2] in files or not (IMG / f"{p[2]}.webp").exists():
+        fail("real", n, f"повтор или нет файла img/real/{p[2]}.webp")
+    files.add(p[2])
+    if p[5] and not re.fullmatch(r"\d{1,2},\d{1,2}", p[5]):
+        fail("real", n, "место ошибки: x,y в процентах")
+    if (p[1] == "0") != p[7].startswith("https://"):
+        fail("real", n, "ссылка на оригинал нужна у каждого фото и только у фото")
+for f in IMG.glob("*.webp"):
+    if f.stem not in files:
+        fail("real", 0, f"лишний файл img/real/{f.name}")
+
 print("\n".join(errors) or "Банки мини-игр в порядке.")
 sys.exit(bool(errors))
