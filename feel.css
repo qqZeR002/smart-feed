@@ -52,6 +52,8 @@
 .tz{border:0;border-radius:24px;text-align:left;padding:15px 18px 17px;display:grid;gap:4px;width:100%;background:var(--g);color:var(--i);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--i) 20%,transparent);transition:transform .35s var(--spring)}.tz:active{transform:scale(.98)}.tz b{font-size:19px;line-height:1.18;font-weight:600;letter-spacing:-.025em}
 
 /* ---------- находки ---------- */
+.sh-w .rul .rw{background:color-mix(in srgb,var(--i) 10%,transparent)}.sh-w .rul .rw small{color:inherit;opacity:.7}
+.rul-a canvas.live{position:absolute;inset:0;width:100%;height:100%}
 .cab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cb{position:relative;border:0;border-radius:22px;aspect-ratio:.86;background:var(--g);color:var(--i);overflow:hidden;text-align:left;padding:0;transition:transform .4s var(--spring)}button.cb:active{transform:scale(.96)}.cb canvas{position:absolute;inset:-4% -6% 14%;width:112%;height:88%}.cb b{position:absolute;left:12px;right:8px;bottom:10px;font-size:13.5px;line-height:1.15;font-weight:600;letter-spacing:-.01em}.cb small{position:absolute;right:11px;top:9px;font-size:13px;font-weight:600;opacity:.8}.cb.no{--g:var(--up);--ap:#59646d;--a:#59646d;opacity:.42}
 @media(min-width:960px){.cab{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.hk2 .num{font-size:min(calc(480px*.86/(var(--n)*.56)),196px)}}
 @media(max-height:700px){.dk-p p{line-height:1.36}.br-pad{min-height:190px}.year{font-size:30vw}.gs{gap:9px}.gs-b{min-height:44px}}
