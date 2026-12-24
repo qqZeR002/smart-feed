@@ -88,6 +88,7 @@ D3.snd={
   chapter(t,x){if(now)later(`${t}. ${x}`,260)},
   /* подсказку, что делать руками, уже прочитали; дальше читаем то, что рассказывает сцена после касания */
   said(t){if(now&&!now.c.steps&&now.c.box.parentElement.classList.contains("used"))later(t,650)},
+  busy:()=>!!now?.z,
   why(it){if(voiceOn())talk(it.why,true)},hush,voiceOn,has:TTS,
   toggle(){const v=!voiceOn();LS.set("sf.voice",v);if(v&&!sound())document.getElementById("snd")?.click();if(v){open=true;const c=now?.c;if(c){const h=c.box.parentElement;talk(`${h.querySelector(".hk2").textContent}. ${h.querySelector(".d3-say").textContent}`,true)}}else hush();return v},
   /* для проверки: записать портрет сцены без колонок */
