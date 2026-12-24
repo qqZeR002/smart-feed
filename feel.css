@@ -92,3 +92,9 @@
 .deck.vo .dk-p>h3,.deck.vo .dk-p>p,.deck.vo .dk-p li{transition:opacity .35s}
 .deck.vo .dk-p>:is(h3,p):not(.say),.deck.vo .dk-p li:not(.say){opacity:.5!important}
 @media (prefers-reduced-motion:reduce){.deck.vo .dk-p *{transition:none}}
+
+/* маршруты по 3D-сценам */
+.trs{display:grid;grid-auto-flow:column;grid-auto-columns:min(66vw,250px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.trs::-webkit-scrollbar{display:none}
+.tr{scroll-snap-align:start;scroll-margin-left:20px;border:0;background:none;color:inherit;padding:0;text-align:left;display:grid;gap:3px;align-content:start;transition:transform .4s var(--spring)}.tr:active{transform:scale(.97)}
+.tr-p{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:3px;height:150px;border-radius:26px;overflow:hidden;margin-bottom:9px}.tr-p i{background:#111 center 28%/cover no-repeat}
+.tr b{font-size:18px;line-height:1.15;font-weight:600;letter-spacing:-.02em}.tr small{font-size:14px;opacity:.65}
