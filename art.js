@@ -15,22 +15,22 @@ const hex=(L,C,H)=>{let c=C,v=rgb(L,c,H);while(c>0&&v.some(x=>x<-.002||x>1.002))
    Порядок цветов: g фон, i текст, s значки, a акцент, b свечение. Текст на любом из них читается с контрастом не ниже 4,5.
    Почти белого фона нет намеренно: так решил пользователь. */
 const SETS={
- malachite:["0e2a24 f3ecdc c2a468 e6c684 1f4c3e","a5b8a2 14261e 4c6a55 633812 c6c8a2"],
- navy:["121c33 f1ece4 c58f6c ecb592 2a3a60","9badc4 111b31 506a90 662c13 c7b9b3"],
- burgundy:["34121d f8ece4 cf9a86 f2c0a8 602535","c99e97 320f1a 8a474d 6d1a30 dcbd9f"],
- aubergine:["261a34 f3ebe2 c4aa86 e9cd9f 4a335f","b1a0bd 211430 69547f 5e224e cfb8b0"],
- espresso:["2a1c15 f7ecdd d29a5c f4bc7c 533625","c8ad8d 28180e 845c33 6f2c0e d9c08e"],
- petrol:["0d2b33 f1ecdf cbb084 edcf98 1d5059","8fb0b2 0a262e 3b6b71 612e12 c2c4a4"],
- graphite:["1d2022 f0ebe1 b89f78 e4c493 3b403f","afada3 191b1c 646257 5d3612 c9bea4"],
- olive:["26290f f4eedb c6b974 e9d78e 484c22","b0b183 1f220c 666936 61310d d0c288"],
- terracotta:["41200f f9ecdd 96b8a9 f5bf92 6e381c","cd9175 32150a 84452c 0d3939 dfb489"],
- ice:["0f1a2b eef0ee 8db5c6 e9cc92 21405a","8aa6b9 0c1929 426479 5a2712 b8c4bd"],
- plum:["301527 f6ebe5 adb898 ebc8a6 582c45","bb9aa8 29101f 77495f 2d3b23 cfbaa3"],
- forest:["16271c f4ede0 d6a594 f3c4b2 304f37","9fb192 132215 506b4b 6b2724 cfbb9f"],
- cobalt:["18234f f2ece8 d9a58d f5c7ab 30418a","94a1ca 101842 485a98 5f2417 c4b7c4"],
- oxblood:["3a1512 f9ebe0 a5b6ba f3c495 6c2c22","c58a7d 2f0f0c 843d33 13333a dbb593"],
- lagoon:["062f2f f3ede1 e09a7e f8c1a4 115a54","82afa1 042624 2c6b60 692412 bec5a0"],
- smoke:["221f2c f3ebe6 cf9fac efc8ba 433c57","a5a0b4 1c1827 605a78 5f2038 cab7b3"]};
+ malachite:["0e2a24 f3ecdc c2a468 e6c684 1f4c3e","a9bca6 03120b 4e6c57 542b01 c7c9a3"],
+ navy:["121c33 f1ece4 c58f6c ecb592 2a3a60","a5b8cf 050d22 4b648a 5d240a d0c2bc"],
+ burgundy:["34121d f8ece4 cf9a86 f2c0a8 602535","d5aaa3 21020c 904c52 641029 debfa1"],
+ aubergine:["261a34 f3ebe2 c4aa86 e9cd9f 4a335f","bfaecc 140721 6d5884 581c49 d7c0b8"],
+ espresso:["2a1c15 f7ecdd d29a5c f4bc7c 533625","ccb191 190a03 815a31 601e00 dcc390"],
+ petrol:["0d2b33 f1ecdf cbb084 edcf98 1d5059","9cbdbf 001219 3c6c72 582608 c7c9a9"],
+ graphite:["1d2022 f0ebe1 b89f78 e4c493 3b403f","b8b6ac 0d0f10 666459 522b05 d0c5ab"],
+ olive:["26290f f4eedb c6b974 e9d78e 484c22","b9ba8b 0e1000 646734 582903 d4c68c"],
+ terracotta:["41200f f9ecdd 96b8a9 f5bf92 6e381c","e3a689 1f0500 904f36 0d3939 e8bd91"],
+ ice:["0f1a2b eef0ee 8db5c6 e9cc92 21405a","9ebace 040f1e 46687d 57240f bdc9c2"],
+ plum:["301527 f6ebe5 adb898 ebc8a6 582c45","cdabb9 1c0513 815369 28361e d7c2ab"],
+ forest:["16271c f4ede0 d6a594 f3c4b2 304f37","abbd9d 051206 516c4c 621f1c d7c2a6"],
+ cobalt:["18234f f2ece8 d9a58d f5c7ab 30418a","a7b4de 050730 4d5f9d 5c2114 cec1ce"],
+ oxblood:["3a1512 f9ebe0 a5b6ba f3c495 6c2c22","e2a597 210403 944b40 13333a e4be9b"],
+ lagoon:["062f2f f3ede1 e09a7e f8c1a4 115a54","94c1b3 001312 317065 631e0c c3caa5"],
+ smoke:["221f2c f3ebe6 cf9fac efc8ba 433c57","b7b2c7 0f0b1a 645e7c 5c1d35 d4c1bd"]};
 /* какая палитра у какой темы */
 const TOPIC={};for(const[k,l]of Object.entries({
  malachite:"bio money save invest bioch pharma nutri logic",

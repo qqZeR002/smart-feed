@@ -5,7 +5,7 @@
 @property --a{syntax:"<color>";inherits:true;initial-value:#9cc4e8}
 :root{--base:#141210;--up:#1f1c19;--up2:#2d2925;--ink:#f3ecdf;--mute:#aaa092;--line:#f3ecdf1a;--g:#141210;--i:#f3ecdf;--s:#a8977c;--a:#e6c684;--b:#2b2824;--pat:46%}
 [style*="--gd"]{--g:var(--gd);--i:var(--id);--s:var(--sd);--a:var(--ad);--b:var(--bd)}
-html[data-look=light]{color-scheme:light;--base:#cfc6b7;--up:#ddd5c7;--up2:#bdb2a0;--ink:#1f1b16;--mute:#564d41;--line:#1f1b1624;--g:#cfc6b7;--i:#1f1b16;--s:#75684f;--a:#6b3a14;--b:#ddd5c7;--pat:50%}
+html[data-look=light]{color-scheme:light;--base:#cbc1b0;--up:#d9cfbf;--up2:#b8ac98;--ink:#14100b;--mute:#3d352a;--line:#14100b2e;--g:#cbc1b0;--i:#14100b;--s:#75684f;--a:#6b3a14;--b:#e0d8ca;--pat:44%}
 html[data-look=light] [style*="--gd"]{--g:var(--gl);--i:var(--il);--s:var(--sl);--a:var(--al);--b:var(--bl)}
 
 /* ---------- узор ---------- */
@@ -90,3 +90,11 @@ html[data-look=light] .toast{background:#1f1b16;color:#f3ecdf}
 /* описание ролика тоже в цвете темы, без белого листа */
 .card.vid>.dsc{--g:var(--gd);--i:var(--id);--line:color-mix(in srgb,var(--i) 14%,transparent);background:color-mix(in srgb,var(--i) 5%,var(--g));color:var(--i)}
 html[data-look=light] .card.vid>.dsc{--g:var(--gl);--i:var(--il);background:color-mix(in oklab,var(--b) 40%,var(--g))}
+/* светлый вид: тёмное по цветному читается хуже, поэтому буквы плотнее, второстепенный текст темнее, узор под текстом почти исчезает */
+html[data-look=light] .card>.mat i{background:linear-gradient(var(--p) 30%,color-mix(in srgb,var(--p) 26%,transparent) 54%,color-mix(in srgb,var(--p) 10%,transparent) 70%)}
+html[data-look=light] :is(.quizc,.bet,.qcard)>.mat i{background:linear-gradient(var(--p) 8%,color-mix(in srgb,var(--p) 24%,transparent) 34%,color-mix(in srgb,var(--p) 10%,transparent) 60%)}
+html[data-look=light] .story.exp>.mat,html[data-look=light] .card.dk>.mat{opacity:.42}
+html[data-look=light] :is(.story h2,.k,.meta>*,.gamecard .head p,.q-head span,.dk-f,.br-note,.nx .rw small,.d3-q small,.tr small,.r-lv span,.rul p,.fnd,.act.more small){opacity:.92}
+html[data-look=light] :is(.tb,.story:not(.exp,.quizc,.gamecard) h2,.dk-p p,.dk-p li,.rul p,.q-fb p,.gs-f p,.dsc p){font-weight:500}
+html[data-look=light] .story.exp .tb :is(h3,b,strong){font-weight:700}
+html[data-look=light] .nav button{opacity:.72}html[data-look=light] .nav button[aria-current]{opacity:1}
