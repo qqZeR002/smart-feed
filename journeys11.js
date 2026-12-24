@@ -44,5 +44,4 @@ float A=mix(.3,.2,l)+edge*.5+sun*.5;gl_FragColor=vec4(col,min(A,1.));
 D3.add([
 ["snow","Физика","#071420;#eef8ff;#6fd3ff","Вырасти свою снежинку","Веди пальцем: влажность меняет узор","Снежинка растёт не из капли, а из водяного пара: молекулы садятся на лёд и держатся углом в 120 градусов, поэтому лучей шесть. Острые концы ближе к влажному воздуху, они растут быстрее и ветвятся. Все шесть лучей летят в одном и том же воздухе, оттого и похожи. Здесь работает упрощённая модель роста, а настоящая форма зависит ещё и от температуры.","phys chem geo climate math ai science art"]
 ],RUN);
-D3.order("hole engine snow fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();
