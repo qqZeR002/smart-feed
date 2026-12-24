@@ -32,5 +32,5 @@ fourier(say){const T=K.T,s=new T.Scene(),c=cam(28,0,0,10,0,0,0);lights(s,{p:[-3,
 D3.add([
 ["fourier","Математика","#0d0b1c;#f1eeff;#ff9a4d","Круги нарисуют что угодно","Нарисуй пальцем любую фигуру","Любую замкнутую линию можно сложить из кругов, которые крутятся с разной скоростью: это придумал Жозеф Фурье в начале XIX века. Большие круги задают общую форму, маленькие добавляют мелочи. На той же идее держится сжатие картинок JPEG и музыки MP3: самые мелкие составляющие просто выбрасывают.","math code tech music phys art"]
 ],RUN);
-D3.order("hole engine fourier deep wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
+
 })();
