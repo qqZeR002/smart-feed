@@ -73,7 +73,7 @@ PLAY.hub=(el,o)=>{PLAY.redraw=()=>{const y=el.scrollTop;PLAY.hub(el,o);el.scroll
 
 /* ---------- шторка снизу ---------- */
 function sheet(host,node,style){const w=h("div","sh-w"),s=h("div","sh");if(style)w.style.cssText=style;s.setAttribute("role","dialog");s.append(h("i","sh-g"),node);w.append(s);host.append(w);
-  const close=()=>{w.classList.add("bye");setTimeout(()=>w.remove(),220)};w.addEventListener("click",e=>{if(e.target===w)close()});
+  const esc=e=>{if(!w.isConnected)return removeEventListener("keydown",esc,true);if(e.key==="Escape"&&w===[...document.querySelectorAll(".sh-w")].pop()){e.stopImmediatePropagation();close()}},close=()=>{removeEventListener("keydown",esc,true);w.classList.add("bye");setTimeout(()=>w.remove(),220)};addEventListener("keydown",esc,true);w.addEventListener("click",e=>{if(e.target===w)close()});
   let y0=null;s.addEventListener("touchstart",e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});s.addEventListener("touchmove",e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d>0)s.style.transform=`translateY(${d}px)`},{passive:true});s.addEventListener("touchend",e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;s.style.transform="";if(d>90)close()});return close}
 PLAY.sheet=sheet;
 
