@@ -1,0 +1,52 @@
+@ По-русски можно сказать «Я дома». По-английски так нельзя: предложение без глагола рассыпается. Знакомься с самым частым глаголом языка.
+& Скелет предложения
+В русском слова ходят как хотят: «Кот видит мышь», «Мышь видит кот». Понятно по окончаниям.
+В английском окончаний почти нет. Всё решает **место**.
+! Кто, потом что делает, потом остальное: The cat sees the mouse.
+Поменяешь местами, и мышь увидит кота. Глагол пропускать нельзя **никогда**.
+& Глагол «быть»
+Когда в русском глагола не видно, в английском стоит [[to be]].
+# Кто | Сейчас | Коротко | Вчера
+# I | am | I'm | was
+# he, she, it | is | he's | was
+# we, you, they | are | they're | were
+- I am at home. Я дома.
+- She is a doctor. Она врач.
+- It is cold. Холодно.
+Завтра одинаково для всех: **will be**.
+~ ebe | Меняй, кто и когда. Следи за цветным словом.
+? c My parents ___ at work. | are | is # Родителей двое. | am >> Parents это they.
+? c The weather ___ nice yesterday. | was | were | is # Yesterday это прошлое. >> Weather это it, а вчера was.
+» «I am agree» неверно. Agree само глагол: I agree. А вот «я согласен быть врачом» скажут с be: I am a doctor.
+& Вопрос и отрицание
+[[to be|Be]] сильный глагол, помощники ему не нужны.
+! Вопрос: be выходит вперёд. **Is** she at home? Отрицание: после be ставим not. She is **not** at home.
+Короткий ответ: Yes, she is. No, she isn't. Просто Yes звучит резко.
+* Спроси: «Твои друзья готовы?»
++ Твои друзья это they, значит, are
++ Are выходит вперёд
+== Are your friends ready?
+& There is
+Когда говорим, что где-то **что-то есть**, начинаем с there.
+There is a cat under the table. Под столом кот. There are two cats. Там две кошки.
+! Is или are зависит от первого предмета после него.
+» «On the table is a book» так почти не говорят. Начни с there: There is a book on the table.
+--- разбор
+* Переведи: «Вчера в парке было много людей».
++ «Где-то есть»: начинаем с there
++ Вчера, людей много: were
++ Место в конец: in the park yesterday
+== There were many people in the park yesterday.
+* Исправь: My brother and I am students.
++ My brother and I это двое, we
++ С we нужно are
+== My brother and I are students.
+--- задачи
+ген en.be
+1 p Соедини пары. | I :: am | she :: is | they :: are >> Три формы настоящего.
+2 c Как спросить «Есть ли здесь банк?» | Is there a bank here? | There is a bank here? | Is a bank here there? >> Is выходит вперёд, there остаётся за ним.
+2 e Найди ошибку. | I am thirteen. | * She is agree with me. ^^ She agrees with me. | They were at school. | It is late. >> Agree само глагол.
+3 w Переведи: «Нас не было дома вчера». | We were not at home yesterday ; We weren't at home yesterday ; Yesterday we were not at home ; Yesterday we weren't at home >> We, вчера: were и not.
+3 w Переведи: «Там есть река?» Начни с Is. | Is there a river there ; Is there a river >> There is a river. // Is выходит вперёд.
+--- термины
+= to be | Глагол «быть, являться, находиться»: am, is, are, was, were.

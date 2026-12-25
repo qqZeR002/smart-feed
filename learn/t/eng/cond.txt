@@ -1,0 +1,48 @@
+@ Если бы у меня был дракон. Одно «если» в русском, четыре в английском, и по форме глагола сразу ясно, веришь ты в это или мечтаешь.
+need: fut, past
+& Четыре степени правды
+~ econd | Нажимай от «всегда» до «поздно».
+[[Условное предложение]] состоит из двух частей: условие с if и следствие. Их можно менять местами, тогда запятая не нужна.
+! Чем дальше от реальности, тем глубже в прошлое уходит глагол.
+# Тип | После if | Во второй части
+# нулевой | настоящее | настоящее
+# первый | настоящее | will
+# второй | прошедшее | would
+# третий | had + третья форма | would have + третья форма
+& Нулевой и первый
+If you mix blue and yellow, you **get** green. Всегда так.
+If I see her, I **will tell** her. Может, увижу, может, нет.
+» После if нет ни will, ни would! «If I will see» это самая частая ошибка русскоязычных.
+? c If you ___ now, you'll catch the bus. | leave | will leave | left >> После if настоящее.
+**Unless** это «если не»: Unless you hurry = If you don't hurry.
+& Второй: вообрази
+If I **won** a million, I **would buy** an island. Прошедшее тут не о прошлом, а о нереальном.
+Совет другу: If I **were** you, I would say sorry. Were для всех лиц.
+? c Ты точно не птица. «Будь я птицей…» | If I were a bird, I would fly to you. | If I am a bird, I will fly to you. | If I had been a bird, I would fly to you. >> Невозможно сейчас: второй тип.
+& Третий: поздно
+If we **had left** earlier, we **wouldn't have missed** the train. А мы опоздали, и это уже навсегда.
+* Соедини в одно предложение: «Я не учил. Я не сдал экзамен».
++ Всё уже случилось: третий тип
++ Переворачиваем: учил бы и сдал бы
++ If I had studied, I would have passed
+== If I had studied, I would have passed the exam.
+& Жаль, что
+I **wish** I **knew**: жаль, что не знаю. I wish I **had known**: жаль, что не знал тогда. Сдвиг в прошлое тот же самый.
+Бывает и смесь: If I had slept more yesterday, I would feel better now. Условие в прошлом, следствие сейчас.
+--- разбор
+* Какой тип выбрать: «Если завтра будет снег, пойдём кататься»?
++ Вполне может быть: первый
++ После if настоящее: it snows
+== If it snows tomorrow, we will go skiing.
+* Что было на самом деле: If he hadn't worn a helmet, he would have been hurt?
++ Третий тип: всё наоборот
++ Hadn't worn, значит, шлем был
+== Он был в шлеме и не пострадал
+--- задачи
+ген en.cond
+1 p Соедини начало и конец. | If it rains, :: we will stay in. | If I were rich, :: I would travel. | If you had asked, :: I would have helped. | If you heat ice, :: it melts. >> Смотри на глагол после if.
+2 e Найди ошибку. | If I were you, I'd go. | * If I will have time, I'll come. ^^ If I have time, I'll come. | If you press here, it opens. | If she knew, she would tell us. >> После if нет will.
+3 w Переведи: «На твоём месте я бы подождал». Начни с If. | If I were you I would wait ; If I were you, I'd wait >> Второй тип с were.
+3 w Напиши: «Жаль, что я не умею летать». Начни с I wish. | I wish I could fly >> Can сдвигается в could.
+--- термины
+= Условное предложение | Предложение с if: условие и то, что из него следует.

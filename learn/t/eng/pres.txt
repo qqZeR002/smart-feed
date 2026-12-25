@@ -1,0 +1,49 @@
+@ I drink coffee и I am drinking coffee. Первый человек любит кофе. Второй держит чашку прямо сейчас.
+need: be
+& Два настоящих
+Русский глагол «пью» отвечает на оба вопроса. Английский заставляет выбрать.
+~ etime t=1 a=0 | Переключай Simple и Continuous. Что меняется на оси?
+! [[Present Simple]]: как обычно бывает. [[Present Continuous]]: что происходит сейчас.
+? c Ты смотришь в окно: «Дождь идёт». Как сказать? | It is raining. | It rains. # Это «здесь вообще бывают дожди». | It raining. # Пропал глагол be. >> Прямо сейчас.
+& Simple: где живёт s
+I, you, we, they **work**. He, she, it **works**.
+- после o, s, sh, ch, x добавляется es: goes, watches
+- согласная и y: study, studies. Гласная и y: play, plays
+- have превращается в has
+Спутники: always, usually, often, sometimes, never, every day, on Mondays. Стоят **перед** глаголом, но после be: She often reads. She is often late.
+& Помощники do и does
+Обычный глагол сам вперёд не выходит. Зовёт помощника.
+! **Do** you like tea? **Does** she like tea? I **don't** like it. She **doesn't** like it.
+Does забирает s себе. Второй раз её не пишут.
+» «Does she likes?» неверно. Одна s на предложение: Does she like?
+* Спроси, где работает Том.
++ Вопросительное слово вперёд: Where
++ Том это he: does
++ Глагол без s: work
+== Where does Tom work?
+& Continuous: be и ing
+I **am** reading. She **is** sleeping. They **are** playing.
+- немая e уходит: write, writing
+- короткий ударный слог удваивает букву: run, running; sit, sitting
+Спутники: now, at the moment, Look! Listen!
+& Глаголы, которые не длятся
+Know, like, love, want, need, understand, believe это состояния, не действия. Они не любят ing: I **know** him, а не I am knowing him.
+! Спроси себя: можно ли это снять на видео? Бегать можно, знать нельзя.
+--- разбор
+* Выбери форму: Look! The cat (sleep) on your laptop. It usually (sleep) on the sofa.
++ Look! Значит, прямо сейчас: is sleeping
++ Usually, обычно, и cat это it: sleeps
+== The cat is sleeping on your laptop. It usually sleeps on the sofa.
+* Что значит «Why are you always losing your keys?»
++ Always обычно с Simple
++ Но с Continuous оно показывает раздражение
+== «Ну почему ты вечно теряешь ключи!»
+--- задачи
+ген en.pres
+2 b Что просит Simple, а что Continuous? | Simple :: every day ; usually ; on Sundays | Continuous :: now ; at the moment ; Look! >> Подсказки времени.
+2 k В скольких из трёх слов удвоится буква перед ing, а в скольких пропадёт e: swim, make, run? | удвоится :: 2 | пропадёт e :: 1 >> Swimming, running. Making.
+3 w Переведи: «Она не понимает». | She doesn't understand ; She does not understand >> Состояние: Simple и doesn't.
+3 w Переведи: «Что ты делаешь?» Прямо сейчас. | What are you doing >> Be выходит вперёд, глагол do с ing.
+--- термины
+= Present Simple | Настоящее простое: привычки, факты, расписания.
+= Present Continuous | Настоящее длительное: происходит сейчас или в эти дни.

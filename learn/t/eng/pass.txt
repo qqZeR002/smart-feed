@@ -1,0 +1,50 @@
+@ «Окно разбилось», говорит ребёнок, а не «я разбил окно». В английском для этого есть целая конструкция, и на ней держатся новости и учебники.
+need: past, be
+& Кто или что важнее
+**Актив**: Tom broke the window. Главный тут Том. [[Пассивный залог|Пассив]]: The window **was broken**. Главное окно, а кто виноват, неважно или неизвестно.
+~ epass | Переверни предложение. Какое слово меняет время?
+! Пассив = **be** в нужном времени + **третья форма**.
+? c The letter ___ yesterday. | was sent | sent # Письмо само никого не отправляло. | was send >> Be в прошедшем и третья форма.
+& Время живёт в be
+# Время | Пример
+# Present Simple | The room is cleaned every day.
+# Past Simple | The room was cleaned yesterday.
+# Future | The room will be cleaned.
+# Continuous | The room is being cleaned now.
+# Perfect | The room has been cleaned.
+# с модальным | The room must be cleaned.
+Третья форма не меняется ни разу. Меняется только be.
+& Как перевернуть
+- Дополнение ставим первым
+- Be в том же времени, что был глагол, и по новому подлежащему
+- Глагол в третью форму
+- Кто сделал: by, если это важно
+* Переверни: They are building a new school.
++ Новое подлежащее: a new school, одна, значит, is
++ Время Continuous: is being
++ Третья форма: built. By them не нужно, и так ясно
+== A new school is being built.
+» By это кто, with это чем: The window was broken **by** Tom **with** a ball.
+& По-русски иначе
+«Мне подарили велосипед», «Говорят, что...», «Здесь не курят» по-английски часто пассив: I **was given** a bike. It **is said** that… I was told, мне сказали.
+? c Как сказать «Меня пригласили»? | I was invited. | I invited. # Это «я пригласил». | Me invited. >> Со мной сделали: пассив.
+& Когда он нужен
+Новости: Two people were injured. Наука: Water is heated to 100°. История: Moscow was founded in 1147. В обычном разговоре чаще актив, он живее.
+Не переворачиваются глаголы без дополнения: arrive, sleep, happen. The accident **happened**, а не was happened.
+--- разбор
+* «Этот мост построили в 1900 году, сейчас его ремонтируют».
++ Построили: прошлое, один мост: was built
++ Ремонтируют сейчас: is being repaired
+== This bridge was built in 1900 and it is being repaired now.
+* Исправь: English is speak all over the world.
++ Нужна третья форма: speak, spoke, spoken
++ Вообще всегда: is
+== English is spoken all over the world.
+--- задачи
+ген en.pass
+1 b Актив или пассив? | Актив :: She sings well. ; They won the game. | Пассив :: The cake was eaten. ; It is made in Russia. >> Ищи be и третью форму.
+2 e Найди ошибку. | The book was written in 1869. | Tea is grown in Sochi. | * It was happened last night. ^^ It happened last night. | The work will be done. >> У happen нет дополнения, пассива не бывает.
+3 w Переведи: «Мне сказали ждать здесь». | I was told to wait here >> Со мной сделали: was told, потом to и глагол.
+3 w Переверни: Somebody has stolen my bike. | My bike has been stolen >> Has been и третья форма stolen.
+--- термины
+= Пассивный залог | Форма, где подлежащее не действует само, а действие направлено на него.

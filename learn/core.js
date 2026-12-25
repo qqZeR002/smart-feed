@@ -60,7 +60,7 @@ const same=(a,b,tol=0)=>Math.abs(a-b)<=Math.max(tol,1e-9*Math.max(1,Math.abs(b))
 const fmt=(v,d=6)=>{const r=Math.round(v*10**d)/10**d;let[a,b]=String(Math.abs(r)).split(".");if(a.length>4)a=a.replace(/\B(?=(\d{3})+$)/g," ");return(r<0?"−":"")+a+(b?","+b:"")};
 /* дробь: сокращает и выделяет целую часть */
 const frac=(n,d,mixed=true)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;const s=n<0?"−":"";n=Math.abs(n);if(d===1)return s+n;if(mixed&&n>d)return`${s}${Math.floor(n/d)} ${n%d}/${d}`;return`${s}${n}/${d}`};
-const word=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/[−–—]/g,"-").replace(/[.!?»«"“”]/g,"").replace(/\s+/g," ").replace(/ ?([,;:+*/=()-]) ?/g,"$1").trim();
+const word=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/[’‘ʼ`´]/g,"'").replace(/[−–—]/g,"-").replace(/[.!?»«"“”]/g,"").replace(/\s+/g," ").replace(/ ?([,;:+*/=()-]) ?/g,"$1").trim();
 
 /* проверка ответа. Возвращает {ok, note, why} */
 function check(q,v){

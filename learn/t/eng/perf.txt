@@ -1,0 +1,51 @@
+@ I lost my key и I have lost my key. В первом случае это рассказ о прошлом лете. Во втором ты стоишь под дверью прямо сейчас.
+need: past
+& Прошлое, которое важно сейчас
+[[Present Perfect]] это настоящее время, хоть и переводится прошедшим. Он говорит: «Вот что мы имеем на эту минуту».
+~ etime t=1 a=2 | Сравни с Past Simple на оси: где точка и куда смотрит стрелка?
+! have или has и [[третья форма]]: I **have done** it. She **has done** it.
+- I have broken my arm: рука в гипсе, вот она.
+- I broke my arm in 2019: давняя история, рука здорова.
+? c Мама зовёт обедать, а ты сыт. Что скажешь? | I have already eaten. | I ate yesterday. | I eat. >> Важен результат сейчас: я сыт.
+& Главный запрет
+» С точным законченным временем Perfect **нельзя**: не I have seen him yesterday, а I saw him yesterday.
+Проверка: можно спросить «когда именно?» и ответ уже в предложении? Значит, Past Simple.
+# Present Perfect | Past Simple
+# already, just, yet | yesterday
+# ever, never | last year
+# this week (ещё идёт) | in 2015
+# since, for | two days ago
+& Маячки
+- **already** уже, **just** только что: между have и глаголом
+- **yet** ещё не, уже ли: в самом конце. Have you finished yet?
+- **ever** когда-нибудь, **never** никогда: Have you ever been to Baikal?
+? c Have you ___ seen a whale? | ever | never | yet # Yet ставят в конец. >> Когда-нибудь: ever.
+& Since и for
+I have lived here **since** 2015: с какого момента. I have lived here **for** ten years: сколько времени.
+! Началось раньше и всё ещё так: по-русски настоящее «живу», по-английски Perfect.
+С глаголами-действиями любят длительную форму: I have been learning English for five years.
+* Переведи: «Мы дружим с первого класса».
++ Началось давно, и дружим до сих пор: Perfect
++ С какого момента: since
++ Дружить: to be friends, третья форма been
+== We have been friends since the first grade.
+& Been и gone
+He has **been** to Paris: съездил и вернулся. He has **gone** to Paris: уехал, его тут нет.
+--- разбор
+* Вставь форму: I (know) Max for six years. We (meet) at a camp.
++ Знаю до сих пор, for: have known
++ Встретились однажды, это рассказ: met
+== I have known Max for six years. We met at a camp.
+* Диалог: «Ты видел этот фильм?» «Да, смотрел в субботу».
++ Вопрос вообще, без времени: Have you seen this film?
++ Ответ называет день: Past Simple
+== Have you seen this film? Yes, I saw it on Saturday.
+--- задачи
+ген en.perf
+1 b Какое время попросит слово? | Present Perfect :: already ; just ; yet ; never | Past Simple :: yesterday ; last night ; in 1999 >> Названо законченное время, значит, Past Simple.
+2 e Найди ошибку. | She has just left. | * I have seen him yesterday. ^^ I saw him yesterday. | We have never been there. | Have you done it yet? >> Yesterday закончилось.
+3 w Переведи: «Ты когда-нибудь был в Лондоне?» | Have you ever been to London >> Ever, третья форма been, с ней to.
+3 w Переведи: «Я знаю её пять лет». | I have known her for five years ; I've known her for five years ; I have known her for 5 years ; I've known her for 5 years >> Know не любит ing. Длина: for.
+--- термины
+= Present Perfect | Настоящее совершённое: результат или опыт к этой минуте.
+= Третья форма | Форма глагола после have и в пассиве: done, seen, played.
