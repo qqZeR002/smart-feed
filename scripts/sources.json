@@ -2024,6 +2024,66 @@
    "handle": "DavidBennettPiano",
    "topic": "music",
    "lang": "en"
+  },
+  {
+   "name": "Epicurious",
+   "handle": "epicurious",
+   "topic": "food",
+   "lang": "en"
+  },
+  {
+   "name": "The Financial Diet",
+   "handle": "thefinancialdiet",
+   "topic": "save",
+   "lang": "en"
+  },
+  {
+   "name": "Kati Morton",
+   "handle": "Katimorton",
+   "topic": "psy",
+   "lang": "en"
+  },
+  {
+   "name": "Cinema Therapy",
+   "handle": "CinemaTherapyShow",
+   "topic": "film",
+   "lang": "en"
+  },
+  {
+   "name": "Better Than Food",
+   "handle": "BetterThanFoodBookReviews",
+   "topic": "books",
+   "lang": "en"
+  },
+  {
+   "name": "StudioBinder",
+   "handle": "StudioBinder",
+   "topic": "film",
+   "lang": "en"
+  },
+  {
+   "name": "Curious Droid",
+   "handle": "CuriousDroid",
+   "topic": "space",
+   "lang": "en"
+  },
+  {
+   "name": "MinuteEarth",
+   "handle": "MinuteEarth",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "PBS Eons",
+   "handle": "eons",
+   "topic": "science",
+   "lang": "en"
+  },
+  {
+   "name": "Donut",
+   "handle": "Donut",
+   "topic": "cars",
+   "lang": "en"
   }
  ],
  "rss": [
