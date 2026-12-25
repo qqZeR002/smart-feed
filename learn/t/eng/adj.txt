@@ -1,0 +1,53 @@
+@ Good, better, the best. Как из одного прилагательного сделать соревнование с пьедесталом.
+need: be
+& Две ступени вверх
+~ eadj
+! Короткие слова: **er** и **the … est**. Длинные: **more** и **the most**.
+# Слово | Правило | Формы
+# tall | просто | taller, the tallest
+# nice | уже есть e | nicer, the nicest
+# hot | одна гласная и одна согласная: удвой | hotter, the hottest
+# happy | y в i | happier, the happiest
+# beautiful | три слога | more beautiful, the most beautiful
+? c big | bigger | biger # Согласная удваивается: bigger. | more big # Слово короткое. >> Одна гласная и одна согласная: удвоение.
+& Бунтари
+**good**, better, the best. **bad**, worse, the worst. **far**, further, the furthest. **little**, less, the least. **much, many**, more, the most.
+» «More better» и «the most best» нельзя: степень уже есть внутри слова.
+& Как сравнивать
+# Мысль | Как сказать
+# больше, чем | bigger **than** mine
+# такой же, как | **as** big **as** mine
+# не такой, как | **not as** big **as** mine
+# гораздо | **much** bigger (не very)
+# менее | **less** interesting than
+# чем… тем | **The** more you read, **the** more you know.
+# всё … и … | colder **and** colder
+? c This film is ___ better than that one. | much | very # Very не ставят перед сравнительной степенью. | more # Better уже сравнительная. >> Гораздо: much, far, a lot.
+& Самый-самый
+! С превосходной степенью нужен **the** и круг сравнения: the tallest **in** the class (место), the best **of** all.
+The best film I **have ever seen**: лучший, что я видел. Здесь удобно Present Perfect.
+& Прилагательное или наречие
+Наречие отвечает на вопрос «как?»: slow, slow**ly**; easy, eas**ily**. Не меняются: fast, hard, early, late. Good даёт **well**.
+» **Hardly** это не «усердно», а «едва»: I hardly know him. Усердно: work **hard**.
+Сравнение наречий: more slowly, но faster, harder, better.
+Прилагательные на **ing** и **ed**: the film is bor**ing** (скучный), I am bor**ed** (мне скучно).
+--- разбор
+* «Эта задача намного труднее, чем та, но не такая трудная, как прошлая».
++ Difficult длинное // more difficult
++ Намного // much more difficult than that one
++ Не такая, как // not as difficult as the last one
+== This task is much more difficult than that one, but not as difficult as the last one.
+* Исправь: «He is the most tallest boy of our class».
++ Tall короткое // the tallest, без most
++ Место // in our class
+== He is the tallest boy in our class.
+--- задачи
+ген en.adj
+1 p Соедини слово и форму. | good :: better | bad :: worse | far :: further | little :: less | many :: more >> Пять особых слов.
+2 b Как образуем степень? | er, est :: cheap ; noisy ; cold | more, most :: careful ; famous ; modern >> Двусложные на y идут с короткими, остальные чаще с more.
+3 e Найди ошибку. | She runs faster than me. | * This is the more expensive shop in town. ^^ This is the most expensive shop in town. | It's getting colder and colder. | He's as strong as a bear. >> Один из всех в городе: the most.
+3 c I am ___ because the lesson is ___. | bored, boring | boring, bored # Так вышло бы, что ты сам скучный. | bored, bored # Урок не испытывает чувств. >> Ed: что чувствую. Ing: что вызывает чувство.
+2 w Напиши одним словом: He drives ___ (good). | well | goodly # Такого слова нет. >> Как? Well.
+--- термины
+= Сравнительная степень | Больше, чем другой: taller, more useful.
+= Превосходная степень | Больше всех: the tallest, the most useful.

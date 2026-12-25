@@ -1,0 +1,61 @@
+@ One mouse, two mice. One house, two houses. Почему не hice? Английский копил исключения тысячу лет.
+need: be
+& Больше одного
+! Обычно добавляем **s**: cat, cats. Остальное зависит от конца слова.
+~ tree t=plur
+Окончание звучит по-разному: [s] после глухих (cats), [z] после звонких (dogs), [ɪz] после шипящих (boxes).
+? c One city, two… | cities | citys # Согласная и y: y меняется на ies. | cityes # Нужно ies целиком. >> City, cities. А boy, boys: перед y гласная.
+& Слова-бунтари
+# Один | Много
+# man, woman | men, women
+# child | children
+# tooth, foot, goose | teeth, feet, geese
+# mouse | mice
+# person | people
+# sheep, fish, deer | sheep, fish, deer
+» Только во множественном: trousers, jeans, scissors, glasses (очки). Одна пара: a pair of jeans. А **news** выглядит как множественное, но единственное: The news **is** good.
+& Считаем и не считаем
+[[Неисчисляемые|Неисчисляемое]] нельзя посчитать поштучно: water, money, bread, advice, homework, information.
+# | Считаем | Не считаем
+# сколько? | how many | how much
+# много | many, a lot of | much, a lot of
+# мало, не хватает | few | little
+# немного, но есть | a few | a little
+! В вопросе и отрицании **any**, в утверждении **some**: I have **some** milk. Have you got **any** milk?
+» Money, advice и information в английском единственного числа: The money **is** here. Одна штука: a piece of advice.
+? c I have ___ friends here, so I'm not lonely. | a few | few # Few значит «мало, почти нет». | a little # Друзей считают. >> Немного, но есть: a few.
+& Местоимения
+# Кто? | Кого? кому? | Чей + предмет | Чей без предмета
+# I | me | my | mine
+# you | you | your | yours
+# he | him | his | his
+# she | her | her | hers
+# it | it | its | (нет)
+# we | us | our | ours
+# they | them | their | theirs
+! После глагола и предлога бери второй столбик: Call **me**. With **him**.
+» **Its** это «его, её» (о предмете), а **it's** это it is.
+& Кому принадлежит
+! **'s** у одного: my sister**'s** room. Во множественном на s только апостроф: my parents**'** car. У особых снова 's: children**'s** toys.
+О предметах чаще **of**: the end **of** the film.
+Себя: myself, yourself, himself, themselves. I did it **myself**: сделал сам.
+--- разбор
+* Поставь во множественное число: «This child has a big foot».
++ This меняется // these
++ Child, foot: особые формы // children, feet
++ Has и артикль a // have, артикль исчезает
+== These children have big feet.
+* Как сказать «Дай ей мою книгу, а его книга моя»?
++ Кому? После глагола // her
++ Мою + предмет // my book
++ Его + предмет, моя без предмета // his book is mine
+== Give her my book, and his book is mine.
+--- задачи
+ген en.plural
+1 b Какое окончание? | s :: boy ; photo ; roof | es :: fox ; dish ; tomato | ies :: lady ; country >> Шипящая и x просят es, согласная с y даёт ies.
+2 b Считаем или нет? | Many :: apples ; hours ; people | Much :: time ; snow ; homework >> Часы считаем, время нет.
+2 e Найди ошибку. | The news is bad. | * The money are on the table. ^^ The money is on the table. | These jeans are new. | Sheep eat grass. >> Money всегда единственное.
+3 w Напиши по-английски: машина моих родителей (родители во множественном числе). | my parents' car | my parent's car # Так скажут об одном родителе. >> Множественное на s: только апостроф.
+3 c ___ tail is long: ___ a monkey. | Its, it's | It's, its # Наоборот. | Its, its # Второе: it is. >> Its: чей хвост. It's: это есть.
+--- термины
+= Неисчисляемые | То, что не считают поштучно: вода, время, совет. Всегда единственное число.

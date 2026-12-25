@@ -1,0 +1,51 @@
+@ Из слова act можно сделать actor, action, active, activity, react, inactive. Выучил один корень, получил семь слов.
+need: adj
+& Конструктор слов
+~ ewordf
+! Суффикс обычно меняет **часть речи**, приставка меняет **смысл**.
+& Делаем существительные
+# Суффикс | Смысл | Примеры
+# er, or | кто делает | teacher, actor
+# ist | специалист | scientist, artist
+# ion, tion, sion | действие, итог | invention, decision
+# ment | итог | movement, agreement
+# ness | качество | kindness, darkness
+# ity | качество | ability, activity
+# ship, hood | отношения, пора | friendship, childhood
+? c He couldn't hide his ___ (sad). | sadness | sadly # Это наречие, а после his нужно существительное. | sad # Нужен предмет: «его что?» >> Его грусть: sadness.
+& Делаем прилагательные и наречия
+**ful** (есть): careful. **less** (нет): careless. **ous**: dangerous. **able**: readable. **al**: national. **y**: windy. **ive**: active. **ic**: heroic.
+Наречия: **ly**. Но friend**ly**, lonely, lovely это прилагательные!
+Глаголы: **ize** (modernize), **en** (widen), **ify** (simplify).
+& Приставки «нет»
+# Приставка | Когда | Примеры
+# un | чаще всего | unhappy, unusual
+# in | латинские слова | incorrect, invisible
+# im | перед m, p | impossible, impatient
+# il | перед l | illegal, illogical
+# ir | перед r | irregular
+# dis | глаголы и часть прилагательных | dislike, dishonest
+Другие: **re** снова (rewrite), **mis** неверно (misunderstand), **over** слишком (oversleep), **under** недостаточно.
+? c ___possible | im | in # Перед p пишем im. | un # С possible работает im. >> Губные p, b, m любят im.
+& Экзаменационная хитрость
+Сначала определи, **какая часть речи** нужна: после a, the, my, прилагательного идёт существительное; перед существительным прилагательное; рядом с глаголом наречие. Потом проверь **смысл**: не нужна ли приставка «нет» и множественное число.
+» «The ___ (science) work here»: не scientist, а scientist**s**, ведь work без s.
+--- разбор
+* «It was an ___ (forget) holiday».
++ Перед существительным: прилагательное // forget + able, t удваивается
++ Артикль an: слово с гласной // un
+== unforgettable
+* «The ___ (develop) of new drugs takes years».
++ После the и перед of: существительное // develop + ment
++ Takes: единственное число // без s
+== development
+--- задачи
+ген en.wordf
+1 b Какая часть речи? | Существительное :: childhood ; freedom ; painter | Прилагательное :: hopeful ; friendly ; rainy | Наречие :: slowly ; well >> Friendly на ly, но прилагательное.
+2 b Какая приставка «нет»? | un :: fair ; known | im :: polite ; mature | ir :: responsible | dis :: agree ; appear >> По первой букве и привычке языка.
+2 p Соедини глагол и существительное. | arrive :: arrival | choose :: choice | grow :: growth | die :: death | know :: knowledge >> Эти нужно запомнить.
+3 e Найди ошибку. | She is a careful driver. | * He drives careful. ^^ He drives carefully. | The invention changed life. | It's illegal. >> Drives (как?): наречие.
+3 w Образуй слово: His ___ (appear) surprised everyone: he had cut his hair. | appearance | appearing # Нужно «внешность»: ance. >> Appear, appearance.
+--- термины
+= Суффикс (англ.) | Конец слова, который меняет часть речи: slow, slowly.
+= Приставка (англ.) | Начало слова, которое меняет смысл: happy, unhappy.

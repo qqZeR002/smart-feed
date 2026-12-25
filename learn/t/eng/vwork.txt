@@ -1,0 +1,45 @@
+@ «Tell me about yourself». С этой фразы начинается почти каждое собеседование. Будем готовы.
+need: vtech, ger
+& Слова работы, денег и характера
+~ ecard t=9,10,11
+» **Borrow** и **lend**: borrow значит взять (borrow **from**), lend дать (lend **to**). «Одолжи мне»: **Lend** me. «Можно одолжить у тебя?» Can I **borrow**…?
+? c Can you ___ me ten roubles? | lend | borrow # Borrow значит взять, а здесь просят дать. | owe # Owe значит быть должным. >> Дать мне: lend.
+& Работа
+**job** это место и должность (считаем), **work** это труд вообще (не считаем). I have a new **job**. I have a lot of **work**.
+What do you do? это «кем вы работаете». Ответ: I'm **a** nurse, с артиклем.
+Work **for** a company, **as** a designer, **in** marketing, be **in charge of** a team.
+? c She works ___ a teacher (она учитель). | as | like # Like значит «похоже на», но не является. | for # For перед работодателем. >> As: в качестве.
+& Письмо о работе
+# Шаг | Фраза
+# обращение | Dear Sir or Madam, или Dear Ms Brown,
+# зачем | I am writing to apply for the position of…
+# опыт | I have worked as… for two years.
+# качества | I am reliable and hard-working.
+# конец | I look forward to hearing from you.
+# подпись | Yours faithfully, (имени не знаем) или Yours sincerely, (знаем)
+! В официальном письме без сокращений: I **am**, а не I'm.
+& Деньги
+**earn** зарабатывать, **win** выиграть. **Spend** money **on** something, spend time **doing**. It **costs**; I **paid for** it. **Price** цена, **cost** затраты.
+It's a **bargain**: удачная покупка. It costs **an arm and a leg**: очень дорого.
+& Интервью без страха
+Метод: ситуация, задача, действие, итог. «My team was late. I made a plan. We finished in time».
+На вопрос о слабости: назови настоящую и скажи, что с ней делаешь: I used to be shy, so I joined a drama club.
+--- разбор
+* Переведи: «Я трачу на проезд десять рублей в неделю и коплю на велосипед».
++ Тратить на // spend … on transport
++ Копить на // save for, сейчас: am saving
+== I spend ten roubles a week on transport, and I am saving for a bike.
+* Напиши первую фразу письма: ты хочешь летом работать вожатым в лагере.
++ Цель письма // I am writing to apply for
++ Должность // the position of a summer camp leader
+== I am writing to apply for the position of a summer camp leader.
+--- задачи
+ген en.vwork
+1 b Job или work? | job :: I've got a new … ; a part-time … | work :: I have a lot of … ; hard … >> Есть артикль a: job.
+2 p Соедини противоположности. | borrow :: lend | earn :: spend | hire :: fire | employer :: employee | generous :: mean >> Mean здесь «жадный».
+2 e Найди ошибку. | I paid for the tickets. | * She is doctor. ^^ She is a doctor. | He works as a cook. | I can't afford it. >> Профессия с артиклем a.
+3 c Письмо начинается «Dear Sir or Madam». Чем закончить? | Yours faithfully | Yours sincerely # Так заканчивают, если знают имя. | Lots of love # Так пишут родным. >> Имени не знаем: faithfully.
+3 w Одно слово: I spend a lot of money ___ books. | on | for # Spend всегда с on. >> Spend on.
+--- термины
+= Yours faithfully | С уважением: конец письма, если имени адресата не знаешь.
+= CV | Краткий рассказ о себе для работодателя: образование, опыт, навыки.

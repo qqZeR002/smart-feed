@@ -1,0 +1,46 @@
+@ I stopped smoking и I stopped to smoke. Первый бросил курить. Второй как раз закуривает.
+need: pres
+& Два облика глагола
+[[Герундий]] это глагол с ing в роли предмета: **Swimming** is fun. [[Инфинитив]] это to и глагол: I want **to swim**.
+~ tree t=ger
+& После каких глаголов ing
+! enjoy, finish, avoid, mind, suggest, keep, practise, imagine, miss, give up, can't help.
+I **enjoy cooking**. Do you **mind opening** the window?
+! После **любого предлога**: interested **in** learning, good **at** drawing, thanks **for** coming, **before** leaving, **without** saying.
+» Look forward **to**, be used **to**: здесь to предлог, поэтому ing: I look forward to **seeing** you.
+? c Thank you for ___ me. | helping | to help # После предлога for нужен ing. | help # После предлога нужен ing. >> Предлог и ing.
+& После каких глаголов to
+! want, hope, decide, plan, promise, agree, refuse, learn, manage, offer, seem, would like.
+После прилагательных: easy **to do**, happy **to see** you. Цель: I came **to help**. Порядок: the first **to arrive**.
+& Голый глагол
+После can, must, should, had better, would rather; **let** и **make**: Let me **go**. She made him **apologize**.
+» В пассиве to возвращается: He was made **to apologize**.
+? c My parents let me ___ late. | stay | to stay # После let нет to. | staying # После let голый глагол. >> Let и глагол без to.
+& Оба, но смысл разный
+# Глагол | + ing | + to
+# stop | перестать делать | остановиться, чтобы сделать
+# remember | помнить, как делал | не забыть сделать
+# forget | забыть, что делал | забыть сделать
+# try | попробовать способ | постараться
+# go on | продолжать то же | перейти к следующему
+**Like, love, hate, begin, start** годятся с обоими почти без разницы.
+? c Он остановился попить. | He stopped to drink. | He stopped drinking. # Это значит «бросил пить». >> Цель: to.
+--- разбор
+* Раскрой скобки: «I decided (stop) (eat) sweets».
++ Decide просит to // to stop
++ Бросить есть // eating
+== I decided to stop eating sweets.
+* Раскрой скобки: «He left without (say) goodbye because he wanted (catch) the bus».
++ Without предлог // saying
++ Want // to catch
+== He left without saying goodbye because he wanted to catch the bus.
+--- задачи
+ген en.ger
+1 b Что дальше? | ing :: enjoy ; finish ; good at | to :: want ; promise ; decide | голый глагол :: can ; let me ; must >> Три списка.
+2 e Найди ошибку. | I'd like to help. | * I look forward to meet you. ^^ I look forward to meeting you. | Let him speak. | She avoids driving. >> To здесь предлог.
+3 p Соедини фразу и смысл. | I forgot to call. :: не позвонил | I'll never forget calling her. :: помню тот звонок | I stopped to call. :: остановился ради звонка | I stopped calling. :: больше не звоню >> To: то, что впереди. Ing: само действие.
+3 w Раскрой скобки: It's no use (cry). Одно слово. | crying | to cry # После it's no use нужен ing. >> No use, worth, can't help: ing.
+2 c It took me an hour ___ it. | to find | finding # После «это заняло у меня час» нужен to. | find # Нужен to. >> It takes someone time to do.
+--- термины
+= Герундий | Форма с ing в роли существительного: I like reading.
+= Инфинитив | Начальная форма глагола, чаще с to: to read.
