@@ -8,6 +8,12 @@ const POSE={
  cat:[[-.1,.55,2.2],[.05,.72,-1.2],"night",[.1,.12,-.3]],
  eagle:[[-.55,2.05,2.6],[.26,.05,-.9],"day",[.06,-.04,-.25],[.5,.5]],
  mouse:[[.30,.72,-.52],[.42,.68,-1.3],"day",[.03,.02,-.16]],
+ horse:[[.55,1.5,2.0],[.42,.72,.72],"day",[-.12,-.05,-.2]],
+ shark:[[.1,.7,2.3],[.1,.62,-.6],"day",[-.12,0,-.35]],
+ doub:[[-.05,1.25,2.2],[.1,.95,-1.3],"day",[.1,0,-.2]],
+ kera:[[-.05,1.38,2.0],[.12,1.45,-1.8],"eve",[.12,.03,-.2]],
+ snow:[[0,1.3,2.4],[.05,1.1,-1.5],"day",[.1,0,-.2]],
+ "cat+dog":[[.05,.58,2.3],[.0,.6,-1.2],"night",[-.1,.08,-.3]],
  octo:[[-.1,1.0,2.4],[.12,.72,-.4],"day",[.16,0,-.25]],
  baby:[[0,1.25,.35],[0,2.05,-.25],"day",[.05,.05,.02]],
  deut:[[.62,1.34,1.75],[.40,.8,.72],"day",[-.12,-.04,-.12]],
@@ -23,7 +29,7 @@ const POSE={
  rp:[[0,1.3,2.5],[0,.95,-1.2],"day",[.1,0,-.2]],
  hemi:[[0,1.25,2.5],[.05,.85,-1.0],"day",[.08,0,-.2]],
  migr:[[0,1.25,2.45],[0,.95,-1.2],"day",[.06,0,-.2]]};
-const ORDER="dog bee macu cat deut eagle myop mouse migr octo asti baby cata trit glau prot hemi mono rp diab".split(" ");
+const ORDER="dog bee macu cat myop cat+dog eagle kera mouse deut snow octo doub baby cata horse migr glau trit asti shark prot hemi mono rp diab".split(" ");
 
 function room(){
   const T=K.T,w=new T.Scene(),R0=rnd(7),mats=[],texs=[];
@@ -117,9 +123,9 @@ function room(){
 function stage(outer){
   const T=K.T,rm=room(),kt=S.kit(T,4),c=new T.PerspectiveCamera(58,1,.012,30);c.at=[0,1,0];const a=new T.Vector3(),b=new T.Vector3();let v=null,ps=null,tp=0,lit="",W=0,H=0;
   const st={room:rm,kit:kt,c,get v(){return v},
-    set(x,p){v=x;ps=POSE[x.id];tp=0;kt.use(x,p??(x.sl?x.sl[0]:1));const g=ps[4]||[.5,.56];kt.u.gz.value.set(...g);if(ps[2]!==lit){lit=ps[2];rm.light(lit)}},
+    set(x,p){v=x;ps=POSE[x.id];tp=0;kt.use(x,p);const g=ps[4]||[.5,.56];kt.u.gz.value.set(...g);if(ps[2]!==lit){lit=ps[2];rm.light(lit)}},
     size(w,h,css){W=w;H=h;kt.size(w,h,css);c.fov=w/h>1?50:62;c.aspect=w/h;c.updateProjectionMatrix()},
-    tick(dt,t){tp+=dt;const k=calm?.5:sm(min(1,tp/7)),d=ps[3];b.set(...ps[1]);a.set(ps[0][0]+d[0]*k,ps[0][1]+d[1]*k,ps[0][2]+d[2]*k);const e=calm?0:1;a.x+=sin(t*.6)*.008*e;a.y+=sin(t*.9)*.006*e;if(v.id==="bee"){a.x+=sin(t*2.1)*.014*e;a.y+=sin(t*2.9)*.012*e}c.position.copy(a);c.lookAt(b);rm.tick(t,v.id);kt.u.tm.value=v.k===17?(tp+4)%20:t},
+    tick(dt,t){tp+=dt;const k=calm?.5:sm(min(1,tp/7)),d=ps[3];b.set(...ps[1]);a.set(ps[0][0]+d[0]*k,ps[0][1]+d[1]*k,ps[0][2]+d[2]*k);const e=calm?0:1;a.x+=sin(t*.6)*.008*e;a.y+=sin(t*.9)*.006*e;if(v.id==="bee"){a.x+=sin(t*2.1)*.014*e;a.y+=sin(t*2.9)*.012*e}c.position.copy(a);c.lookAt(b);rm.tick(t,v.id);kt.u.tm.value=S.has(v,17)?(tp+4)%20:t},
     draw(R,env){const to=R.getRenderTarget(),au=R.shadowMap.enabled;R.shadowMap.enabled=true;rm.w.environment=env;R.setRenderTarget(kt.src);R.setClearAlpha(1);R.clear();R.render(rm.w,c);kt.blur(R);R.shadowMap.enabled=au;R.setRenderTarget(to)},
     free(){rm.free();kt.free()}};
   st.set(S.by("dog"));return st}
@@ -132,7 +138,7 @@ sight(say){const T=K.T,s=new T.Scene(),st=stage(),{kit:kt,c}=st,q=new T.Mesh(new
   q.onBeforeRender=R=>{st.draw(R,s.environment)};
   const tell=()=>{const x=cur().t;if(x!==told){told=x;say(x)}},show=k=>{i=(k+ORDER.length)%ORDER.length;st.set(cur());t0=0;told="";tell()};
   return{s,c,fly:1,up_:0,env:.4,
-    labels:[{v:o=>o.set(0,.66,.5).unproject(c),t:"",mid:1,left:0,live:()=>{const v=cur();return v.g==="a"||v.id==="baby"?`Глазами<b class="big">${v.of}</b>`:`Зрение человека<b class="big">${v.n}</b>`},on:()=>sp<.75&&bl<.5?1:0}],
+    labels:[{v:o=>o.set(0,.66,.5).unproject(c),t:"",mid:1,left:0,live:()=>{const v=cur();return v.mix?`${v.real?"Смесь":"Выдуманная смесь"}<b class="big">${v.n}</b>`:v.g==="a"||v.id==="baby"?`Глазами<b class="big">${v.of}</b>`:`Зрение человека<b class="big">${v.n}</b>`},on:()=>sp<.75&&bl<.5?1:0}],
     size(w,h){st.size(w,h,D3.canvas()?.clientWidth||w)},
     reset(){own=0;held=0;next=-1;bl=0;sp=1;show(i);if(calm){sp=.5;t0=9}S.now=()=>cur().id;S.goto=id=>{show(max(0,ORDER.indexOf(id)));own=2;held=1;sp=0;bl=0}},
     tick(dt,t){t0+=dt;

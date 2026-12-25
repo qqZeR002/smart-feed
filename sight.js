@@ -47,6 +47,19 @@ const V=[
  ok:"Пигмент один, с пиком 475 нм. Большинство опытов говорит, что цветов осьминог не различает. Полоски он перестаёт видеть при ширине от 4,4 до 9,7 угловой минуты. Чувствительность к поляризации измерена.",
  no:"Есть гипотеза, что цвет он узнаёт по фокусировке глаза, но её проверяли на модели, а не на живых осьминогах. Поляризацию камера не снимает. Резкость взята у двух австралийских видов.",
  src:[["Обзор: глаз обыкновенного осьминога, 2020",C+"PMC6971404/"],["Манц и Гвитер, 1988: резкость","https://cob.silverchair.com/jeb/article/134/1/119/5312/Visual-Acuity-in-Octopus-Pallidus-and-Octopus"],["Темпл и соавторы, 2021: поляризация","https://doi.org/10.1242/jeb.240812"],["Стаббс и Стаббс, 2016: гипотеза о цвете",C+"PMC4961147/"]]},
+{id:"horse",g:"a",n:"Лошадь",of:"лошади",k:1,m:BD,s:sharp(23),
+ cam:"Наведи на что-то красное или оранжевое: для лошади это жёлто-бурые оттенки",
+ t:"Красные яблоки для лошади жёлто-бурые, зато видит она довольно чётко",
+ more:"У лошади два типа колбочек, как у собаки, поэтому красный и зелёный для неё похожи. А вот мелкие детали она различает лучше собаки и кошки.",
+ ok:"Пики колбочек измерены: 428 и 539 нм. Трёх лошадей научили нажимать носом на панель с полосками, лучший результат 23,3 полоски на градус.",
+ no:"Цвет пересчитан как у человека без зелёных колбочек, это близкий случай. Резкость взята по самой зоркой лошади, у других она ниже. Очень широкое поле зрения на экран не помещается.",
+ src:[["Кэрролл и соавторы, 2001: цветное зрение лошади",P+"12678603/"],["Тимни и Кейл, 1992: резкость у лошади",P+"1288005/"]]},
+{id:"shark",g:"a",n:"Акула",of:"акулы",k:18,s:sharp(4),
+ t:"Похоже, акула не различает цвета и смотрит в основном на контраст",
+ more:"У большинства животных с цветным зрением колбочек хотя бы два типа. У проверенных акул он один, как у китов и тюленей, поэтому сравнивать цвета им, видимо, нечем.",
+ ok:"Клетки сетчатки измерили у 17 видов акул, и у каждого нашёлся один тип колбочек с пиком от 532 до 561 нм. По плотности клеток резкость у нескольких видов акул и скатов вышла от 2,6 до 4,3 полоски на градус.",
+ no:"Это вывод по устройству глаза: сами авторы осторожно пишут «возможно, не различают цвета». Резкость взята 4 полоски на градус, в воде она ещё зависит от мути.",
+ src:[["Харт и соавторы, 2011: колбочки 17 видов акул",P+"21212930/"],["Литерленд и Коллин, 2008: резкость акул и скатов",P+"18606042/"]]},
 {id:"baby",g:"p",n:"Младенец",of:"младенца",k:7,s:sharp(1),
  t:"В первые дни видны крупные контрастные пятна, а из цветов лучше всего красный",
  more:"Новорождённый различает примерно одну полоску на градус, взрослый в десятки раз больше. Слабый контраст для него пропадает. За первые полгода зрение сильно улучшается.",
@@ -78,7 +91,7 @@ const V=[
  ok:"Резкость при полной форме 20/200 или хуже, здесь взято 20/200. Яркость цветов посчитана по палочкам, их пик 507 нм. Светобоязнь входит в главные признаки.",
  no:"Сила засветки подобрана на глаз. Ещё у таких людей подрагивают глаза, этого здесь не видно.",
  src:[["GeneReviews: ахроматопсия","https://www.ncbi.nlm.nih.gov/books/NBK1418/"],["MedlinePlus: ахроматопсия","https://medlineplus.gov/genetics/condition/achromatopsia"]]},
-{id:"myop",g:"p",n:"Близорукость",of:"близорукого без очков",k:9,eve:1,sl:[.3,v=>`−${ru(.5+v*7.5)} дптр`],
+{id:"myop",g:"p",n:"Близорукость",of:"близорукого без очков",k:9,eve:1,sl:[1/3,v=>`−${ru(.5+v*7.5)} дптр`],pre:[1,3,6].map(d=>["−"+d,(d-.5)/7.5]),
  cam:"Наведи на огни вдали: каждый превратится в светлый круг",
  t:"Без очков каждая лампочка вдали превращается в светлый круг",
  more:"При близорукости глаз собирает лучи чуть раньше сетчатки, и точка вдали становится кружком. Вблизи такой человек видит хорошо, поэтому и подносит телефон к лицу.",
@@ -92,6 +105,27 @@ const V=[
  ok:"Размытие посчитано по той же оптике, что и при близорукости, только вдоль одной оси.",
  no:"Наклон оси у каждого свой, здесь взят один. Показан простой случай, когда второе направление остаётся чётким.",
  src:[["Обзор: зрачок и размытие на сетчатке",C+"PMC8083074/"]]},
+{id:"doub",g:"p",n:"Двоение",of:"человека с двоением",k:19,sl:[.35,v=>`Сдвиг ${ru(1+v*9)}°`],
+ cam:"Наведи на лицо или надпись: второй такой же рядом",
+ t:"Глаза смотрят чуть в разные стороны, и мир раздваивается",
+ more:"Мозг складывает картинки двух глаз в одну. Если глаза направлены по-разному, сложить не выходит, и человек видит две. Стоит закрыть любой глаз, и двоение пропадает. Если оно появилось внезапно, к врачу нужно сразу.",
+ ok:"Двоение, которое проходит при закрытом глазе, говорит о том, что глаза смотрят не в одну точку. При слабости отводящего нерва картинки расходятся вбок, а вдали сильнее.",
+ no:"Сдвиг выбирается ползунком, у людей он разный и меняется с направлением взгляда. Прозрачность двух картинок условная.",
+ src:[["EyeWiki: как разбираются с двоением","https://eyewiki.aao.org/Basic_Approach_to_Diplopia"],["EyeWiki: слабость отводящего нерва","https://eyewiki.aao.org/Abducens_Nerve_Palsy"]]},
+{id:"kera",g:"p",n:"Кератоконус",of:"человека с кератоконусом",k:20,eve:1,sl:[.45,pct(["Начало","Заметный","Сильный","Очень сильный"])],
+ cam:"Наведи на лампу или текст: под каждой линией появится тень-двойник",
+ t:"От каждого огня тянется хвост, а у букв появляются тени-двойники",
+ more:"Роговица истончается и выпячивается конусом. Свет собирается не в точку, а в каплю с хвостом, поэтому у букв и огней появляются призрачные копии. Такое двоение остаётся, даже если смотреть одним глазом.",
+ ok:"При кератоконусе сильно вырастает искажение, которое в оптике называют комой. У трёх пациентов с двоением в одном глазу направление двоения совпало с направлением комы.",
+ no:"Длина и форма хвоста подобраны на глаз, у каждого человека рисунок свой.",
+ src:[["Метлапалли и соавторы, 2019: искажения при кератоконусе",C+"PMC6559754/"],["Меламуд и соавторы, 2006: кома и двоение",P+"16631071/"]]},
+{id:"snow",g:"p",n:"Зрительный снег",of:"человека со зрительным снегом",k:21,sl:[.45,pct(["Слабый","Заметный","Сильный","Очень сильный"])],
+ cam:"Наведи на ровную стену или небо: там рябь заметнее всего",
+ t:"Поверх всего мелкая рябь, как на старом телевизоре, и она не проходит",
+ more:"Синдром зрительного снега: мелкие мерцающие точки видны всё время, по всему полю зрения. Глаза обычно здоровы, причину ищут в том, как мозг обрабатывает сигнал.",
+ ok:"31 человек с этим синдромом подгонял рябь на экране, пока она не совпадала с их собственной. В среднем точки вышли меньше 2 угловых минут, редкие, быстрые и бледные. В опросе 1100 человек чаще всего описывали чёрно-белую рябь.",
+ no:"Рябь здесь обновляется медленнее, чем в жизни, а на середине ползунка она заметнее средней, иначе на телефоне её не разглядеть.",
+ src:[["Монтойя и соавторы, 2024: как выглядит зрительный снег",P+"38837169/"],["Пуледда и соавторы, 2020: 1100 случаев",C+"PMC7136068/"]]},
 {id:"cata",g:"p",n:"Катаракта",of:"человека с катарактой",k:11,sl:[.6,pct(["Начало","Заметная","Сильная","Очень сильная"])],
  cam:"Наведи на окно или лампу: свет расплывётся, а цвета пожелтеют",
  t:"Будто смотришь через мутное желтоватое стекло, а свет окна расплывается",
@@ -137,11 +171,18 @@ const V=[
  no:"Здесь дуга вырастает за 20 секунд, в жизни в десятки раз медленнее. Мерцание нарочно слабое и редкое, чтобы никому не стало плохо. Цвета и число зубцов условные.",
  src:[["Обзор: зрительная аура мигрени",C+"PMC6668047/"],["EyeWiki: мигрень и зрение","https://eyewiki.aao.org/Ophthalmologic_Manifestations_of_Migraines"]]}
 ];
-const by=id=>V.find(v=>v.id===id);
+const RANK={9:0,10:0,20:0,11:1,4:2,3:3,1:4,2:4,5:4,6:4,18:4,8:4,7:5,13:6,14:6,12:7,15:8,16:8,21:9,19:9.5,17:10},MX={},two=v=>v.m===BD;
+const by=id=>V.find(v=>v.id===id)||(id&&id.includes("+")?mix(...id.split("+")):undefined);
+function mix(a,b){const A=V.find(v=>v.id===a),B=V.find(v=>v.id===b);if(!A||!B||A===B)return A||B;const id=a+"+"+b;if(MX[id])return MX[id];
+  const L=[A,B].sort((x,y)=>RANK[x.k]-RANK[y.k]||V.indexOf(x)-V.indexOf(y)),pets=(A.g==="a")+(B.g==="a"),hue=v=>v.m||v.k===8,dog=L.some(v=>v.id==="dog")&&L.some(v=>v.id==="myop"),odd=A.id==="baby"||B.id==="baby"||(hue(A)&&hue(B));
+  const real=dog||(!pets&&!odd),note=dog?"Так бывает: близорукие собаки есть, например среди ротвейлеров и пуделей":real?"Так может быть: оба нарушения иногда совпадают у одного человека":pets===2?"Выдумка: такого зверя нет":pets?"Выдумка: глаза зверя и зрение человека вместе":"Выдумка: вместе так не бывает";
+  const same=two(A)&&two(B)?" Цвета почти те же: у обоих работают два типа колбочек.":L[1].k===17?" Зигзаг остался чётким: его рисует мозг, а не глаз.":"";
+  return MX[id]={id,mix:L,real,g:"m",n:`${A.n} + ${B.n}`,gaze:A.gaze||B.gaze,t:note+"."+same,src:[...new Map([...L.flatMap(v=>v.src),...(dog?[["Кубай и соавторы, 2008: близорукость у 1440 собак",P+"18593249/"]]:[])].map(x=>[x[1],x])).values()]}}
+const has=(v,k)=>v.k===k||!!v.mix?.some(x=>x.k===k);
 
 const HEAD=`precision highp float;varying vec2 U;`,VS="varying vec2 U;void main(){U=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const VSF=`varying vec2 U;varying float av;uniform sampler2D c3;void main(){U=uv;float a=0.;for(int i=0;i<5;i++)for(int j=0;j<5;j++)a+=dot(texture2D(c3,vec2(float(i)*.2+.1,float(j)*.2+.1)).rgb,vec3(.2126,.7152,.0722));av=a/25.;gl_Position=vec4(position.xy,0.,1.);}`;
-const SEE=`uniform sampler2D t,c1,c2,c3;uniform vec2 r,gz;uniform float q,deg,k,s,sg,tm,split,lid,calm,film;uniform mat3 m,m2;uniform vec3 nr;varying float av;
+const SEE=`uniform sampler2D t,t0,c1,c2,c3;uniform vec2 r,gz;uniform float q,deg,k,s,sg,tm,split,lid,calm,film;uniform mat3 m,m2;uniform vec3 nr;varying float av;
 const float GA=2.399963;
 float h1(vec2 v){vec3 p=fract(vec3(v.xyx)*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float ns(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -165,6 +206,11 @@ vec3 see(vec2 u){vec2 px=(u-gz)*r/q,d=px/deg;float e=length(d);vec3 c;
  if(k<9.5){float R=(.5+s*7.5)*.1146*52.;return spot(u,vec2(1.,0.),R,R);}
  if(k<10.5){float R=(.5+s*4.5)*.1146*52.;return spot(u,vec2(.829,.559),R,max(.35,R*.06));}
  if(k<11.5){c=soft(u,.8+s*4.6).rgb;vec3 w2=texture2D(c2,u).rgb,w3=texture2D(c3,u).rgb;c=mix(c,w3,.12+.42*s);c+=max(w2-.55,0.)*s*.8+max(w3-.4,0.)*s*.6;c=mix(vec3(lum(c)),c,1.-.35*s);return c*mix(vec3(1.),vec3(1.,.84,.5),s);}
+ if(k>17.5){
+  if(k<18.5)return vec3(dot(soft(u,sg).rgb,vec3(.2,.75,.05)));
+  if(k<19.5){vec2 o=vec2((1.+s*9.)*.5*deg*q/r.x,0.);return (texture2D(t,clamp(u+o,.001,.999)).rgb+texture2D(t,clamp(u-o,.001,.999)).rgb)*.5;}
+  if(k<20.5){float L=(5.+s*34.)*q;vec3 a=vec3(0.);float w=0.;for(int i=0;i<48;i++){float f=(float(i)+.5)/48.,y=f*f,x=(h1(vec2(float(i),3.))-.5)*1.1*y,g=1.-.72*f;vec3 c5=pickc(u+vec2(x,y)*L/r,1.+y*L*.1).rgb;g*=1.+smoothstep(.7,1.4,lum(c5))*1.5;a+=c5*g;w+=g;}vec3 gh=pickc(u+vec2(.06,.62)*L/r,2.).rgb;return mix(a/w,gh,.24);}
+  vec2 g=floor(u*r/(1.5*q));float ti=calm>.5?0.:floor(tm*12.),n=h1(g+vec2(ti*17.3,ti*9.1)),on=step(1.-(.05+.16*s),n),sg2=step(.5,h1(g*1.7+ti*3.1+5.))*2.-1.;c=texture2D(t,u).rgb;return max(c+sg2*on*(.05+.16*s)*(.03+.97*min(lum(c)*1.4,1.)),0.);}
  vec3 w2=texture2D(c2,u).rgb,w3=texture2D(c3,u).rgb;
  if(k<12.5){float n=fb(d*vec2(.13,.17)+vec2(4.2,1.7)),b=smoothstep(4.,17.,e)*.62+smoothstep(0.,6.,d.y)*.12;float x=smoothstep(0.,.17,n+b-mix(1.16,.52,s));vec3 f=mix(w2,w3,.6);f=mix(vec3(lum(f)),f,.75);return mix(texture2D(t,u).rgb,f,x);}
  if(k<13.5){float R=3.5+10.*s,f=exp(-e*e/(R*R*1.6));vec2 w=vec2(ns(d*.32+3.)-.5,ns(d*.32+19.)-.5)*f*(1.5+3.*s)*deg*q/r*2.;c=texture2D(t,u+w).rgb;float x=smoothstep(R,R*.35,e+(ns(d*.5)-.5)*R*.35);vec3 g=mix(vec3(lum(w3)),w3,.75);return mix(mix(c,texture2D(c1,u+w).rgb,smoothstep(R*1.3,R*.8,e)),g,x*(.7+.28*s));}
@@ -177,14 +223,19 @@ vec3 see(vec2 u){vec2 px=(u-gz)*r/q,d=px/deg;float e=length(d);vec3 c;
  c=mix(texture2D(t,u).rgb,mix(w2,w3,.5),hole*.95);
  for(int i=0;i<3;i++){float y=abs(z+float(i)*wd*.8),l=smoothstep(wd*.3,wd*.14,y)*win*fa,sh=calm>.5?.5:.5+.5*sin(tm*8.+floor(x)*2.1+float(i)*1.7);vec3 cc=mix(vec3(.03),vec3(1.05),sh);cc=mix(cc,.5+.5*cos(6.2831*(fract(x*.23+float(i)*.21)+vec3(0.,.33,.67))),.38);c=mix(c,cc,l*(.8-.2*float(i)));}
  return c;}
-void main(){vec2 u=U;float sx=U.x-split;vec3 c=sx<0.?texture2D(t,u).rgb:see(u);
+#ifdef RAW
+void main(){gl_FragColor=vec4(min(see(U),vec3(16.)),texture2D(t,U).a);}
+#else
+void main(){vec2 u=U;float sx=U.x-split;vec3 c=sx<0.?texture2D(t0,u).rgb:see(u);
  if(split>.002&&split<.998){float w=abs(sx)*r.x/q;c=mix(c,vec3(1.3),smoothstep(1.4,.5,w));c*=1.-.25*smoothstep(12.,0.,w)*step(1.4,w);}
  if(film>.5){vec2 v=U-.5;c*=1.-dot(v,v)*.5;}
  if(lid>.001){float x=U.x*2.-1.,H=(1.-lid)*1.15,y=U.y*2.-1.,E=H*(1.-x*x*.3*lid)-abs(y+.05*lid);c=mix(vec3(.012,.006,.006),c,smoothstep(-.02,.1*lid+.01,E));}
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/200.;}`;
+ gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/200.;}
+#endif
+`;
 const LOAD=`uniform sampler2D t;uniform vec4 f;void main(){vec2 u=(U-.5)*f.xy+.5;if(f.z>.5)u.x=1.-u.x;vec3 c=texture2D(t,u).rgb;c=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*(1.+1.6*smoothstep(.86,1.,l)),0.);}`;
 const BLUR=`uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,U)*.227;c+=(texture2D(t,U+d*1.385)+texture2D(t,U-d*1.385))*.316;c+=(texture2D(t,U+d*3.231)+texture2D(t,U-d*3.231))*.0703;gl_FragColor=min(c,vec4(8.));}`;
 const COPY=`uniform sampler2D t;uniform vec2 d;void main(){gl_FragColor=min((texture2D(t,U+d)+texture2D(t,U-d)+texture2D(t,U+vec2(d.x,-d.y))+texture2D(t,U+vec2(-d.x,d.y)))*.25,vec4(8.));}`;
@@ -194,15 +245,17 @@ function kit(T,ms){
   const s=new T.Scene(),c=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;s.add(quad);
   const src=rt(ms),B=[4,16,64].map(k=>({k,a:rt(),b:rt()})),load=mk({t:val(null),f:val(null)},HEAD+LOAD),blur=mk({t:val(null),d:val(new T.Vector2())},HEAD+BLUR),copy=mk({t:val(null),d:val(new T.Vector2())},HEAD+COPY);
   const fv=[1,1,0,0];load.uniforms.f.value=fv;
-  const u={t:val(src.texture),c1:val(B[0].a.texture),c2:val(B[1].a.texture),c3:val(B[2].a.texture),r:val(new T.Vector2(1,1)),gz:val(new T.Vector2(.5,.55)),q:val(1),deg:val(9.75),k:val(0),s:val(1),sg:val(0),tm:val(0),split:val(0),lid:val(0),calm:val(calm?1:0),film:val(0),m:val([1,0,0,0,1,0,0,0,1]),m2:val([1,0,0,0,1,0,0,0,1]),nr:val(new T.Vector3())};
-  const see=mk(u,HEAD+SEE,VSF);let w=0,h=0;
+  const mid=rt(),u={t:val(src.texture),t0:val(src.texture),c1:val(B[0].a.texture),c2:val(B[1].a.texture),c3:val(B[2].a.texture),r:val(new T.Vector2(1,1)),gz:val(new T.Vector2(.5,.55)),q:val(1),deg:val(9.75),k:val(0),s:val(1),sg:val(0),tm:val(0),split:val(0),lid:val(0),calm:val(calm?1:0),film:val(0),m:val([1,0,0,0,1,0,0,0,1]),m2:val([1,0,0,0,1,0,0,0,1]),nr:val(new T.Vector3())};
+  const see=mk(u,HEAD+SEE,VSF),raw=mk(u,"#define RAW\n"+HEAD+SEE,VSF);let w=0,h=0,mx=null;
   const pass=(R,m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(s,c)};
+  const put=(v,x)=>{u.k.value=v.k;u.s.value=x??(v.sl?v.sl[0]:1);u.sg.value=v.s||0;if(v.m){const f=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];u.m.value=f(v.m[0]);u.m2.value=f(v.m[1]);u.nr.value.set(...v.m[2])}};
+  const pyr=(R,from)=>{let fw=w,fh=h;for(const x of B){copy.uniforms.t.value=from;copy.uniforms.d.value.set(1/fw,1/fh);pass(R,copy,x.a);for(let i=0;i<(x.k===4?1:2);i++){blur.uniforms.t.value=x.a.texture;blur.uniforms.d.value.set(1/x.a.width,0);pass(R,blur,x.b);blur.uniforms.t.value=x.b.texture;blur.uniforms.d.value.set(0,1/x.a.height);pass(R,blur,x.a)}from=x.a.texture;fw=x.a.width;fh=x.a.height}};
   return{u,see,src,
     size(W,H,css){if(W!==w||H!==h){w=W;h=H;src.setSize(W,H);for(const x of B){const a=Math.max(2,Math.round(W/x.k)),b=Math.max(2,Math.round(H/x.k));x.a.setSize(a,b);x.b.setSize(a,b)}u.r.value.set(W,H)}u.q.value=W/css;u.deg.value=Math.max(9.75,Math.min(css,H/W*css)/40)},
-    use(v,x=1){u.k.value=v.k;u.s.value=x;u.sg.value=v.s||0;if(v.m){const f=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];u.m.value=f(v.m[0]);u.m2.value=f(v.m[1]);u.nr.value.set(...v.m[2])}},
+    use(v,x){mx=v.mix?v.mix.map(p=>[p,x?.[p.id]]):null;if(!mx)put(v,x)},
     load(R,tex,tw,th,mir){const a=w/h,b=tw/th;fv[0]=a<b?a/b:1;fv[1]=a<b?1:b/a;fv[2]=mir?1:0;load.uniforms.t.value=tex;pass(R,load,src)},
-    blur(R){let from=src.texture,fw=w,fh=h;for(const x of B){copy.uniforms.t.value=from;copy.uniforms.d.value.set(1/fw,1/fh);pass(R,copy,x.a);for(let i=0;i<(x.k===4?1:2);i++){blur.uniforms.t.value=x.a.texture;blur.uniforms.d.value.set(1/x.a.width,0);pass(R,blur,x.b);blur.uniforms.t.value=x.b.texture;blur.uniforms.d.value.set(0,1/x.a.height);pass(R,blur,x.a)}from=x.a.texture;fw=x.a.width;fh=x.a.height}},
+    blur(R){u.t.value=src.texture;pyr(R,src.texture);if(!mx)return;if(mid.width!==w||mid.height!==h)mid.setSize(w,h);put(...mx[0]);pass(R,raw,mid);u.t.value=mid.texture;pyr(R,mid.texture);put(...mx[1])},
     show(R){pass(R,see,null)},
-    free(){src.dispose();B.forEach(x=>{x.a.dispose();x.b.dispose()});[load,blur,copy,see].forEach(x=>x.dispose());quad.geometry.dispose()}}}
-window.SIGHT={V,by,kit,calm};
+    free(){src.dispose();mid.dispose();B.forEach(x=>{x.a.dispose();x.b.dispose()});[load,blur,copy,see,raw].forEach(x=>x.dispose());quad.geometry.dispose()}}}
+window.SIGHT={V,by,has,kit,calm};
 })();
