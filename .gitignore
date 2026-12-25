@@ -6,3 +6,5 @@ __pycache__/
 *.pem
 secrets*
 curated.json
+_models/
+*.mp4
