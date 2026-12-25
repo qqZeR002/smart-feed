@@ -21,6 +21,8 @@ window.LAB={
 tree(box,{t}){const T=LAB.trees[t],q=document.createElement("p"),way=document.createElement("div");q.className="lb-o";way.className="ln-mut";let b;box.append(way,q);let path=[];
   const go=k=>{const n=T[k];b?.remove();way.textContent=path.join(" → ");q.innerHTML=LC.rich(n.q||n.a);b=n.q?btns(box,n.o.map((o,i)=>[i,o[0]]),i=>{path.push(n.o[i][0]);go(n.o[i][1])}):btns(box,[["s","Пройти ещё раз"]],()=>{path=[];go("s")})};go("s")},
 trees:{},
+/* дерево можно писать вложенным: {q,o:[[ответ,{q,o}|{a,why}]]}; nest раскладывает его по ключам */
+nest(o){for(const k in o){const T={},put=(n,id)=>{T[id]=n.q?{q:n.q,o:n.o.map((x,i)=>{const c=id==="s"?"n"+i:id+i;put(x[1],c);return[x[0],c]})}:{a:`**${n.a}**${/[.!?]$/.test(n.a)?"":"."} ${n.why||""}`}};put(o[k],"s");LAB.trees[k]=T}},
 /* лента времени: данные LAB.times[имя]=[[год, подпись, рассказ],…] */
 times:{},
 time(box,{t}){const L=LAB.times[t],y0=L[0][0],y1=L[L.length-1][0],s=svg(box,340,86,"Лента времени"),b=document.createElement("p");b.className="lb-o";let k=0;/* места точек: по времени, но не ближе 15, чтобы попадать пальцем */const P=L.map(e=>16+(e[0]-y0)/(y1-y0||1)*308);for(let n=0;n<60;n++)for(let i=1;i<P.length;i++){const d=15-P[i]+P[i-1];if(d>0){P[i-1]=Math.max(16,P[i-1]-d/2);P[i]=Math.min(324,P[i]+d/2)}}const yr=y=>t==="life_time"?(y>-1?"300 тыс. лет назад":`${LC.fmt(-y)} млн лет назад`):y<-20000?`примерно ${LC.fmt(-y)} лет назад`:y<0?`${-y} год до н. э.`:`${Math.floor(y)} год`;
