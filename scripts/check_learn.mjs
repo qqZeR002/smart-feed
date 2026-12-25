@@ -81,7 +81,7 @@ const wrong = x => /неверн|неправда|Расставь|ошибка:
 function text(w, x, T, skip) {
   if (!skip && !wrong(x)) { eq(w, x); if (/chem|^ген ch/.test(w) && !x.includes("▢")) chem(w, x); }
   LC.rich(x);
-  if ((x.match(/\$/g) || []).length % 2) bad(w, "непарный $: " + x.slice(0, 80));
+  if ((x.replace(/`[^`]*`/g, "").match(/\$/g) || []).length % 2) bad(w, "непарный $: " + x.slice(0, 80));
   if (/—/.test(x)) bad(w, "длинное тире: " + x.slice(0, 60));
   for (const m of x.matchAll(/\[\[(.+?)(?:\|.+?)?\]\]/g)) if (T && !T.terms[m[1].toLowerCase()]) bad(w, "нет определения «" + m[1] + "»");
 }
