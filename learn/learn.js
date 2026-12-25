@@ -11,7 +11,7 @@ const I={x:sv('<path d="M6 6l12 12M18 6L6 18"/>'),back:sv('<path d="M15 5l-7 7 7
 const FX=new Proxy({},{get:(o,k)=>(...a)=>window.FX?.[k]?.(...a)});
 const PACK={math:1,phys:1,rus:1,algebra:1,geom:1,chem:1,bio:1,inf:1,prob:1,geo:1,hist:1,eng:1,belhist:1};
 /* предмет, которому нужны модели другого предмета */
-const USES={belhist:["hist"]};
+const USES={belhist:["hist"],geo:["hist","belhist"]};
 
 /* ---------- память: всё только на устройстве ---------- */
 const load=()=>{try{return JSON.parse(localStorage.getItem("sf.learn"))||{}}catch{return{}}};
