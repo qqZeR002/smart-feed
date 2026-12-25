@@ -141,9 +141,9 @@ const rnd=n=>Math.floor(Math.random()*n),r=(a,b)=>a+rnd(b-a+1),of=a=>a[rnd(a.len
 const GEN={};
 const mk={
   /* число: вопрос, ответ, шаги, {u единица, bad типичные ошибки} */
-  n:(q,a,s,o={})=>({t:"n",q,a:[].concat(a).map(String),s,...o,bad:(o.bad||[]).filter(b=>!isNaN(num(b[0]))&&!same(num(b[0]),num([].concat(a)[0]))).map(b=>[String(b[0]),b[1]])}),
+  n:(q,a,s,o={})=>({t:"n",q,a:[].concat(a).map(x=>String(typeof x==="number"?+x.toFixed(9):x)),s,...o,bad:(o.bad||[]).filter(b=>!isNaN(num(b[0]))&&!same(num(b[0]),num([].concat(a)[0]))).map(b=>[String(b[0]),b[1]])}),
   c:(q,ok,w,s)=>{const seen=new Set([ok]),o=[{x:ok,ok:true}];for(const y of w){const[a,b]=Array.isArray(y)?y:[y];if(!seen.has(a)&&o.length<4){seen.add(a);o.push({x:a,ok:false,why:b})}}return{t:"c",q,o,s}},
-  k:(q,f,s,o={})=>({t:"k",q,f:f.map(([l,a])=>({l,a:[].concat(a).map(String)})),s,...o})};
+  k:(q,f,s,o={})=>({t:"k",q,f:f.map(([l,a])=>({l,a:[].concat(a).map(x=>String(typeof x==="number"?+x.toFixed(9):x))})),s,...o})};
 /* задание из генератора: берёт функцию своей сложности */
 function make(name,d){const g=GEN[name];if(!g)throw Error("нет генератора "+name);const f=Array.isArray(g)?g[Math.min(d,g.length)-1]||g[g.length-1]:g;const q=f(d);q.d=d;q.gen=name;q.key=q.key||plain(q.q)+"¦"+JSON.stringify(q.a||q.f||q.o?.map(x=>x.x));return q}
 /* несколько слов из банка одним заданием */

@@ -63,10 +63,23 @@ function eq(w, x) {
     }
   }
 }
+/* химические уравнения: атомов и зарядов слева и справа должно быть поровну */
+let reac = 0;
+function chem(w, x) {
+  for (const m of String(x).matchAll(/\$([^$]*[=⇄][^$]*)\$/g)) {
+    const side = p => p.replace(/[↑↓]|\^\{?0\}?(?=[+=→⇄]|$)/g, "").split(/\+(?=\d*(?:[A-Z(]|e))/).filter(y => y && y !== "Q").map(y => y.match(/^(\d*)([A-Z(][A-Za-z\d()_{}]*?|e)(?:\^\{?(\d*)([+−])\}?)?(?:[+−]Q)?$/));
+    const p = m[1].replace(/\s/g, "").split(/[=⇄]/);
+    if (p.length !== 2) continue;
+    const s = p.map(side);
+    if (s.flat().some(y => !y) || s.some(y => !y.length)) continue;
+    const sum = l => { const o = { q: 0 }; for (const y of l) { const k = +(y[1] || 1), a = y[2] === "e" ? {} : CHEM.atoms(y[2]); for (const e in a) o[e] = (o[e] || 0) + k * a[e]; if (y[4]) o.q += k * (+(y[3] || 1)) * (y[4] === "+" ? 1 : -1); } return JSON.stringify(Object.entries(o).sort()); };
+    try { const [a, b] = s.map(sum); if (/[A-Z]/.test(a)) { reac++; if (a !== b) bad(w, "не уравнено: $" + m[1] + "$ " + a + b); } } catch { /* это не формула вещества */ }
+  }
+}
 /* здесь неверное равенство стоит нарочно: частая ошибка, «найди неверный», «расставь скобки» */
 const wrong = x => /неверн|неправда|Расставь|ошибка:|Запись|нельзя считать/.test(x);
 function text(w, x, T, skip) {
-  if (!skip && !wrong(x)) eq(w, x);
+  if (!skip && !wrong(x)) { eq(w, x); if (/chem|^ген ch/.test(w) && !x.includes("▢")) chem(w, x); }
   LC.rich(x);
   if ((x.match(/\$/g) || []).length % 2) bad(w, "непарный $: " + x.slice(0, 80));
   if (/—/.test(x)) bad(w, "длинное тире: " + x.slice(0, 60));
@@ -147,9 +160,9 @@ for (const n in LC.GEN) {
   for (const d of [1, 2, 3]) for (let i = 0; i < (only ? 60 : 300) && err < 80; i++) {
     let q;
     try { q = LC.make(n, d); } catch (e) { bad(n, e.stack.slice(0, 200)); break; }
-    if (/NaN|undefined|Infinity/.test(JSON.stringify(q))) bad(n, "дыра: " + JSON.stringify(q).slice(0, 200));
+    if (/NaN(?!O)|undefined|Infinity/.test(JSON.stringify(q))) bad(n, "дыра: " + JSON.stringify(q).slice(0, 200));
     task("ген " + n + " " + d, q);
   }
 }
-console.log(`тем ${topics}, экранов ${screens}, слов ${words}, терминов ${terms}, своих заданий и слов ${tasks}, генераторов ${gens}, проверено равенств ${eqs}, ошибок ${err}`);
+console.log(`тем ${topics}, экранов ${screens}, слов ${words}, терминов ${terms}, своих заданий и слов ${tasks}, генераторов ${gens}, проверено равенств ${eqs}, реакций ${reac}, ошибок ${err}`);
 process.exit(err ? 1 : 0);
