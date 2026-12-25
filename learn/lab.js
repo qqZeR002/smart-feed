@@ -19,7 +19,7 @@ const{svg,out,btns,A,S,I,H,C,G}=K,F=LC.fmt;
 window.LAB={
 /* шаги выбора: отвечай на вопросы и придёшь к правилу. Данные кладут файлы предметов в LAB.trees */
 tree(box,{t}){const T=LAB.trees[t],q=document.createElement("p"),way=document.createElement("div");q.className="lb-o";way.className="ln-mut";let b;box.append(way,q);let path=[];
-  const go=k=>{const n=T[k];b?.remove();way.textContent=path.join(" → ");q.innerHTML=LC.rich(n.q||n.a);b=n.q?btns(box,n.o.map((o,i)=>[i,o[0]]),i=>{path.push(n.o[i][0]);go(n.o[i][1])}):btns(box,[["s","Начать с другим словом"]],()=>{path=[];go("s")})};go("s")},
+  const go=k=>{const n=T[k];b?.remove();way.textContent=path.join(" → ");q.innerHTML=LC.rich(n.q||n.a);b=n.q?btns(box,n.o.map((o,i)=>[i,o[0]]),i=>{path.push(n.o[i][0]);go(n.o[i][1])}):btns(box,[["s","Пройти ещё раз"]],()=>{path=[];go("s")})};go("s")},
 trees:{},
 /* лента времени: данные LAB.times[имя]=[[год, подпись, рассказ],…] */
 times:{},
