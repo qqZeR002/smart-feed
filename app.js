@@ -179,8 +179,9 @@ function buildOrder(){
   if(P.done&&KNOW.length&&!P.knowV)res.splice(2,0,{id:"know-new",kind:"knownew",topic:"science"});
   /* два вопроса рядом утомляют: между ними не меньше трёх обычных карточек, лишние показываются как простые статьи */
   plain.clear();let far=9;for(const x of res){if(x.kind==="recall")far=0;else if(APP.guess(x.id)){if(far<4)plain.add(x.id);else far=0}far++}
-  /* 3D-модели в ленту не подмешиваем: они лежат в «Обзоре» и открываются из статьи. Исключение одно, «Глазами другого» */
+  /* 3D-модели в ленту не подмешиваем: они лежат в «Обзоре» и открываются из статьи. Исключения: «Глазами другого» и «Машина времени», она каждый раз открывается на другом годе и поэтому возвращается */
   const eyes=D3.list.find(x=>x.scene==="sight");if(eyes&&!seen.has(eyes.id))res.splice(Math.min(res.length,4),0,eyes);
+  const past=D3.list.find(x=>x.scene==="time");if(past)res.splice(Math.min(res.length,9),0,past);
   return res;
 }
 /* разбавляем: лёгкий ролик примерно каждые 6 карточек, мини-игра или квиз примерно каждые 5 */

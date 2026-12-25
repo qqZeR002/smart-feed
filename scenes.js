@@ -234,7 +234,7 @@ const html=it=>`<article class="card scn" data-id="${it.id}" style="${it.css}">$
   <div class="bar"><button class="go" data-d3why="${it.scene}">Почему так</button>${D3.voiceBtn?.()||""}<button class="ia" data-d3full="${it.scene}" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div></div></article>`;
 const A=()=>window.APP;
 const read=it=>{const a=A().all();for(const k of it.rel){const x=a.filter(y=>y.topic===k&&y.hook&&y.kind!=="video"&&y.kind!=="quiz"&&!A().seen.has(y.id))[0];if(x)return x}return null};
-function why(it){D3.snd?.why(it);const {h,btn}=PLAY,n=h("div","rul d3-why");n.append(h("h2","",it.title),h("p","",it.why));const q=D3.quiz?.(it.scene);if(q)n.append(q);const x=read(it);let c;if(x){const b=btn("dk-n","",()=>{c();shut();A().putNext(x);A().advance()});b.style.cssText=ART.css(A().palOf(x.topic));b.append(h("small","","Почитать рядом по теме"),h("b","",x.hook));n.append(b)}c=PLAY.sheet(document.body,n,it.css)}
+function why(it){D3.snd?.why(it);it=it.now?{...it,...it.now}:it;const {h,btn}=PLAY,n=h("div","rul d3-why");n.append(h("h2","",it.title));if(it.parts)for(const[a,b]of it.parts)n.append(h("h3","",a),h("p","",b));else n.append(h("p","",it.why));const q=D3.quiz?.(it.scene);if(q)n.append(q);const x=read(it);let c;if(x){const b=btn("dk-n","",()=>{c();shut();A().putNext(x);A().advance()});b.style.cssText=ART.css(A().palOf(x.topic));b.append(h("small","","Почитать рядом по теме"),h("b","",x.hook));n.append(b)}c=PLAY.sheet(document.body,n,it.css)}
 let ov=null,back=null;
 /* маршрут: несколько сцен подряд, связанных одной мыслью (tours3d.js) */
 let tour=null,here=null;const go=d=>{const S=tour?tour.list.map(q=>by(q[0])):L,i=S.indexOf(by(here))+d;if(tour&&i>=S.length)return tour.end();if(tour&&i<0)return;full(S[(i+S.length)%S.length].scene,1)};
@@ -256,6 +256,6 @@ const sceneFor=it=>{const s=A().seen,t=`${it.title} ${it.hook||""} ${(it.tags||[
 /* новые сцены живут в отдельном файле и берут отсюда общую мастерскую */
 /* отдельный холст для игр: свой свет, закрывается вместе с партией */
 const own=()=>boot().then(()=>{if(dead)throw 0;const c=document.createElement("canvas"),r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.toneMapping=T.NeutralToneMapping;r.setClearColor(0,0);r.setPixelRatio(min(2,devicePixelRatio||1));r.localClippingEnabled=true;const g=new T.PMREMGenerator(r),e=g.fromScene(new T.RoomEnvironment(),.03).texture;g.dispose();return{r,c,env:e,free(){e.dispose();r.dispose();r.forceContextLoss()}}});
-const K={own,get T(){return T},mat,lights,floor3,shade,many,put,rod,cam,orbit,HIT,onPlane,canvasTex,shores,cl,mix,sm,nf,pl,calm,FX};
+const K={own,get T(){return T},get R(){return R},mat,lights,floor3,shade,many,put,rod,cam,orbit,HIT,onPlane,canvasTex,shores,cl,mix,sm,nf,pl,calm,FX};
 window.D3={shot,shut,been:()=>been(),tour(t,i=0){tour=t;full(t.list[i][0],1)},near:sceneFor,K,canvas:()=>cv,add(defs,run){L.push(...defs.map(make));Object.assign(RUN,run)},order(ids){L.sort((a,b)=>ids.indexOf(a.scene)-ids.indexOf(b.scene))},fx:(f,keep,drop)=>{FXP=f;KEEP=keep;DROP=drop},jump,html,focus:F,warm,list:L,full,row,by};
 })();
