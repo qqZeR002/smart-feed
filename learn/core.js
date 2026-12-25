@@ -39,10 +39,12 @@ function tex(src){
   const o=[];while(i<s.length)o.push(group());
   return`<math>${row(o)}</math>`}
 
-/* текст: **важно**, [[термин]] или [[термин|как в тексте]], $формула$, ударение большой буквой внутри слова: вОды */
-function rich(t){return String(t).split(/(\$[^$]+\$)/).map(p=>p[0]==="$"&&p.length>2?tex(p.slice(1,-1)):
+/* программа в обратных кавычках, ⏎ это новая строка */
+function code(s){const t=s.replace(/⏎/g,"\n").split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*)/).map((p,i)=>i%2?`<i class="${p[0]==="#"?"cc":"cs"}">${esc(p)}</i>`:esc(p).replace(/\b(for|in|while|if|elif|else|def|return|and|or|not|True|False|None|break|continue|import|from)\b/g,'<b>$1</b>')).join("");return t.includes("\n")?`<code class="cd">${t}</code>`:`<code>${t}</code>`}
+/* текст: `код`, **важно**, [[термин]] или [[термин|как в тексте]], $формула$, ударение большой буквой внутри слова: вОды */
+function rich(t){t=String(t);if(t.includes("`"))return t.split(/(`[^`]+`)/).map(p=>p[0]==="`"&&p.length>1?code(p.slice(1,-1)):rich(p)).join("");return t.split(/(\$[^$]+\$)/).map(p=>p[0]==="$"&&p.length>2?tex(p.slice(1,-1)):
   esc(p).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(.+?)(?:\|(.+?))?\]\]/g,(m,a,b)=>`<button type="button" class="tm" data-tm="${a}">${b||a}</button>`).replace(/([а-яё])([АЕИОУЫЭЮЯ])(?![А-ЯЁ])/g,(m,a,b)=>a+b.toLowerCase()+"\u0301")).join("")}
-const plain=t=>String(t).replace(/\$/g,"").replace(/\*\*/g,"").replace(/\[\[(.+?)(?:\|(.+?))?\]\]/g,(m,a,b)=>b||a);
+const plain=t=>String(t).replace(/`/g,"").replace(/⏎/g,"; ").replace(/\$/g,"").replace(/\*\*/g,"").replace(/\[\[(.+?)(?:\|(.+?))?\]\]/g,(m,a,b)=>b||a);
 
 /* ---------- числа, как их пишет человек: 1,5  1.5  3/4  2 1/3  −7  12 000 ---------- */
 function num(t){if(typeof t==="number")return t;
@@ -124,6 +126,7 @@ function parse(txt){
     if(c==="~"){const[a,cap]=r.split(" | "),[n,...g]=a.split(" ");S.b.push({k:"lab",n,g:Object.fromEntries(g.map(x=>{const j=x.indexOf("=");return j<0?[x,1]:[x.slice(0,j),x.slice(j+1)]})),cap});continue}
     if(c==="#"){S.b.push({k:"tab",r:[...(S.b[S.b.length-1]?.k==="tab"?S.b.pop().r:[]),r.split(" | ")]});continue}
     if(c==="?"){S.b.push({k:"ask",q:parseTask(l)});continue}
+    if(c===":"){const x=raw.slice(raw.indexOf(":")+2).trimEnd(),p=S.b[S.b.length-1];p?.k==="code"?p.x+="⏎"+x:S.b.push({k:"code",x});continue}
     if(c==="»"){S.b.push({k:"mis",x:r});continue}
     S.b.push({k:"p",x:l})}
   return T}
@@ -150,5 +153,5 @@ function make(name,d){const g=GEN[name];if(!g)throw Error("нет генерат
 function fromBank(b,d,skip,n=b.c?6:5){let L=b.w.filter(w=>w.d===d&&!skip(w.g));if(L.length<n)L=L.concat(shuffle(b.w.filter(w=>w.d!==d&&!skip(w.g))));if(L.length<n)L=shuffle(b.w);else L=shuffle(L.slice(0,Math.max(n,L.filter(w=>w.d===d).length)));L=L.slice(0,n);return{t:"g",d,q:b.q,g:L.map(w=>w.g).join("\n"),why:L.map(w=>w.why),keys:L.map(w=>w.g),key:L.map(w=>w.g).join(),s:[],bank:b}}
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const x=n%10;return n>10&&n<20?c:x===1?a:x>1&&x<5?b:c};
 
-W.LC={esc,tex,rich,plain,num,gcd,lcm:(a,b)=>a/gcd(a,b)*b,same,fmt,frac,word,check,parse,parseTask,parsePlan,rnd,r,of,shuffle,GEN,mk,make,fromBank,plural};
+W.LC={esc,tex,rich,code,plain,num,gcd,lcm:(a,b)=>a/gcd(a,b)*b,same,fmt,frac,word,check,parse,parseTask,parsePlan,rnd,r,of,shuffle,GEN,mk,make,fromBank,plural};
 })(typeof window==="undefined"?globalThis:window);

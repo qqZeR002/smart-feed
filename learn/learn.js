@@ -9,7 +9,7 @@ const B=(c,x,fn)=>{const b=H("button",c,x);b.type="button";b.onclick=fn;return b
 const sv=(d,w=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={x:sv('<path d="M6 6l12 12M18 6L6 18"/>'),back:sv('<path d="M15 5l-7 7 7 7"/>'),go:sv('<path d="M9 5l7 7-7 7"/>'),ok:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2.4),bulb:sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.800c.7.6 1.100 1.300 1.100 2.200h5c0-.9.4-1.600 1.100-2.200A6 6 0 0 0 12 3z"/>'),del:sv('<path d="M9 6h11v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>'),look:sv('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'),lock:sv('<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.500"/>')};
 const FX=new Proxy({},{get:(o,k)=>(...a)=>window.FX?.[k]?.(...a)});
-const PACK={math:1,phys:1,rus:1,algebra:1,geom:1,chem:1,bio:1};
+const PACK={math:1,phys:1,rus:1,algebra:1,geom:1,chem:1,bio:1,inf:1};
 
 /* ---------- память: всё только на устройстве ---------- */
 const load=()=>{try{return JSON.parse(localStorage.getItem("sf.learn"))||{}}catch{return{}}};
@@ -106,7 +106,7 @@ function example(e,all){
   return w}
 function lab(b){const w=h("figure","ln-lab"),box=h("div","ln-lb");w.append(box);if(b.cap)w.append(H("figcaption","",rich(b.cap)));const f=window.LAB?.[b.n];if(f)try{const s=f(box,b.g);if(s)w._stop=s}catch(e){console.error(b.n,e);w.remove()}return w}
 function block(b,o={}){
-  if(b.k==="p")return H("p",/^\$[^$]+\$$/.test(b.x)?"ln-f":"",rich(b.x));if(b.k==="rule")return H("div","ln-rule",rich(b.x));if(b.k==="mis")return H("div","ln-mis",`<b>Частая ошибка</b><p>${rich(b.x)}</p>`);
+  if(b.k==="p")return H("p",/^\$[^$]+\$$/.test(b.x)?"ln-f":"",rich(b.x));if(b.k==="code")return H("div","ln-code",LC.code(b.x+(b.x.includes("⏎")?"":"⏎")));if(b.k==="rule")return H("div","ln-rule",rich(b.x));if(b.k==="mis")return H("div","ln-mis",`<b>Частая ошибка</b><p>${rich(b.x)}</p>`);
   if(b.k==="ul")return H("ul","",b.l.map(x=>`<li>${rich(x)}</li>`).join(""));
   if(b.k==="tab")return H("div","ln-tab",`<table>${b.r.map((r,i)=>`<tr>${r.map(c=>i?`<td>${rich(c)}</td>`:`<th>${rich(c)}</th>`).join("")}</tr>`).join("")}</table>`);
   if(b.k==="lab")return lab(b);if(b.k==="ex")return example(b,o.all);
