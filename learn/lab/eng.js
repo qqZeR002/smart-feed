@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const K=LABK,{svg,out,btns,slider,loop,A,S,I,H,C}=K,G="var(--g)",{IRR,PS}=ENG;
-const T=(s,x,y,t,o={})=>s.add("text",{x,y,"text-anchor":o.a||"middle",...(o.f?{fill:o.f}:{}),style:`font-size:${o.z||13}px${o.b?";font-weight:700":""}`},t);
+const T=(s,x,y,t,o={})=>s.add("text",{x,y,"text-anchor":o.a||"middle",style:`font-size:${o.z||13}px${o.b?";font-weight:700":""}${o.f?`;fill:${o.f}`:""}`},t);
 const div=(box,c)=>{const d=document.createElement("div");d.className=c;box.append(d);return d};
 /* прослушать: голос телефона, только по нажатию */
 const say=t=>{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),V=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));u.lang="en-GB";u.rate=.9;const v=V.find(v=>/GB/i.test(v.lang))||V[0];if(v)u.voice=v;speechSynthesis.speak(u)},hear=(box,f)=>{if("speechSynthesis"in window)btns(box,[[1,"Послушать"]],()=>say(f()))},quiet=()=>{try{speechSynthesis.cancel()}catch{}};
@@ -23,7 +23,7 @@ const SURE=[[3,"It can't be Tom.","Уверен, что нет: он в друг
 const DUTY=[["mustn't","You mustn't touch it.","Нельзя! Запрет."],["don't have to","You don't have to come.","Не обязательно, но можно."],["can","You can come.","Можно, разрешаю."],["should","You should come.","Советую."],["have to","You have to come.","Надо: так требуют правила или обстоятельства."],["must","You must come!","Обязательно: я сам настаиваю или таков закон."]];
 Object.assign(LAB,{
 /* машина времён: время, вид, форма */
-etime(box,g){let t=+(g.t??1),a=+(g.a||0),f=0,v=V[0];const s=svg(box,340,120,"Ось времени"),p=div(box,"lb-o"),h=div(box,"ln-mut"),draw=()=>{s.clear();const M=[78,170,262][t];s.add("line",{x1:8,x2:332,y1:66,y2:66,stroke:H,"stroke-width":4,"stroke-linecap":"round"});s.add("line",{x1:170,x2:170,y1:46,y2:86,stroke:I,"stroke-width":2});T(s,170,104,"сейчас",{z:12});if(t!==1){s.add("circle",{cx:M,cy:66,r:5,fill:"none",stroke:I,"stroke-width":2});T(s,M,104,t?"тогда, потом":"тогда, раньше",{z:12})}
+etime(box,g){let t=+(g.t??1),a=+(g.a||0),f=0,v=V[0];const s=svg(box,340,120,"Ось времени"),p=div(box,"lb-o"),h=div(box,"ln-mut"),draw=()=>{s.clear();const M=[78,170,262][t];s.add("line",{x1:8,x2:332,y1:66,y2:66,stroke:H,"stroke-width":4,"stroke-linecap":"round"});s.add("line",{x1:170,x2:170,y1:46,y2:86,stroke:I,"stroke-width":2});T(s,170,104,"сейчас",{z:12});if(t!==1){s.add("circle",{cx:M,cy:66,r:5,fill:"none",stroke:I,"stroke-width":2});T(s,M,104,t?"в будущем":"в прошлом",{z:12})}
   if(a===0){if(t===1)for(let i=0;i<9;i++)s.add("circle",{cx:26+i*36,cy:66,r:8,fill:A});else s.add("circle",{cx:M,cy:66,r:12,fill:A})}
   if(a===1){let d=`M${M-52} 66`;for(let i=0;i<13;i++)d+=`q4 ${i%2?-22:22} 8 0`;s.add("path",{d,fill:"none",stroke:A,"stroke-width":5,"stroke-linecap":"round"})}
   if(a===2){s.add("circle",{cx:M-46,cy:66,r:11,fill:A});s.add("path",{d:`M${M-42} 48Q${M-20} 22 ${M-2} 46m-10 -3l10 4l3 -11`,fill:"none",stroke:S,"stroke-width":3.5,"stroke-linecap":"round","stroke-linejoin":"round"})}

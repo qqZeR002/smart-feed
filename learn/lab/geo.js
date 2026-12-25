@@ -8,7 +8,7 @@ const ll=(a,b)=>`${F(Math.abs(a),0)}° ${Math.round(a)===0?"(экватор)":a>
 /* Чукотка пересекает 180-й меридиан: контур разворачиваем и рисуем второй раз с другого края */
 /* Каспий в данных лежит отдельным контуром: это вода, а не суша */
 const CASP=LAND[35],fc=r=>r===CASP?C:A;
-const flat=(s,w,h)=>{for(const r of LAND){let d="",o=0,wrap=0;for(let i=0;i<r.length;i+=2){if(i&&Math.abs(r[i]-r[i-2])>360){wrap=r[i]<r[i-2]?-1:1;o-=wrap*720}d+=(i?"L":"M")+(((r[i]+o)/2+180)/360*w).toFixed(1)+" "+((90-r[i+1]/2)/180*h).toFixed(1)}s.add("path",{d:d+"Z",fill:fc(r),opacity:r===CASP?1:.85});if(wrap)s.add("path",{d:d+"Z",fill:A,opacity:.85,transform:`translate(${wrap*w})`})}};
+const flat=(s,w,h)=>{s.style.overflow="hidden";for(const r of LAND){let d="",o=0,wrap=0;for(let i=0;i<r.length;i+=2){if(i&&Math.abs(r[i]-r[i-2])>360){wrap=r[i]<r[i-2]?-1:1;o-=wrap*720}d+=(i?"L":"M")+(((r[i]+o)/2+180)/360*w).toFixed(1)+" "+((90-r[i+1]/2)/180*h).toFixed(1)}s.add("path",{d:d+"Z",fill:fc(r),opacity:r===CASP?1:.85});if(wrap)for(const k of[-w,w])s.add("path",{d:d+"Z",fill:A,opacity:.85,transform:`translate(${k})`})}};
 const decl=d=>23.44*Math.sin((d-80)/365.25*2*Math.PI),dayLen=(la,d)=>{const x=-Math.tan(la*Q)*Math.tan(decl(d)*Q);return x<=-1?24:x>=1?0:Math.acos(x)/Math.PI*24};
 Object.assign(LAB,{
 /* глобус, который крутят пальцем */

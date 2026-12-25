@@ -42,7 +42,9 @@ function tex(src){
 /* программа в обратных кавычках, ⏎ это новая строка */
 function code(s){const t=s.replace(/⏎/g,"\n").split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*)/).map((p,i)=>i%2?`<i class="${p[0]==="#"?"cc":"cs"}">${esc(p)}</i>`:esc(p).replace(/\b(for|in|while|if|elif|else|def|return|and|or|not|True|False|None|break|continue|import|from)\b/g,'<b>$1</b>')).join("");return t.includes("\n")?`<code class="cd">${t}</code>`:`<code>${t}</code>`}
 /* текст: `код`, **важно**, [[термин]] или [[термин|как в тексте]], $формула$, ударение большой буквой внутри слова: вОды */
-function rich(t){t=String(t);if(t.includes("`"))return t.split(/(`[^`]+`)/).map(p=>p[0]==="`"&&p.length>1?code(p.slice(1,-1)):rich(p)).join("");return t.split(/(\$[^$]+\$)/).map(p=>p[0]==="$"&&p.length>2?tex(p.slice(1,-1)):
+/* длинная формула делится по знаку равенства, чтобы на телефоне перейти на новую строку */
+function texl(x){if(x.length<18||x.includes("{"))return tex(x);let d=0,k=-1;for(let i=1;i<x.length-1;i++){if(x[i]==="(")d++;else if(x[i]===")")d--;else if(!d&&"=→⇄≈".includes(x[i])&&(k<0||Math.abs(i-x.length/2)<Math.abs(k-x.length/2)))k=i}return k<0?tex(x):`<span class="fl">${tex(x.slice(0,k))}<wbr>${tex(x.slice(k))}</span>`}
+function rich(t){t=String(t);if(t.includes("`"))return t.split(/(`[^`]+`)/).map(p=>p[0]==="`"&&p.length>1?code(p.slice(1,-1)):rich(p)).join("");return t.split(/(\$[^$]+\$)/).map(p=>p[0]==="$"&&p.length>2?texl(p.slice(1,-1)):
   esc(p).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(.+?)(?:\|(.+?))?\]\]/g,(m,a,b)=>`<button type="button" class="tm" data-tm="${a}">${b||a}</button>`).replace(/([а-яё])([АЕИОУЫЭЮЯ])(?![А-ЯЁ])/g,(m,a,b)=>a+b.toLowerCase()+"\u0301")).join("")}
 const plain=t=>String(t).replace(/`/g,"").replace(/⏎/g,"; ").replace(/\$/g,"").replace(/\*\*/g,"").replace(/\[\[(.+?)(?:\|(.+?))?\]\]/g,(m,a,b)=>b||a);
 
