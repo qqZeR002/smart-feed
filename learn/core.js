@@ -111,7 +111,7 @@ function parse(txt){
     if(mode==="задачи"){
       if(l.startsWith("ген ")){T.gens.push(...l.slice(4).split(/\s+/));continue}
       T.tasks.push(parseTask(l));continue}
-    if(mode.startsWith("банк= ")){if(!bank){const[a,...c]=cut(mode.slice(6));T.banks.push(bank={q:a,c,w:[]})}const m=l.match(/^([1-3]) ([1-4]) (.+?)(?: : (.+))?$/);if(!m||+m[2]>bank.c.length)throw Error("банк: "+l);bank.w.push({d:+m[1],i:m[2]-1,g:m[3],why:m[4]||""});continue}
+    if(mode.startsWith("банк= ")){if(!bank){const[a,...c]=cut(mode.slice(6));T.banks.push(bank={q:a,c,w:[]})}const m=l.match(/^([1-3]) ([1-5]) (.+?)(?: : (.+))?$/);if(!m||+m[2]>bank.c.length)throw Error("банк: "+l);bank.w.push({d:+m[1],i:m[2]-1,g:m[3],why:m[4]||""});continue}
     if(mode.startsWith("банк")){if(!bank)T.banks.push(bank={q:mode.slice(5),w:[]});const m=l.match(/^([1-3]) (.+?)(?: : (.+))?$/);if(!m)throw Error("банк: "+l);bank.w.push({d:+m[1],g:m[2],why:m[3]||""});continue}
     if(mode==="разбор"||c==="*"&&l[1]===" "){ /* задача с полным разбором */
       if(c==="*"&&l[1]===" "){ex={k:"ex",q:r,st:[],a:""};if(mode==="разбор")T.prob.push(ex);else{if(!S)throw Error("пример вне экрана");S.b.push(ex)}continue}}

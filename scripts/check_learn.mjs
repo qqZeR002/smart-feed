@@ -126,8 +126,8 @@ for (const s of plan) for (const t of s.t) {
     if (b.r) b.r.forEach(r => r.forEach(x => text(w, x, T)));
     if (b.k === "lab" && !window.LAB[b.n]) bad(w, "нет модели " + b.n);
     if (b.k === "lab" && b.n === "tree" && !LAB.trees[b.g.t]) bad(w, "нет дерева " + b.g.t);
-    for (const [n, m] of [["time", "times"], ["deck", "decks"], ["weigh", "weighs"], ["chart", "charts"]])
-      if (b.k === "lab" && b.n === n && !LAB[m][b.g.t]) bad(w, "нет данных " + n + " " + b.g.t);
+    for (const [n, m] of [["time", "times"], ["deck", "decks"], ["weigh", "weighs"], ["chart", "charts"], ["plot", "plots"], ["net", "nets"]])
+      if (b.k === "lab" && b.n === n && !LAB[m]?.[b.g.t]) bad(w, "нет данных " + n + " " + b.g.t);
     if (b.cap) text(w, b.cap, T);
     if (b.k === "ask") task(w, b.q, T);
   }
