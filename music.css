@@ -1,0 +1,16 @@
+/* Мини-плеер: значок вверху ленты и шторка с подборками */
+#mus{position:relative}#mus .mus-no{display:none}#mus.off .mus-no{display:inline}#mus.off{opacity:.5}
+.mus-eq{position:absolute;right:5px;bottom:10px;display:none;gap:1.5px;align-items:flex-end;height:9px;padding:2px 0 0 2px;background:var(--g);border-radius:3px}
+#mus.play .mus-eq{display:flex}.mus-eq u{width:2px;height:100%;border-radius:1px;background:var(--a);transform-origin:bottom;transform:scaleY(.35);animation:musEq 1.1s ease-in-out infinite alternate}
+.mus-eq u:nth-child(2){animation-duration:.8s;animation-delay:-.4s}.mus-eq u:nth-child(3){animation-duration:1.4s;animation-delay:-.7s}@keyframes musEq{to{transform:none}}
+.mus{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.mus-now{display:grid;justify-items:center;text-align:center;gap:4px}.mus-now h2{margin:0;font-size:24px;line-height:1.15}.mus-now p{margin:0;font-size:15px;opacity:.72}
+.mus-line{width:100%;height:3px;border-radius:3px;margin:12px 0 4px;background:color-mix(in srgb,currentColor 16%,transparent);overflow:hidden}.mus-line i{display:block;height:100%;background:var(--a);transform:scaleX(0);transform-origin:left}
+.mus-ctl{display:flex;align-items:center;gap:22px}.mus-b{width:52px;height:52px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center}.mus-b svg{width:28px;height:28px}.mus-b:active{opacity:.6}
+.mus-pp{width:64px;height:64px;background:var(--a);color:var(--g)}.mus-pp svg{width:30px;height:30px}
+.mus-v{width:min(220px,70%);accent-color:var(--a);margin:6px 0 0}
+.mus-pl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -22px;padding:0 22px}.mus-pl::-webkit-scrollbar{display:none}.mus-pl .chip{flex:none}
+.mus-d{margin:0;font-size:15px;opacity:.72}
+.mus-r{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;border:0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);background:none;color:inherit;text-align:left;padding:0}.mus-r b{font-size:16px;font-weight:500}.mus-r em{font-style:normal;font-size:13.5px;opacity:.6;font-variant-numeric:tabular-nums}.mus-r[aria-current=true] b{color:var(--a);font-weight:650}
+.mus-cr{font-size:14px;line-height:1.45}.mus-cr summary{min-height:44px;display:flex;align-items:center;opacity:.72}.mus-cr p{margin:0 0 10px;overflow-wrap:anywhere}.mus-cr a{color:var(--a)}
+@media(prefers-reduced-motion:reduce){.mus-eq u{animation:none;transform:scaleY(.7)}}

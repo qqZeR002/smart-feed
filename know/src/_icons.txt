@@ -1,0 +1,125 @@
+# Значки для фона карточек: ключ темы: значки Tabler через пробел. «=ключ» значит, что фон общий с другой темой.
+# Собирает scripts/build_fon.py. Новой теме нужна строка здесь, 14–20 разных значков, понятных без подписи.
+ai: robot brain cpu sparkles message-chatbot network binary-tree-2 prompt eye chart-dots-3 microphone photo-ai code terminal-2 database wand bulb topology-star-3 robot-face cpu-2 hierarchy-3 language message-circle
+tech: device-mobile device-laptop cpu wifi bluetooth battery-3 satellite device-watch headphones usb plug camera drone cloud router device-gamepad-2 qrcode robot bulb antenna device-desktop
+science: flask-2 atom-2 microscope telescope dna-2 magnet test-pipe planet bulb leaf wave-sine prism thermometer brain bug scale mountain droplet rocket ruler-2
+space: rocket planet telescope satellite stars moon comet ufo meteor alien sun world radar-2 star moon-stars solar-panel sparkles universe
+brain: brain bulb book puzzle notebook school eye clock moon repeat target pencil mood-smile stairs-up headphones checklist key bolt cards
+history: pyramid crown sword building-castle torii ship scale shield columns-3 hourglass map compass feather candle skull horse anchor flag laurel-wreath coin building-monument script old key axe
+books: book book-2 books bookmark feather eyeglass coffee pencil notebook quote candle lamp-2 star heart library vocabulary writing leaf moon
+code: code terminal-2 brackets git-branch bug database braces hash cpu keyboard file-code git-merge server regex variable function binary cloud-code device-laptop browser
+save: pig-money coin wallet receipt percentage discount shopping-cart tag basket calculator home bulb plug credit-card cash gift bus coffee scissors
+earn: briefcase coin wallet chart-line device-laptop trending-up cash calendar clock message-circle phone building-store truck-delivery pencil camera heart-handshake target stairs-up
+startup: rocket bulb chart-line users target presentation coin heart-handshake flag building-skyscraper sticker-2 puzzle tools trending-up diamond calendar coffee chart-pie bolt
+psy: brain heart mood-smile mood-sad message-circle mask user puzzle eye mood-happy friends hourglass cloud sun ear mood-neutral heart-handshake yin-yang moon
+health: heartbeat apple droplet moon run stethoscope dental walk salad glass-full heart lungs eye shoe thermometer sun bed clock pill
+english: language message-circle book abc vocabulary world plane headphones microphone pencil mail ticket coffee flag quote alphabet-latin umbrella bus crown
+fun: mood-happy mood-crazy-happy confetti balloon cat dog device-tv ice-cream ghost mood-tongue umbrella banana rainbow puzzle fish pizza movie
+comedy: microphone-2 mood-happy masks-theater ticket armchair mood-tongue message-circle confetti glass star speakerphone bulb mood-crazy-happy device-tv clock
+mukbang: burger pizza soup bowl-chopsticks meat fish ice-cream cookie bottle egg cheese tools-kitchen-2 lemon-2 pepper mushroom bread salt camera flame
+cooking: chef-hat tools-kitchen-2 soup egg carrot flame salt pepper mushroom cheese bread cooker bowl-spoon lemon fish slice blender grill clock leaf
+food: apple carrot salad fish egg droplet leaf lemon cherry scale milk glass-full plant heart seedling melon mushroom grain bowl
+fitness: barbell run stretching yoga heartbeat shoe bike jump-rope clock bottle scale flame target treadmill karate swimming trophy play-football
+sport: ball-football ball-basketball ball-tennis ball-volleyball trophy medal run bike swimming karate stopwatch speakerphone ball-american-football ice-skating skateboarding flag-2 target ski-jumping golf
+cars: car steering-wheel engine gas-station road manual-gearbox car-suv traffic-lights gauge car-garage key battery-automotive truck map-pin tool bolt wheel shield charging-pile
+gaming: device-gamepad-2 device-gamepad ghost sword trophy heart pacman device-gamepad-3 dice-5 shield puzzle wand diamond bolt headphones target crown skull flame key
+film: movie device-tv camera ticket masks-theater video star microphone theater armchair sunglasses music photo device-projector bulb ghost
+music: music guitar-pick piano headphones microphone-2 vinyl playlist speakerphone volume metronome device-speaker radio wave-sine disc bell microphone star heart
+travel: plane map compass luggage camera tent mountain beach ship world backpack ticket map-pin umbrella sun train building-monument sailboat
+invest: chart-line chart-candle trending-up coin building-bank chart-pie diamond percentage calculator scale shield briefcase cash chart-bar clock report-money home-dollar coins plant-2
+phys: atom-2 magnet prism wave-sine bolt scale flask-2 bulb rocket ruler-2 radioactive gauge battery-2 sphere circuit-resistor ripple flame snowflake hourglass plug vector angle cube
+quant: atom atom-2 wave-sine infinity cat box dice-5 eye sphere lock cpu ripple prism radioactive temperature-minus clock grid-dots magnet circles question-mark
+math: math-function math-pi infinity triangle sum percentage square-root plus-minus divide ruler-2 calculator angle vector cube math-integral circle chart-line variable hexagon equal
+stats: chart-bar dice-5 chart-pie percentage chart-dots chart-histogram coin chart-line sum cards calculator chart-scatter chart-bubble target clover table cloud-rain dice-3 dice-6
+logic: puzzle question-mark bulb infinity git-branch arrows-shuffle lock key chess-knight logic-and binary-tree-2 circles-relation brain scale repeat equal-not arrows-split mask route
+chem: flask flask-2 test-pipe atom hexagons flame droplet thermometer hexagon-3d bubble scale filter battery-2 diamond salt fire-hydrant mask hexagon color-filter
+bio: dna-2 microscope leaf butterfly mushroom seedling virus flower bug fish feather egg snail plant-2 paw cherry droplet lungs bone spider wheat clover tree
+gene: dna dna-2 dna-2-off microscope test-pipe users fingerprint scissors hexagons eye butterfly wheat cherry baby-carriage arrows-shuffle binary egg flower mouse sitemap virus
+evo: binary-tree-2 fish feather bone egg paw tree dna-2 butterfly spiral hourglass snail man leaf flower bug world repeat deer
+neuro: brain bolt eye ear network topology-star-3 activity moon bulb flask-2 heartbeat wave-sine mood-smile microscope route hand-finger chart-dots-3 repeat
+vet: paw dog cat stethoscope bone vaccine horse heart fish pill thermometer bandage feather egg pig medical-cross scissors dog-bowl home
+zoo: paw cat dog fish horse deer butterfly feather bug pig spider snail egg bat leaf tree eye bone fish-bone mountain
+plants: plant plant-2 leaf seedling flower tree cactus clover trees droplet sun wheat cherry carrot melon growth pepper lemon leaf-2 christmas-tree
+micro: virus biohazard microscope test-pipe vaccine droplet hand-sanitizer virus-search flask-2 mask lungs bug dna-2 shield thermometer cheese bread pill circles
+paleo: bone egg fish skull feather fish-bone leaf mountain volcano meteor hourglass spiral tree paw shovel map dental fingerprint snowflake
+anat: heart lungs brain bone eye ear dental hand-stop shoe-off man woman droplet skull activity-heartbeat fingerprint stretching body-scan
+med: heartbeat stethoscope pill checklist vaccine microscope lungs heart ambulance bandage dental first-aid-kit test-pipe activity-heartbeat bone emergency-bed virus nurse droplet clipboard-heart eye thermometer hospital
+pharma: pill pills vaccine-bottle test-pipe flask-2 leaf medicine-syrup vaccine droplet clock clipboard-check prescription hexagons scale mushroom bandage shield bottle hexagon-3d
+geol: volcano mountain flame diamond droplet layers-subtract world meteor map compass pick hammer ripple thermometer shovel stack-2 hourglass activity cloud
+geo: world map compass mountain map-pin map-2 ripple beach building-skyscraper tree cloud-rain flag ship plane route globe temperature-sun sailboat trees volcano
+climate: leaf temperature-sun cloud-rain tree recycle windmill droplet sun wind snowflake solar-panel-2 flame fish bike plant umbrella mountain world trees seedling storm
+ocean: fish ripple ship anchor submarine wave-sine droplet fish-hook sailboat lifebuoy beach bubble fish-bone compass scuba-mask temperature-minus spiral kayak whirl moon
+cs: binary cpu database binary-tree-2 code server stack-2 network math-function hash lock terminal-2 device-floppy logic-and brackets sort-ascending cloud keyboard matrix
+python: brand-python code terminal-2 brackets braces bug variable function hash file-code repeat list chart-line database package robot parentheses quote play-card indent-increase
+cyber: lock shield key bug password fingerprint virus shield-lock wifi eye mail spy terminal-2 server database qrcode user-shield device-mobile alert-triangle skull
+robot: robot robot-face settings cpu tool drone battery-2 eye gps wifi circuit-motor crane hand-grab wheel antenna camera bolt terminal-2 scan rocket
+engin: settings tool ruler-2 crane building-bridge-2 gauge hammer compass engine bolt nut helmet building-bridge tools building-factory rocket ladder pencil-ruler
+electro: bolt bulb plug battery-2 circuit-resistor circuit-capacitor circuit-diode circuit-battery circuit-ground circuit-switch-open cpu magnet antenna wave-sine wave-square circuit-bulb circuit-inductor outlet circuit-motor
+energy: bolt windmill solar-panel-2 battery-charging radioactive flame plug building-factory droplet bulb gas-station sun charging-pile atom-2 battery-3 car outlet barrel temperature
+philos: bulb question-mark yin-yang hourglass eye columns-3 book scale brain infinity feather mask candle mountain quote moon user circle-dotted laurel-wreath
+socio: users friends network message-circle home affiliate world building-skyscraper heart-handshake chart-bubble users-group mask speakerphone sitemap chart-bar thumb-up topology-star-3 school
+econ: chart-line coin building-bank scale building-factory shopping-cart percentage world trending-up truck cash receipt-tax ship wheat arrows-exchange chart-pie currency-dollar currency-euro barrel
+law: gavel scale book certificate building-bank writing-sign lock shield file-text columns-3 fingerprint user-shield heart-handshake rubber-stamp key clipboard-text section-sign
+market: speakerphone target chart-bar tag eye shopping-cart star heart message-circle gift bulb discount mail ad magnet basket trophy device-mobile thumb-up
+rushist: crown building-castle sword shield book feather flag horse ship map scale coin train rocket candle building-monument script building-church star snowflake hammer
+ancient: pyramid columns-3 laurel-wreath helmet sword ship ankh scale script coin shield crown horse building-arch sun eye wheat trophy sailboat
+archeo: shovel skull bone map pyramid coin key columns-3 hourglass compass hammer crown axe building-monument script brush search tent flask-2
+myth: bolt sword moon sun crown horse eye wand trident flame ghost bow mask feather ship star laurel-wreath shield mountain spiral
+art: palette brush frame masks-theater pencil photo eye color-swatch flower spray writing crop star sun-high scissors building-arch
+archi: building-arch building-castle columns-3 building-skyscraper ruler-2 building-church building-bridge home crane stairs window pencil-ruler torii compass building-cottage door building-mosque building-lighthouse building-pavilion
+design: palette ruler-2 vector-bezier color-swatch typography brush grid-dots layout pencil eye shape crop pointer armchair frame lamp-2 vector color-picker artboard stack-2
+lit: book-2 feather bookmark writing eyeglass quote candle books mail flower ghost hourglass heart sword moon train mask leaf coffee
+ling: language alphabet-cyrillic alphabet-greek alphabet-latin message-circle ear world abc quote alphabet-hebrew alphabet-arabic messages vocabulary microphone at letter-a omega script brain
+rus: alphabet-cyrillic pencil quote book message-circle writing notebook feather text-size letter-case abc exclamation-mark question-mark eraser vocabulary mail blockquote
+study: school book pencil notebook bulb brain clock checklist repeat target cards calendar headphones highlight certificate backpack ruler-2 abacus stairs-up
+speech: microphone-2 microphone speakerphone presentation message-circle users quote ear clock mood-smile hand-stop podium volume eye masks-theater lamp message-2 bolt star
+lab: flask-2 test-pipe bulb magnet egg candle salt lemon droplet balloon thermometer rainbow milk bottle bowl-spoon battery-2 ice-cream bubble home bowl
+cross: arrows-cross puzzle brain dna-2 atom-2 music math-function leaf building-bridge circles-relation topology-star-3 flask-2 palette book world bulb arrows-shuffle affiliate link
+cheat: list-check bookmark notebook pencil highlight pin bulb book sticker-2 clock star ruler-2 calculator table school key paperclip checklist cards
+stars: star stars galaxy telescope sparkles moon-stars universe comet spiral sun north-star sparkle planet satellite infinity map flame hourglass
+solar: planet sun moon comet meteor world orbit telescope rocket satellite temperature-sun moon-2 ripple mountain stars map snowflake
+relat: clock hourglass infinity rocket spiral planet wave-sine train magnet ruler-2 telescope eye atom-2 repeat star vector stopwatch grid-pattern bolt
+rocket: rocket satellite antenna planet flame gauge world parachute radar-2 moon solar-panel map-pin gps stars rocket-off engine compass ufo sphere clock
+geom: triangle square circle hexagon cube sphere cone pyramid angle ruler-2 cylinder octagon pentagon vector perspective polygon compass cone-2 math ruler-3 diamond
+gamet: chess-knight chess-king chess-rook cards dice-5 coin target heart-handshake scale trophy arrows-split users puzzle chess-queen lock swords binary-tree-2 question-mark chess
+light: bulb prism sun eye rainbow flame camera focus-2 candle eyeglass moon wave-sine color-filter sunset-2 telescope lamp sparkles microscope
+sound: volume wave-sine ear headphones microphone device-speaker bell music radio guitar-pick wave-saw-tool bat piano metronome wave-square volume-off fish whirl
+mater: hexagons cube diamond hammer stack-2 flame building-bridge layers-linked shirt bottle nut atom-2 shield glass test-pipe thermometer box wood grid-4x4 plane
+organ: hexagon hexagons flask-2 flame leaf droplet lemon hexagon-3d test-pipe barrel bottle gas-station candle atom coffee flower bubble shirt pill
+bioch: hexagon-3d dna-2 flask-2 hexagons bolt egg droplet test-pipe apple flame puzzle lungs key leaf microscope pill bread battery-2 meat
+insect: bug butterfly spider flower leaf eye hexagons droplet egg hexagonal-prism tree seedling moon mushroom sun clover plant-2 snail
+birds: feather egg tree map cloud wind world eye music home fish sunrise compass leaf plane mountain bug wheat
+behav: paw cat dog fish eye ear feather bug users heart hexagons bat moon fish-bone horse deer message-circle map puzzle
+fungi: mushroom leaf droplet tree cloud-rain network bread cheese pill trees basket microscope seedling circles skull moon bottle flower
+pets: cat dog paw bone fish home heart bowl ball-tennis bell dog-bowl moon feather mouse bandage brush clock eye
+immun: shield virus vaccine shield-check biohazard droplet thermometer lungs target dna-2 virus-search bandage swords microscope hand-sanitizer heart bone fingerprint shield-heart
+cardio: heart heartbeat droplet activity-heartbeat activity stethoscope heart-rate-monitor lungs run gauge vaccine clock test-pipe scale moon salt shoe pill
+sleep: moon moon-stars bed clock zzz stars alarm cloud coffee brain sunrise eye-closed lamp device-mobile-off mug book window heartbeat
+nutri: =food
+sportsci: run heartbeat barbell bike stopwatch swimming flame bone chart-line ball-football shoe yoga scale jump-rope lungs trophy droplet stretching
+senses: eye ear hand-finger mood-nerd flame snowflake music flower brain palette lemon volume candle ice-cream sun hand-stop eyeglass wave-sine cup pepper
+aid: first-aid-kit bandage phone ambulance heartbeat medical-cross flame droplet hand-stop thermometer lifebuoy clock emergency-bed heart alert-triangle car-crash bolt lungs helmet
+weather: cloud cloud-rain sun wind snowflake storm cloud-storm umbrella rainbow temperature droplet tornado mist sunrise cloud-snow haze cloud-fog moon sunset gauge
+miner: diamond pick mountain hexagon volcano cube hammer flame droplet prism microscope layers-subtract orbit map shovel diamonds sparkles salt backpack
+polar: snowflake mountain ship compass temperature-minus fish moon-stars tent flag sun wind anchor snowman map ripple dog feather
+neural: network topology-star-3 brain cpu matrix chart-dots-3 math-function binary-tree-2 eye layers-linked target chart-line database variable adjustments photo-ai message-chatbot circles-relation git-fork
+web: world browser code server wifi link lock cloud database mail cookie brand-html5 router device-laptop pointer world-www terminal-2 search packages route
+algo: binary-tree-2 sort-ascending route repeat git-branch search stack-2 hash arrows-sort list-numbers math-function binary arrows-shuffle topology-star-3 clock hierarchy-3 map-pin key
+chips: cpu cpu-2 device-sd-card circuit-diode binary bolt device-mobile device-desktop microscope stack-2 temperature circuit-switch-closed diamond server grid-dots device-floppy circuit-resistor settings layers-linked
+transp: train car plane ship bus bike truck steering-wheel traffic-lights road anchor helicopter rocket sailboat map-pin gas-station scooter ticket
+invent: bulb telescope phone wheel rocket camera printer engine radio plane settings gauge book-2 steam battery-2 train microscope windmill certificate device-landline-phone
+bias: brain eye mask arrows-split question-mark scale target dice-5 filter repeat puzzle bulb clock magnet cards thumb-up trending-up
+polit: building-bank flag gavel speakerphone scale columns-3 world users map checkbox shield microphone-2 certificate heart-handshake crown archive book building-monument news
+money: coin pig-money wallet chart-line cash moneybag credit-card receipt calculator building-bank chart-pie scale percentage coins umbrella briefcase home hourglass trending-up cash-banknote
+venture: =startup
+media: news device-tv camera microphone eye search speakerphone photo alert-triangle device-mobile mask message-circle radio world rss quote video filter bubble
+anthro: man skull bone campfire tools axe home users hand-stop world map music mask feather paw dna-2 wheat language
+relig: building-mosque building-church candle book moon star sun yin-yang building-pavilion bell flame hand-stop cross pray torii world feather om menorah ankh jewish-star
+ww2: plane map tank star radio shield train ship medal flag anchor radar-2 helmet mail submarine building-factory compass parachute bandage news key
+medi: building-castle sword shield crown horse axe bow book candle building-church script swords flag key coin feather windmill helmet hammer wheat
+explor: compass ship map anchor sailboat map-2 telescope world flag mountain tent route star binoculars wind sun feather fish coin backpack beach
+musicth: =music
+cinema: =film
+poetry: feather quote moon flower heart book-2 writing leaf candle star cloud-rain mail window butterfly snowflake hourglass sunset bookmark
+engl: =english
+game: puzzle chess-knight dice-5 cards target trophy ghost pacman diamond heart clover crown spade diamonds chess-rook grid-dots dice-3 tic-tac route flag star bolt device-gamepad-3

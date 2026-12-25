@@ -1,21 +1,59 @@
 /* Живые обложки: облака точек, которые собираются в форму по теме карточки и медленно вращаются.
    Всё считается на устройстве: один общий WebGL-холст рисует, карточка получает готовый кадр.
-   ART.palette(h, n) даёт цвета темы, ART.html(форма, зерно) место под обложку, ART.focus(карточка) оживляет активную. */
+   ART.look(тема) даёт её палитру для тёмного и светлого вида, ART.html(форма, зерно) место под обложку, ART.focus(карточка) оживляет активную. */
 (()=>{
 "use strict";
 const TAU=Math.PI*2,{sin,cos,sqrt,abs,PI,pow,min,max,floor}=Math;
 const rng=s=>{s=(s>>>0)||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 
-/* ---------- цвет: у темы один оттенок, у карточек три тональности ---------- */
+/* ---------- цвет: у темы один оттенок ---------- */
 function rgb(L,C,H){const a=C*cos(H*PI/180),b=C*sin(H*PI/180),l=pow(L+.3963377774*a+.2158037573*b,3),m=pow(L-.1055613458*a-.0638541728*b,3),s=pow(L-.0894841775*a-1.291485548*b,3);
   return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(x=>{x=x<=.0031308?12.92*x:1.055*pow(max(0,x),1/2.4)-.055;return x})}
 const hex=(L,C,H)=>{let c=C,v=rgb(L,c,H);while(c>0&&v.some(x=>x<-.002||x>1.002)){c-=.004;v=rgb(L,c,H)}return"#"+v.map(x=>Math.round(min(1,max(0,x))*255).toString(16).padStart(2,"0")).join("")};
-/* g фон, i текст, s поддержка, a акцент; тон 0 глубокий, 1 светлый, 2 насыщенный */
-const TONES=[0,1,0,2,1,0,2];
-function palette(h,n=0,a2){const t=TONES[n%TONES.length],k=a2??((h+(n%2?150:38))%360);
-  return t===1?[hex(.9,.034,h),hex(.23,.045,h),hex(.74,.075,h),hex(.56,.19,k)]:t===2?[hex(.43,.125,h),hex(.975,.012,h),hex(.66,.13,h),hex(.86,.14,k)]:[hex(.215,.045,h),hex(.95,.016,h),hex(.52,.09,h),hex(.8,.15,k)]}
-const css=p=>`--g:${p[0]};--i:${p[1]};--s:${p[2]};--a:${p[3]}`;
+/* Палитры подобраны вручную: фон, свечение на нём, значки и акцент живут вместе, у каждой есть глубокий и мягкий вид.
+   Порядок цветов: g фон, i текст, s значки, a акцент, b свечение. Текст на любом из них читается с контрастом не ниже 4,5.
+   Почти белого фона нет намеренно: так решил пользователь. */
+const SETS={
+ malachite:["0e2a24 f3ecdc c2a468 e6c684 1f4c3e","a9bca6 03120b 4e6c57 542b01 c7c9a3"],
+ navy:["121c33 f1ece4 c58f6c ecb592 2a3a60","a5b8cf 050d22 4b648a 5d240a d0c2bc"],
+ burgundy:["34121d f8ece4 cf9a86 f2c0a8 602535","d5aaa3 21020c 904c52 641029 debfa1"],
+ aubergine:["261a34 f3ebe2 c4aa86 e9cd9f 4a335f","bfaecc 140721 6d5884 581c49 d7c0b8"],
+ espresso:["2a1c15 f7ecdd d29a5c f4bc7c 533625","ccb191 190a03 815a31 601e00 dcc390"],
+ petrol:["0d2b33 f1ecdf cbb084 edcf98 1d5059","9cbdbf 001219 3c6c72 582608 c7c9a9"],
+ graphite:["1d2022 f0ebe1 b89f78 e4c493 3b403f","b8b6ac 0d0f10 666459 522b05 d0c5ab"],
+ olive:["26290f f4eedb c6b974 e9d78e 484c22","b9ba8b 0e1000 646734 582903 d4c68c"],
+ terracotta:["41200f f9ecdd 96b8a9 f5bf92 6e381c","e3a689 1f0500 904f36 0d3939 e8bd91"],
+ ice:["0f1a2b eef0ee 8db5c6 e9cc92 21405a","9ebace 040f1e 46687d 57240f bdc9c2"],
+ plum:["301527 f6ebe5 adb898 ebc8a6 582c45","cdabb9 1c0513 815369 28361e d7c2ab"],
+ forest:["16271c f4ede0 d6a594 f3c4b2 304f37","abbd9d 051206 516c4c 621f1c d7c2a6"],
+ cobalt:["18234f f2ece8 d9a58d f5c7ab 30418a","a7b4de 050730 4d5f9d 5c2114 cec1ce"],
+ oxblood:["3a1512 f9ebe0 a5b6ba f3c495 6c2c22","e2a597 210403 944b40 13333a e4be9b"],
+ lagoon:["062f2f f3ede1 e09a7e f8c1a4 115a54","94c1b3 001312 317065 631e0c c3caa5"],
+ smoke:["221f2c f3ebe6 cf9fac efc8ba 433c57","b7b2c7 0f0b1a 645e7c 5c1d35 d4c1bd"]};
+/* какая палитра у какой темы */
+const TOPIC={};for(const[k,l]of Object.entries({
+ malachite:"bio money save invest bioch pharma nutri logic",
+ navy:"space stars law polit tech rocket ww2 english",
+ burgundy:"med cardio cinema film books rushist",
+ aubergine:"ai psy neural relat music myth sleep",
+ espresso:"history cooking archeo anthro mukbang evo",
+ petrol:"ocean cs web explor engin health geo",
+ graphite:"cars mater chips archi geol transp gamet cyber",
+ olive:"zoo insect paleo food ancient fungi earn",
+ terracotta:"solar energy travel behav vet pets startup venture invent",
+ ice:"polar weather math robot chem miner immun",
+ plum:"brain neuro art gene senses fun relig musicth",
+ forest:"climate plants birds study micro cheat sportsci",
+ cobalt:"phys quant electro code algo light geom engl",
+ oxblood:"anat aid market fitness sport medi comedy lit",
+ lagoon:"science lab organ stats econ cross design",
+ smoke:"philos bias socio poetry media speech sound ling rus gaming python"}))l.split(" ").forEach(t=>TOPIC[t]=k);
+const NAMES=Object.keys(SETS),kit=n=>{const[d,l]=SETS[n].map(x=>x.split(" ").map(c=>"#"+c)),p=(document.documentElement.dataset.look==="light"?l:d).slice();p.d=d;p.l=l;return p};
+const look=t=>kit(TOPIC[t]||NAMES[hash(t)%NAMES.length]);
+/* по номеру оттенка: для игр и находок */
+const palette=h=>kit(NAMES[Math.floor(((h%360+360)%360)/360*NAMES.length)]);
+const css=p=>["g","i","s","a","b"].map((k,n)=>`--${k}d:${p.d[n]};--${k}l:${p.l[n]}`).join(";");
 
 /* ---------- формы: каждая точка это x,y,z, нормаль и доля акцентного цвета ---------- */
 function cloud(n){const d=new Float32Array(n*7);let k=0;return{d,n,get full(){return k>=n},p(x,y,z,nx=0,ny=0,nz=1,a=0){if(k<n){d.set([x,y,z,nx,ny,nz,a],k*7);k++}},end(){return d.subarray(0,k*7)}}}
@@ -177,5 +215,5 @@ const ABOUT=[["вирус|бактери|микроб|инфекц|оспа|ос
  ["деньг|рубл|копи(?:ть|лк)|вклад|зарплат|экономи[ияйт]|бюджет|подписк|покупк|налог|доход","coins"],["акци[ияй](?![а-яё]*в)|инвест|рынок|рынк|рост(?![а-яё])|график|статистик|процент|вероятн|индекс","ridges"],["книг|роман(?![а-яё])|читат|чтени|словар|слов[аоу]?(?![а-яё])|фраз|язык(?!и программ)|английск","pages"],["автомоб|машин(?!н)|дорог[аиеу](?![а-яё])|tesla|беспилот|водител","road"],
  ["музык(?!альн.. слух)|песн|альбом|пластинк|мелоди|концерт","vinyl"],["футбол|мяч|баскетбол|матч|чемпион","ball"],["кино|фильм|сериал|режисс|голливуд","cone"],["код[ауе]?(?![а-яё])|кодом|программир|github|уязвим|разработч|python|claude code|codex|баг[аи]?(?![а-яё])","code"],["иде[яюи]|изобрет|энерги[яию]|ламп|свет(?![а-яё])","bulbs"],["стартап|mvp|предпринимат","rocket"],["нейросет|нейронн|openai|gpt|claude|gemini|deepseek|модел[ьией]|агент|соцсет|интернет|сеть","net"],["толп|муравь","swarm"],["головоломк|парадокс|загадк|логик|узел","knot"],["привычк|дыхани|медитац|сон(?![а-яё])|стресс|сосредоточ|фокус|цикл","rings"],["эволюц|ракушк|ископаем|динозавр","shell"]].map(([r,f])=>[new RegExp("(?:^|[^а-яёa-z])(?:"+r+")","i"),f]);
 const about=(title,tags="")=>{for(const x of[title,tags]){let b=null;for(const[r,f]of ABOUT){const m=r.exec(x);if(m&&F[f]&&(!b||m.index<b[0]))b=[m.index,f]}if(b)return b[1]}return null};
-window.ART={morph,hands,burst,recolor:c=>{if(c)c._c=null},about,palette,css,hex,html,focus,still,draw,forms:formsOf,F,hash,has:f=>!!F[f],pick:(t,name,id)=>{const l=formsOf(t,name);return l[hash(id)%l.length]}};
+window.ART={look,morph,hands,burst,recolor:c=>{if(c)c._c=null},about,palette,css,hex,html,focus,still,draw,forms:formsOf,F,hash,has:f=>!!F[f],pick:(t,name,id)=>{const l=formsOf(t,name);return l[hash(id)%l.length]}};
 })();

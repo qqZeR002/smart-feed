@@ -5,14 +5,14 @@ const K=D3.K,{cl,mix,sm,mat,lights,cam,many,calm,FX}=K,{PI,sin,cos,abs,min,max,r
 
 const RUN={
 herd(say){const T=K.T,s=new T.Scene(),c=cam(30,0,6.2,7.6,0,0,0);lights(s,{p:[-4,8,3],k:2.5,sky:.8,sh:3});const G=new T.Group();s.add(G);
-  const disc=K.shade(new T.Mesh(new T.CylinderGeometry(R+.16,R+.22,.16,96),mat("#ef9d86",{roughness:.8})),0,1);disc.position.y=-.08;G.add(disc);
+  const disc=K.shade(new T.Mesh(new T.CylinderGeometry(R+.16,R+.22,.16,96),mat("#8a4a4a",{roughness:.8})),0,1);disc.position.y=-.08;G.add(disc);
   const B=K.shade(many(new T.CylinderGeometry(.045,.062,.2,9),mat("#ffffff",{roughness:.45}),N,G)),H=K.shade(many(new T.SphereGeometry(.054,10,8),mat("#ffffff",{roughness:.4}),N,G)),RG=many(new T.TorusGeometry(.1,.012,4,20),new T.MeshBasicMaterial({color:"#ffffff"}),N,G);
   const X=new Float32Array(N),Z=new Float32Array(N),PR=new Float32Array(N),HOP=new Float32Array(N),ST=new Uint8Array(N),TM=new Float32Array(N),HE=new Float32Array(N),NB=[],CL=Array.from({length:N},()=>new T.Color());
   /* люди стоят почти равномерно, но не по линейке; кто защищён, решает случай */
   for(let i=0;i<N;i++){const r=sqrt((i+.5)/N)*R,a=i*2.399963;X[i]=cos(a)*r+(random()-.5)*.05;Z[i]=sin(a)*r+(random()-.5)*.05;HE[i]=.88+random()*.24}
   const ord=Array.from({length:N},(_,i)=>i);for(let i=N-1;i>0;i--){const j=random()*(i+1)|0;[ord[i],ord[j]]=[ord[j],ord[i]]}ord.forEach((p,i)=>PR[p]=(i+.5)/N);
   for(let i=0;i<N;i++){const L=[];for(let j=0;j<N;j++)if(j!==i&&hypot(X[i]-X[j],Z[i]-Z[j])<NEAR)L.push(j);NB.push(L)}
-  const C={s:new T.Color("#ffffff"),v:new T.Color("#16b7a4"),i:new T.Color("#ff2d3f"),r:new T.Color("#8d7fa0"),d:new T.Color("#ef9d86")},o=new T.Object3D(),col=new T.Color();
+  const C={s:new T.Color("#d9c3b4"),v:new T.Color("#16b7a4"),i:new T.Color("#ff2d3f"),r:new T.Color("#8d7fa0"),d:new T.Color("#8a4a4a")},o=new T.Object3D(),col=new T.Color();
   let v=0,goal=0,own=0,sick=0,live=0,Q=[],time=0,wait=1.4,step=0,over=0,yaw=0,lastN=0,told="",shown=-1;const TRY=[0,.3,.6];
   const tell=t=>{if(t!==told){told=t;say(t)}},free=()=>N-round(v*N);
   const heal=()=>{ST.fill(0);Q=[];sick=live=0;over=0};
@@ -34,7 +34,7 @@ herd(say){const T=K.T,s=new T.Scene(),c=cam(30,0,6.2,7.6,0,0,0);lights(s,{p:[-4,
     tap(e){own=1;const p=K.onPlane(e,c,[0,1,0],.1);if(!p)return;G.worldToLocal(p);heal();wait=0;start(p.x,p.z);tell("Один человек заболел. Смотри, как далеко уйдёт")}}}
 };
 D3.add([
-["herd","Здоровье","#ffd9cc;#2b1626;#d81f3c","Когда вспышка гаснет сама","Веди вбок: меняй долю защищённых. Нажми, и кто-то заболеет","Каждый больной здесь заражает в среднем троих соседей. Пока защищённых мало, вспышка находит всё новых людей. Когда их достаточно, больному некого заразить, и она гаснет, не дойдя до многих, кто сам не защищён. Чем заразнее болезнь, тем больше нужно защищённых: для кори, где один больной заражает 12–18 человек, это около 95%. Модель простая: люди стоят на месте, а защита полная.","med health bio micro stats sci science pharma socio immun virus"]
+["herd","Здоровье","#26121f;#ffece4;#ff8a90","Когда вспышка гаснет сама","Веди вбок: меняй долю защищённых. Нажми, и кто-то заболеет","Каждый больной здесь заражает в среднем троих соседей. Пока защищённых мало, вспышка находит всё новых людей. Когда их достаточно, больному некого заразить, и она гаснет, не дойдя до многих, кто сам не защищён. Чем заразнее болезнь, тем больше нужно защищённых: для кори, где один больной заражает 12–18 человек, это около 95%. Модель простая: люди стоят на месте, а защита полная.","med health bio micro stats sci science pharma socio immun virus"]
 ],RUN);
 D3.order("hole net flock erode engine sunf herd string rain quake snow jam fourier deep heart wing atoms fill sand eye orbits xray year people cradle light weeks gold gears speed life dna sizes pend core moon water mobius earth tess".split(" "));
 })();

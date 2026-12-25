@@ -1,0 +1,106 @@
+/* Общий вид: спокойный фон темы из маленьких значков, крупная мысль, одно действие словами.
+   Каждая карточка несёт два набора цветов, тёмный (--gd…) и светлый (--gl…), здесь выбирается нужный. */
+@property --s{syntax:"<color>";inherits:true;initial-value:#5d6a73}
+@property --b{syntax:"<color>";inherits:true;initial-value:#2b2824}
+@property --a{syntax:"<color>";inherits:true;initial-value:#9cc4e8}
+:root{--base:#141210;--up:#1f1c19;--up2:#2d2925;--ink:#f3ecdf;--mute:#aaa092;--line:#f3ecdf1a;--g:#141210;--i:#f3ecdf;--s:#a8977c;--a:#e6c684;--b:#2b2824;--pat:46%}
+[style*="--gd"]{--g:var(--gd);--i:var(--id);--s:var(--sd);--a:var(--ad);--b:var(--bd)}
+html[data-look=light]{color-scheme:light;--base:#cbc1b0;--up:#d9cfbf;--up2:#b8ac98;--ink:#14100b;--mute:#3d352a;--line:#14100b2e;--g:#cbc1b0;--i:#14100b;--s:#75684f;--a:#6b3a14;--b:#e0d8ca;--pat:44%}
+html[data-look=light] [style*="--gd"]{--g:var(--gl);--i:var(--il);--s:var(--sl);--a:var(--al);--b:var(--bl)}
+
+/* ---------- узор ---------- */
+.mat{position:absolute;inset:0;pointer-events:none;transition:filter .5s var(--out),opacity .5s}
+.mat::before,.mat i{content:"";position:absolute;left:0;top:0;width:100%;height:100%}
+/* свечение второго цвета палитры */
+.mat::before{background:radial-gradient(120% 64% at 96% 18%,var(--b),color-mix(in srgb,var(--b) 0%,transparent)),radial-gradient(70% 36% at 0 62%,color-mix(in srgb,var(--b) 46%,transparent),color-mix(in srgb,var(--b) 0%,transparent))}
+/* внизу, где стоит текст, узор почти исчезает */
+.mat i{--p:color-mix(in srgb,var(--s) var(--pat),transparent);-webkit-mask-size:430px 880px;mask-size:430px 880px;background:linear-gradient(var(--p) 38%,color-mix(in srgb,var(--p) 42%,transparent) 60%,color-mix(in srgb,var(--p) 26%,transparent) 78%,color-mix(in srgb,var(--p) 20%,transparent))}
+.quizc .mat i,.bet .mat i,.qcard .mat i{background:linear-gradient(var(--p) 10%,color-mix(in srgb,var(--p) 36%,transparent) 40%,color-mix(in srgb,var(--p) 22%,transparent))}
+.card>:where(.art,.txt,.bar,.vbox,.under,.seekw,.qtop,.qz,.br-note){position:relative;z-index:1}
+
+/* ---------- верх и низ ---------- */
+.top{padding-inline:8px;gap:4px}.tabs{overflow:visible;padding:0 0 0 12px;-webkit-mask:none;mask:none}
+.tab{display:flex;align-items:center;gap:3px;padding:0;opacity:.999;font-size:16px;font-weight:600;letter-spacing:-.015em}.tab svg{width:18px;height:18px;opacity:.55}
+#tnow{flex:0 1 auto;border:0;background:none;color:inherit;height:46px;padding:0 12px;font-size:15px;font-weight:500;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tnow:empty{display:none}
+.nav{grid-template-columns:repeat(4,1fr);padding-inline:22px}.nav::before{display:none}.nav button{opacity:.56}
+@media(max-width:959px){.nav span{display:none}}
+
+/* ---------- карточка ---------- */
+.story .art{margin-top:calc(var(--sat) + 50px);animation:none}
+.story .txt{padding:6px 22px 0;gap:10px}
+.k{font-size:14.5px;font-weight:500;line-height:1.3;opacity:.74}
+.story .hk2{font-weight:650;font-size:min(clamp(33px,10.6vw,46px),var(--fit,99px));line-height:1.03;letter-spacing:-.042em}
+.story.longh .hk2{font-size:min(clamp(28px,8.5vw,38px),var(--fit,99px));line-height:1.06}
+.story h2{opacity:.82}
+.bar{padding:0 0 6px;margin-right:-12px}.card.story .bar{margin-right:-12px}
+.go{border:0;background:none;color:inherit;min-height:48px;padding:0 14px 0 0;margin-right:auto;font-size:16px;font-weight:650;letter-spacing:-.02em;text-align:left}.go:active{opacity:.6}
+.bar:not(:has(.go)){justify-content:flex-end}
+.story:not(.exp) .bar [data-a=share]{display:grid}.ia{height:48px}
+.card.gamecard .txt>.head>h2{opacity:1}
+/* ролик стоит на фоне своей темы */
+.card.vid{--g:inherit;--i:inherit;background:var(--g);color:var(--i)}
+.card.vid[style]{--g:var(--gd);--i:var(--id)}html[data-look=light] .card.vid[style]{--g:var(--gl);--i:var(--il)}
+.card.vid .under,.card.vid .seekw{color:var(--i)}.card.vid .under{padding:14px 22px 0}.card.vid .bar{padding:0 12px 6px 22px;margin:0;flex:none}.card.vid .seekw{padding:4px 22px 0}
+.card.vid .cap{gap:5px}.card.vid .cap b{font-size:20px;line-height:1.18;letter-spacing:-.025em}
+.vbox iframe,.vbox .ph{box-shadow:0 18px 50px -22px #0009}
+.seek::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--i) var(--v),color-mix(in srgb,var(--i) 22%,transparent) var(--v))}.seek::-webkit-slider-thumb{background:var(--i)}
+.seek::-moz-range-track{background:color-mix(in srgb,var(--i) 22%,transparent)}.seek::-moz-range-progress,.seek::-moz-range-thumb{background:var(--i)}
+
+/* ---------- статья: тот же фон, что у карточки, только мутнее ---------- */
+.card.story.exp{container-type:size}
+.story.exp>.mat{position:sticky;top:0;inset:0 auto auto 0;height:0;width:100%;filter:blur(2.6px);opacity:.6}
+html:not([data-look=light]) .story.exp>.mat{opacity:.85}
+.story.exp>.mat::before,.story.exp>.mat i{height:100cqh}.story.exp>.mat i{background:color-mix(in srgb,var(--p) 78%,transparent)}
+.story.exp>.txt{padding-top:calc(var(--sat) + 30px)}
+.story.exp .art{display:none}.story.exp .art:has(.vbox,.cover){display:block;height:34cqh;margin-top:calc(var(--sat) + 18px)}.story.exp .art:has(.vbox,.cover)+.txt{padding-top:18px}
+.story.exp .k{display:none}.story.exp h2{opacity:1!important;font-size:clamp(31px,9vw,40px);font-weight:650;line-height:1.06;letter-spacing:-.04em}
+.story.exp .tb{background:none;color:inherit;margin:0;padding:4px 0 40px;font-size:18px;line-height:1.6;gap:32px}
+.tb section{gap:14px}.tb h3{font-size:23px;line-height:1.16;letter-spacing:-.03em;font-weight:650}.tb .lead{font-size:21px;line-height:1.42}
+.tb .act{--i:inherit}
+.story.exp .tk{background:color-mix(in srgb,var(--i) 8%,transparent);color:inherit}
+.pn{margin:14px 0 8px;display:grid;gap:8px}.pn b{font-size:clamp(58px,19vw,92px);line-height:.9;font-weight:700;letter-spacing:-.06em;color:var(--a)}.pn span{font-size:19px;line-height:1.35;font-weight:600;letter-spacing:-.015em}
+.nx{border-top-color:color-mix(in srgb,var(--i) 16%,transparent)}.nx-q,.nx .rw{background:color-mix(in srgb,var(--i) 9%,transparent);color:inherit}.nx .rw small{color:inherit;opacity:.7}
+.fnd{margin-top:16px;font-size:15px;opacity:.8}
+.card.story.exp .bar{margin:0 -22px;padding:4px 10px 8px 22px;color:var(--i);--i:inherit;--g:inherit;background:linear-gradient(#0000,var(--card-g,var(--g)) 34%);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* статья экранами */
+.card.dk>.mat{filter:blur(2.6px);opacity:.6}.dk-n,.dk-3,.tz{background-color:color-mix(in srgb,var(--i) 9%,var(--g))}
+
+/* ---------- шторки ---------- */
+.etc{display:grid;margin:0 -10px}.etc h2{font-size:22px;padding:4px 10px 8px}.etc button{display:flex;align-items:center;gap:14px;min-height:54px;border:0;background:none;color:inherit;padding:0 10px;font-size:17px;font-weight:500;letter-spacing:-.012em;text-align:left;border-radius:16px}.etc button:active{background:color-mix(in srgb,var(--i) 8%,transparent)}.etc svg{flex:none;width:23px;height:23px}
+.feeds button[aria-pressed=true]{font-weight:700}.feeds button[aria-pressed=true]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--a);margin-left:auto}
+
+/* ---------- разделы ---------- */
+.tile .mat i{-webkit-mask-size:301px 616px;mask-size:301px 616px;background:linear-gradient(color-mix(in srgb,var(--p) 45%,transparent),var(--p) 45%,var(--p) 62%,color-mix(in srgb,var(--p) 45%,transparent))}.tile>b,.tile>span{z-index:1}.tile{border-radius:20px}.tile>b{align-self:start;font-size:16px}
+.rw .th .mat i{-webkit-mask-size:215px 440px;mask-size:215px 440px;background:var(--p)}
+.ob-a .mat i{background:var(--p)}
+.br i::before{background:var(--s)}
+.toback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);min-height:40px;padding:0;margin:-8px 0 2px;font-size:15px;font-weight:500}.toback svg{width:20px;height:20px}.shelfm{margin-bottom:14px}
+.row.stick{background:linear-gradient(#0000,var(--base) 38%)}.chip[aria-pressed=true]{background:var(--ink);color:var(--base)}
+
+/* ---------- светлый вид: то, что раньше было рассчитано только на тёмный ---------- */
+html[data-look=light] :is(.gameov,.qcard,.gt,.gamecard,.sh-w){--cell:color-mix(in oklab,#fffaf0 34%,var(--g));--on:#fff}
+html[data-look=light] .sh{background:color-mix(in oklab,var(--b) 40%,var(--g))}
+html[data-look=light] .toast{background:#1f1b16!important;color:#f3ecdf!important}
+.cal i[data-l="1"]{background:color-mix(in oklab,var(--a) 30%,var(--up2))}.cal i[data-l="2"]{background:color-mix(in oklab,var(--a) 62%,var(--up2))}.cal i[data-l="3"]{background:var(--a)}
+/* карта знаний всегда ночная, как небо */
+.mapc,.kmap{--ink:#f3f5f6;--mute:#9aa5ad;--base:#0c0f12;--i:#f3f5f6;--g:#0c0f12;color:#f3f5f6}
+@media(max-height:700px){.story .hk2{font-size:min(9.4vw,38px,var(--fit,99px))}.story.longh .hk2{font-size:min(7.8vw,33px,var(--fit,99px))}}
+@media(min-width:960px){.nav{padding-inline:16px}.go:hover,.ia:hover{opacity:.7}}
+.quizc h2{opacity:1}.hk2 .num{margin-bottom:-.03em}
+/* описание ролика тоже в цвете темы, без белого листа */
+.card.vid>.dsc{--g:var(--gd);--i:var(--id);--line:color-mix(in srgb,var(--i) 14%,transparent);background:color-mix(in srgb,var(--i) 5%,var(--g));color:var(--i)}
+html[data-look=light] .card.vid>.dsc{--g:var(--gl);--i:var(--il);background:color-mix(in oklab,var(--b) 40%,var(--g))}
+/* светлый вид: тёмное по цветному читается хуже, поэтому буквы плотнее, второстепенный текст темнее, узор под текстом почти исчезает */
+html[data-look=light] .card>.mat i{background:linear-gradient(var(--p) 30%,color-mix(in srgb,var(--p) 26%,transparent) 54%,color-mix(in srgb,var(--p) 10%,transparent) 70%)}
+html[data-look=light] :is(.quizc,.bet,.qcard)>.mat i{background:linear-gradient(var(--p) 8%,color-mix(in srgb,var(--p) 24%,transparent) 34%,color-mix(in srgb,var(--p) 10%,transparent) 60%)}
+html[data-look=light] .story.exp>.mat,html[data-look=light] .card.dk>.mat{opacity:.42}
+html[data-look=light] :is(.story h2,.k,.meta>*,.gamecard .head p,.q-head span,.dk-f,.br-note,.nx .rw small,.d3-q small,.tr small,.r-lv span,.rul p,.fnd,.act.more small){opacity:.92}
+html[data-look=light] :is(.tb,.story:not(.exp,.quizc,.gamecard) h2,.dk-p p,.dk-p li,.rul p,.q-fb p,.gs-f p,.dsc p){font-weight:500}
+html[data-look=light] .story.exp .tb :is(h3,b,strong){font-weight:700}
+html[data-look=light] .nav button{opacity:.72}html[data-look=light] .nav button[aria-current]{opacity:1}
+/* плашки, которые светлые в обоих видах, держат тёмный текст */
+:is(.kk.near,.wc.near,.lf:not(.d3-l),.ac,.t15){color:#14181c}:is(.c0,.c1,.c2,.c3,.c4,.c5){color:#14181c!important}
+/* «Лоскуты»: числа цвета текста, поэтому лоскуты в тёмном виде глубже */
+.pt i{color:var(--ct)}html:not([data-look=light]) .pt-o b{background:color-mix(in oklab,var(--c) 48%,var(--g)) padding-box}
+.ac.cat,.t15.ok{color:var(--on)}
+.toast{background:#f3ecdf;color:#141210}

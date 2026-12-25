@@ -33,15 +33,13 @@ const TOPICS={
 /* большие темы знаний: список в know/topics.js, карточки в know/<ключ>.json. Цвета считаются из оттенка h */
 const KNOW=window.KNOW||[],KN=new Set(KNOW.map(t=>t.k));
 for(const t of KNOW)TOPICS[t.k]={n:t.n,h:t.h,c:`hsl(${t.h} 55% 22%)`,k:`hsl(${t.h} 90% 91%)`,a:`hsl(${(t.h+150)%360} 85% 68%)`};
-/* у темы один оттенок (0–360); карточки берут его в трёх тональностях, см. ART.palette */
+/* оттенок (0–360) нужен карте знаний; цвета карточек берутся из готовых палитр, см. ART.look */
 const HUE={ai:255,tech:232,science:290,space:272,brain:350,history:55,books:72,code:155,save:112,earn:38,startup:200,psy:322,health:182,english:18,fun:300,comedy:342,mukbang:46,cooking:28,food:130,fitness:165,sport:146,cars:242,gaming:284,film:264,music:310,travel:212,invest:160};
 const hueOf=k=>{const t=TOPICS[k];if(HUE[k]!=null)return HUE[k];if(t?.h!=null)return HUE[k]=+t.h;return HUE[k]=(ART.hash(k)*137)%360};
-const palOf=(k,n)=>ART.palette((hueOf(k)+(n%5-2)*5+360)%360,n);
+const palOf=k=>ART.look(k),cssOf=k=>ART.css(palOf(TOPICS[k]?k:"science"));
 /* фигура по содержанию карточки; если такая недавно была в ленте, берётся другая фигура темы */
 const lastForms=[],formMemo=new Map();
 const formOf=it=>formMemo.get(it.id)||ART.about(it.title+" "+(it.hook||""),(it.tags||[]).join(" "))||ART.pick(it.topic,TOPICS[it.topic]?.n,it.id);
-function feedArt(it){let f=formOf(it);if(!formMemo.has(it.id)){if(lastForms.includes(f))f=ART.forms(it.topic,TOPICS[it.topic]?.n).find(x=>!lastForms.includes(x))||f;formMemo.set(it.id,f);lastForms.push(f);if(lastForms.length>4)lastForms.shift()}return ART.html(f,it.id)}
-const artOf=(k,id,it)=>ART.html(it?formOf(it):ART.pick(k,TOPICS[k]?.n,id),id);
 /* группы тем для знакомства */
 const GROUPS=[["Знания",["ai","tech","science","space","brain","history","psy","health","code","books","english"]],
   ["Деньги и карьера",["earn","save","invest","startup"]],
@@ -67,7 +65,10 @@ const ICON={
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
  on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
- x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ etc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect class="f" x="4.6" y="6.8" width="14.8" height="13.6" rx="3.2"/><path d="M7.4 3.600h9.2" stroke-linecap="round"/></svg>',
  look:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle class="f" cx="10.8" cy="10.8" r="6.6"/><path d="M15.8 15.800l4.6 4.6"/></svg>',
  play2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect class="f" x="3.6" y="3.6" width="7.2" height="7.2" rx="2"/><circle class="f" cx="16.8" cy="7.2" r="3.7"/><path class="f" d="M7.2 13.500l3.9 6.900H3.300z"/><rect class="f" x="13.2" y="13.4" width="7.2" height="7.2" rx="2"/></svg>',
@@ -178,8 +179,7 @@ function buildOrder(){
   if(P.done&&KNOW.length&&!P.knowV)res.splice(2,0,{id:"know-new",kind:"knownew",topic:"science"});
   /* два вопроса рядом утомляют: между ними не меньше трёх обычных карточек, лишние показываются как простые статьи */
   plain.clear();let far=9;for(const x of res){if(x.kind==="recall")far=0;else if(APP.guess(x.id)){if(far<4)plain.add(x.id);else far=0}far++}
-  /* живые 3D-модели: первая рано, дальше через восемь карточек; каждая приходит в ленту один раз, все вместе лежат в Обзоре */
-  D3.list.filter(x=>!seen.has(x.id)).slice(0,6).forEach((x,i)=>{const at=4+i*9;if(at<=res.length)res.splice(at,0,x)});
+  /* 3D-модели в ленту не подмешиваем: они лежат в «Обзоре» и открываются из статьи */
   return res;
 }
 /* разбавляем: лёгкий ролик примерно каждые 6 карточек, мини-игра или квиз примерно каждые 5 */
@@ -243,37 +243,44 @@ const coverAt=new Map();let paletteNo=0;
 const coverSize=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return Math.min(21,Math.max(6,88/w),t.length>40?13:t.length>16?16:21)};
 /* самое длинное слово заголовка должно помещаться в строку */
 const fitW=t=>{const w=Math.max(...String(t).split(/[\s-]+/).map(x=>x.length));return w>13?` style="--fit:${Math.floor(570/w*Math.min(1.25,innerWidth/390))}px"`:""};
-const readLabel=(it,en)=>en||!it.long?"Читать":`Читать<small>${+it.long||2} мин</small>`;
+const readLabel=(it,en)=>{const n=+it.long||2;return en||!it.long?"Читать":`Читать, ${n} ${PLAY.plural(n,"минута","минуты","минут")}`};
+/* под карточкой одно действие словами, закладка и «Ещё»; всё остальное лежит в шторке */
+const ib=(a,ic,lb,pr,o="")=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}${o}>${ic}</button>`;
+const tail=it=>`${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${ib("etc",ICON.etc,"Ещё")}${ib("like",ICON.like,"Интересно",!!P.likes[it.id]," hidden")}${ib("nope",ICON.x,"Не интересно",null," hidden")}`;
+const barHTML=(it,go)=>`<div class="bar">${go}${tail(it)}</div>`;
+function etc(it,card){const n=document.createElement("div"),L=[["like",P.likes[it.id]?"Больше не отмечать":"Интересно, показывай такое чаще",ICON.like],["nope","Не интересно",ICON.x],...(it.kind!=="video"&&it.kind!=="quiz"&&"speechSynthesis" in window?[["listen",card.querySelector('[data-a="listen"]')?.dataset.on?"Остановить чтение":"Слушать",ICON.on]]:[]),...(it.kind==="quiz"?[]:[["share","Отправить картинкой",ICON.share]]),["topic",`Лента «${esc(TOPICS[it.topic]?.n||"")}»`,ICON.look]];
+  n.className="etc";n.innerHTML=L.map(([a,t,ic])=>`<button data-e="${a}">${ic}<span>${t}</span></button>`).join("");const close=PLAY.sheet(document.body,n,card.getAttribute("style"));
+  n.onclick=e=>{const a=e.target.closest("[data-e]")?.dataset.e;if(!a)return;close();if(a==="share")APP.share(it);else if(a==="topic")setFilter(it.topic);else if(a==="listen")listen(it);else card.querySelector(`[data-a="${a}"]`)?.click()}}
 function cardHTML(it){
-  const T=TOPICS[it.topic]||TOPICS.ai,isNew=it.ts&&Date.now()-it.ts<864e5*2&&!seen.has(it.id);
+  const T=TOPICS[it.topic]||TOPICS.ai;
   const meta=[esc(T.n),it.kind==="video"?(it.short?"Короткое видео":"Полное видео, надолго"):"",sPos.get(it.id)?esc("Серия: "+sPos.get(it.id)):"",esc(KIND[it.kind]||""),fmtDate(it.date),esc(it.source_title||"")].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
   const vocab=Array.isArray(it.vocab)&&it.vocab.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:"";
   const more=it.more?`<details><summary>${it.reveal==="Показать ответ"?"Показать ответ":"Подробнее"}</summary><p>${esc(it.more)}</p>${okUrl(it.source_url)&&it.kind!=="video"?`<p class="meta">Источник: ${esc(it.source_title||"")}</p>`:""}</details>`:"";
   if(it.kind==="knownew")return knowNewHTML(it);
   if(it.kind==="scene")return D3.html(it);
-  if(it.kind==="recall")return APP.recallHTML(it,ART.css(palOf(TOPICS[it.topic]?it.topic:"brain",paletteNo++)));
-  if(it.kind==="game"){const g=PLAY.get(it.game),n=paletteNo++;return PLAY.cardHTML(it,g?.topic&&TOPICS[g.topic]?ART.css(palOf(g.topic,n)):PLAY.pal?PLAY.pal(it.game,n):ART.css(ART.palette(ART.hash(it.game)%360,n)),esc)}
+  if(it.kind==="recall"){paletteNo++;return APP.recallHTML(it,cssOf(it.topic))};
+  if(it.kind==="game"){const g=PLAY.get(it.game);paletteNo++;return PLAY.cardHTML(it,g?.topic&&TOPICS[g.topic]?cssOf(g.topic):PLAY.pal(it.game),esc)}
   if(it.kind==="video"&&okVid(it.video_id)){
-    const R=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}"${pr!=null?` aria-pressed="${pr}"`:""} aria-label="${lb}" title="${lb}">${ic}</button>`,yt=!it.platform,th=yt?`background-image:url(https://i.ytimg.com/vi/${esc(it.video_id)}/hqdefault.jpg)`:"";
-    return `<article class="card vid tt" data-id="${esc(it.id)}" style="--c:${T.c};--k:${T.k}">
-    ${yt?`<div class="amb" style="${th}"></div>`:""}<div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-p="${esc(it.platform||"yt")}" data-l="${esc(it.lang||"en")}"><div class="ph" style="${th}"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
-    <div class="under"><button class="cap" data-a="desc" aria-label="Описание: ${esc(it.title)}"><span class="meta"><span>${esc(T.n)}</span><span>${esc(it.source_title||"")}</span></span><b>${esc(it.title)}</b></button>${R("like",ICON.like,"Интересно",!!P.likes[it.id])}${R("save",ICON.save,"Сохранить",!!P.saves[it.id])}${R("nope",ICON.x,"Не интересно")}</div>
+    const yt=!it.platform,th=yt?`background-image:url(https://i.ytimg.com/vi/${esc(it.video_id)}/hqdefault.jpg)`:"";
+    return `<article class="card vid tt" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" style="${cssOf(it.topic)}">${MATTER.html(it.topic,it.id)}
+    <div class="vbox${it.short?" tall":""}" data-v="${esc(it.video_id)}" data-p="${esc(it.platform||"yt")}" data-l="${esc(it.lang||"en")}"><div class="ph" style="${th}"><button data-a="playv" aria-label="Смотреть">${ICON.play}</button></div><div class="sub" hidden></div></div>
+    <div class="under"><button class="cap" data-a="desc" aria-label="Описание: ${esc(it.title)}"><b>${esc(it.title)}</b><span class="meta"><span>${esc(it.source_title||"")}</span></span></button></div>
     <div class="seekw"><input type="range" class="seek" min="0" max="1000" value="0" aria-label="Перемотка видео"><span class="tm">0:00</span></div>
+    ${barHTML(it,`<button class="go" data-a="desc">О чём это</button>`)}
     <div class="dsc" hidden><div class="sh-in"><button class="ib sh-x" data-a="undesc" aria-label="Закрыть">${ICON.x}</button>
-    <div class="meta">${meta}</div><h2>${esc(it.title)}</h2>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
+    <h2>${esc(it.title)}</h2><div class="meta">${meta}</div>${hook(it)}<p>${esc(it.body)}</p>${vocab}${more}${actions(it,T)}</div></div></article>`;
   }
   const quiz=it.kind==="quiz"&&Array.isArray(it.options),en=filter==="english"&&!!it.en&&!quiz,/* обложку одной книги дважды подряд не показываем: у второй карточки живая фигура */book=it.kind==="book"&&it.book_title&&!(paletteNo-(coverAt.get(it.book_title)??-99)<14&&coverAt.get(it.book_title)!==paletteNo);if(book)coverAt.set(it.book_title,paletteNo);
-  const n=paletteNo++,pal=palOf(it.topic,n),mark=it.day?"В этот день, "+it.day:isNew?"Свежее":it.rev?"Переписано":it.nb?"Из соседней темы":"";
+  const n=paletteNo++,mark=it.day?"В этот день":book?"Книга":"";
   const bet=!quiz&&!en&&!it.day&&!book&&!okVid(it.video_id)&&!plain.has(it.id)?APP.guess(it.id):null,yr=it.day&&/^\d{3,4} год$/.test(it.day)?it.day.slice(0,-4):"",hk=it.hook?APP.hookHTML(it.hook):null;
-  const ib=(a,ic,lb,pr)=>`<button class="ia" data-a="${a}" aria-label="${lb}" title="${lb}"${pr!=null?` aria-pressed="${pr}"`:""}>${ic}</button>`;
-  return `<article class="card story${bet?" bet":n%3===1&&!quiz&&!yr?" alt":n%4===2&&!quiz&&!book&&!it.day&&!okVid(it.video_id)?" crop":""}${quiz?" quizc":""}${hk?.num&&!bet?" hasnum":""}${(it.hook||"").length>58?" longh":""}" data-id="${esc(it.id)}" data-n="${n}"${en?' data-en="1"':""} style="${ART.css(pal)}">
-  ${MATTER.html(it.topic,it.id)}<div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover" style="--fs:${coverSize(it.book_title)}cqh"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:feedArt(it)}</div>
-  <div class="txt"><div class="head"><div class="meta"><button data-a="topic">${esc(T.n)}</button><span>${bet?"Угадай, потом узнай":mark||esc(KIND[it.kind]||"")}</span>${it.day?"":`<span>${fmtDate(it.date)}</span>`}</div>
+  return `<article class="card story${bet?" bet":""}${book?" bookc":""}${quiz?" quizc":""}${hk?.num&&!bet?" hasnum":""}${(it.hook||"").length>58?" longh":""}" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" data-n="${n}"${en?' data-en="1"':""} style="${cssOf(it.topic)}">
+  ${MATTER.html(it.topic,it.id)}<div class="art">${okVid(it.video_id)?`<div class="vbox inart" data-v="${esc(it.video_id)}" data-l="${esc(it.lang||"ru")}"><div class="ph"><button data-a="playv" aria-label="Смотреть видео">${ICON.play}</button><span class="vl">Видео по теме</span></div><div class="sub" hidden></div></div>`:book?`<div class="cover" style="--fs:${coverSize(it.book_title)}cqh"><span>${esc(it.author)}</span><b>${esc(it.book_title)}</b><span>${esc(it.year||"")}</span></div>`:""}</div>
+  <div class="txt"><div class="head">${mark?`<p class="k">${mark}</p>`:""}
   ${yr?`<p class="year">${yr}</p>`:""}${bet?`<p class="hk2">${APP.wordsHTML(bet.q)}</p><div class="gs" data-gs="${esc(it.id)}"></div>`:it.hook?`<p class="hk2"${fitW(it.hook)}>${hk.html}</p>`:""}<h2 ${quiz||it.day?"":'data-a="open"'}>${esc(it.day?it.body:en?it.en_title||it.title:it.title)}</h2></div>
   ${quiz?`<div class="opts">${it.options.slice(0,4).map((o,i)=>`<button class="opt" data-q="${i}">${esc(o)}</button>`).join("")}</div><p class="qa" hidden></p>`
   :en?`<div class="tb"><button class="act" data-a="tr">Перевод на русский</button><div class="lang-en">${enText(it)}<p class="meta">Нажми на предложение, чтобы увидеть перевод. Подчёркнутые слова переводятся по нажатию.</p></div><div class="lang-ru" hidden><p><b>${esc(it.title)}</b></p><p>${esc(it.body)}</p>${it.more?`<p>${esc(it.more)}</p>`:""}</div>${vocab}</div>`
   :`<div class="tb"></div>`}
-  <div class="bar">${quiz?"":it.day?`<button class="act more" data-a="topic">По теме</button>`:`<button class="act more" data-a="open">${readLabel(it,en)}</button>`}${ib("like",ICON.like,"Интересно",!!P.likes[it.id])}${ib("nope",ICON.x,"Не интересно")}${ib("save",ICON.save,"Сохранить",!!P.saves[it.id])}${"speechSynthesis" in window?ib("listen",ICON.on,"Слушать"):""}${quiz?"":ib("share",ICON.share,"Поделиться картинкой")}</div></div></article>`;
+  ${barHTML(it,quiz?"":it.day?`<button class="go" data-a="topic">Ещё по теме</button>`:`<button class="go" data-a="open">${readLabel(it,en)}</button>`)}</div></article>`;
 }
 /* один раз показываем новые темы: человек сам включает нужные */
 function knowNewHTML(it){const g=new Map();for(const t of KNOW)(g.get(t.g)||g.set(t.g,[]).get(t.g)).push(t);
@@ -299,7 +306,7 @@ function render(){
   $("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;
 }
 /* последний экран: вернуть обычную верхнюю панель */
-const endIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){ART.focus(null);MATTER.focus(null);D3.focus(null);APP.deckClose();if(activeCard?.classList.contains("exp"))collapse(activeCard);leave();if(filter==="session"){APP.sessionCard("");e.target.innerHTML=APP.sessionEnd()}topMode(e.target)}},{threshold:.6});
+const endIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){ART.focus(null);D3.focus(null);APP.deckClose();if(activeCard?.classList.contains("exp"))collapse(activeCard);leave();if(filter==="session"){APP.sessionCard("");e.target.innerHTML=APP.sessionEnd()}topMode(e.target)}},{threshold:.6});
 /* бесконечная лента без повторов: когда в своих темах всё просмотрено, добираем непросмотренное из соседних тем.
    Уже прочитанное не повторяем. Новое приходит раз в день. */
 function refill(){
@@ -318,12 +325,13 @@ function more(){
   endIO.observe(end);APP.hydrate();
   document.querySelectorAll("#feed .card[data-id]:not([data-o])").forEach(c=>{c.dataset.o=1;io.observe(c)});
 }
+/* сверху только название ленты; нажатие открывает список */
+let FEEDS=[];
 function chips(){
   const ks=(P.topics.length?P.topics:Object.keys(TOPICS)).filter(k=>TOPICS[k]).slice().sort((a,b)=>score({topic:b})-score({topic:a})).slice(0,10);
   if(TOPICS[filter]&&!ks.includes(filter))ks.unshift(filter);
-  const all=[["for","Для тебя"],["session",filter==="session"?APP.sessionTab():"Сеанс"],...(filter==="search"?[["search","Поиск: "+sq.slice(0,24)]]:filter==="saved"?[["saved","Сохранённое"]]:filter==="games"?[["games","Игры подряд"]]:[]),...ks.map(k=>[k,TOPICS[k].n])];
-  $("chips").innerHTML=all.map(([k,n])=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${esc(n)}</button>`).join("");
-  $("chips").querySelector('[aria-pressed="true"]')?.scrollIntoView({inline:"center",block:"nearest"});
+  FEEDS=[["for","Для тебя"],["session",filter==="session"?APP.sessionTab():"Сеанс на время"],...(filter==="search"?[["search","Поиск: "+sq.slice(0,24)]]:filter==="saved"?[["saved","Сохранённое"]]:filter==="games"?[["games","Игры подряд"]]:[]),...ks.map(k=>[k,TOPICS[k].n])];
+  $("chips").innerHTML=`<button class="tab" aria-haspopup="dialog" aria-label="Выбрать ленту"><span${filter==="session"?' data-f="session"':""}>${esc(FEEDS.find(x=>x[0]===filter)?.[1]||"Для тебя")}</span>${ICON.down}</button>`;
 }
 const cards=()=>[...document.querySelectorAll("#feed .card")];
 const cur=()=>Math.round($("feed").scrollTop/Math.max(1,$("feed").clientHeight));
@@ -420,12 +428,12 @@ const io=new IntersectionObserver(es=>{
   for(const e of es){if(!e.isIntersecting)continue;const card=e.target,id=card.dataset.id;
     if(activeCard&&activeCard!==card){pauseVideo(activeCard);stopSpeech()}
     if(activeCard&&activeCard!==card&&activeCard.classList.contains("exp"))collapse(activeCard);
-    if(activeCard!==card)APP.deckClose();activeCard=card;topMode(card);ART.focus(card);MATTER.focus(card);D3.focus(card);APP.enter(card);leave();APP.seenCard(card);if(!card.dataset.dy){card.dataset.dy=1;day("c")}dwell={id,t:Date.now(),card};if(filter==="session")APP.sessionCard(id);if(card.dataset.g)PLAY.shown(card.dataset.g);else if(!id.startsWith("rc-"))seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
+    if(activeCard!==card)APP.deckClose();activeCard=card;topMode(card);ART.focus(card);D3.focus(card);APP.enter(card);leave();APP.seenCard(card);if(!card.dataset.dy){card.dataset.dy=1;day("c")}dwell={id,t:Date.now(),card};if(filter==="session")APP.sessionCard(id);if(card.dataset.g)PLAY.shown(card.dataset.g);else if(!id.startsWith("rc-"))seen.add(id);clearTimeout(io.t);io.t=setTimeout(()=>LS.set("sf.seen",[...seen].slice(-6000)),800);
     if(card.classList.contains("vid"))startVideo(card);
     // фоновая подготовка: только ближайший следующий ролик, чтобы не тратить трафик и батарею
     const list=cards(),i=list.indexOf(card),nx=list.slice(i+1,i+3).find(c=>c.classList.contains("vid"));
     if(nx)setTimeout(()=>{if(activeCard===card)startVideo(nx,true)},1200);
-    prunePlayers();PLAY.sweep();for(const c of list.slice(i,i+3)){D3.warm(c);if(c.classList.contains("qcard"))PLAY.mount(c);const v=c.querySelector("canvas.live");if(c!==card){if(v)ART.still(v);MATTER.still(c);APP.prep(c)}}
+    prunePlayers();PLAY.sweep();for(const c of list.slice(i,i+3)){D3.warm(c);if(c.classList.contains("qcard"))PLAY.mount(c);const v=c.querySelector("canvas.live");if(c!==card){if(v)ART.still(v);APP.prep(c)}}
     if(cards().length-cards().indexOf(card)<=4)more();
   }
 },{threshold:.6});
@@ -463,7 +471,8 @@ $("feed").addEventListener("click",e=>{
     card.querySelectorAll('[data-a="like"]').forEach(x=>x.setAttribute("aria-pressed",on));save();if(on)toast("Покажу больше похожего")}
   if(a==="nope"){bump(it,-1.5);P.disliked.push({id:it.id,t:it.title.slice(0,90),topic:it.topic});P.disliked=P.disliked.slice(-200);save();toast("Понял, такого будет меньше");
     pauseVideo(card);const nx=card.nextElementSibling;card.style.transition="opacity .3s";card.style.opacity=0;setTimeout(()=>{players.get(card)?.destroy?.();players.delete(card);card.remove();nx&&$("feed").scrollTo({top:nx.offsetTop})},300);return}
-  if(a==="save"){const on=!P.saves[it.id];if(on)P.saves[it.id]=1;else delete P.saves[it.id];card.querySelectorAll('[data-a="save"]').forEach(x=>x.setAttribute("aria-pressed",on));save();if(on)toast("Сохранено")}
+  if(a==="save"){const on=!P.saves[it.id];if(on)P.saves[it.id]=1;else delete P.saves[it.id];card.querySelectorAll('[data-a="save"]').forEach(x=>x.setAttribute("aria-pressed",on));save();if(on)toast("Сохранено, лежит в профиле")}
+  if(a==="etc"){etc(it,card);return}
   if(a==="share"){APP.share(it);return}
   if(a==="listen")listen(it,b);
   if(a==="topic"){setFilter(it.topic);return}
@@ -476,15 +485,18 @@ $("feed").addEventListener("click",e=>{
 });
 /* подробная статья на несколько экранов: грузится отдельным файлом только при открытии */
 /* полная статья разворачивается прямо в карточке: картинка сворачивается, текст листается внутри, «Свернуть» возвращает как было */
+/* одна выноска на статью: предложение с одним заметным числом, само число крупно */
+function pullNum(L){if(L.short)return null;let b=null;for(const x of L.sections||[])for(const p of x.p||[])for(const s of p.split(/(?<=[.!?])\s+(?=[А-ЯЁ«A-Z\d])/)){const m=[...s.matchAll(/(?<![\wа-яё.,-])\d+(?:[\s\u00a0]\d{3})*(?:,\d+)?(?:\s?%|\s(?:раз|тысяч|миллион|миллиард|градус|километр|метр|минут|час|лет|тонн|рубл|доллар)[а-яё]*)?(?![\wа-яё-])/g)];
+    if(m.length!==1||s.length<34||s.length>150)continue;const n=m[0][0].replace(/[\s\u00a0]+(?=[а-яё])[а-яё]+$/,""),v=(/%/.test(n)?3:0)+(m[0][0]!==n?2:0)+(s.length<110?1:0)-(/^(19|20)\d\d$/.test(n)?9:0)-(n.length<2?2:0);if(v>1&&(!b||v>b.v))b={v,n,s,p}}return b}
 async function openReader(it,card,text){card=card||[...document.querySelectorAll("#feed .card")].find(c=>c.dataset.id===it.id);if(!card)return;
   const tb=card.querySelector(".tb");if(!tb)return;
   if(card.classList.contains("exp")){collapse(card);return}
   if(card.dataset.en){expand(card);return}
   let L=null;if(it.long){try{const r=await fetch("longreads/"+encodeURIComponent(it.id)+".json");if(r.ok)L=await r.json()}catch{}}
   if(!L)L={sections:[{p:[it.body,it.more].filter(Boolean)}],takeaways:(it.vocab||[]).map(v=>v.en+" — "+v.ru),sources:it.source_title?[it.source_title]:[],short:1};
-  if(!text&&LS.get("sf.read","deck")==="deck"&&!it.reveal){APP.deck(it,L,card);return}
-  tb.dataset.short=tb.innerHTML;
-  tb.innerHTML=`${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}${(L.sections||[]).map((x,n,all)=>`<section${n===all.length-1&&n?' class="fin"':""}>${x.h?`<h3>${esc(x.h)}</h3>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</section>`).join("")}
+  if(!text&&LS.get("sf.read","text")==="deck"&&!it.reveal){APP.deck(it,L,card);return}
+  const pn=pullNum(L);tb.dataset.short=tb.innerHTML;
+  tb.innerHTML=`${L.lead?`<p class="lead">${esc(L.lead)}</p>`:""}${(L.sections||[]).map((x,n,all)=>`<section${n===all.length-1&&n?' class="fin"':""}>${x.h?`<h3>${esc(x.h)}</h3>`:""}${(x.p||[]).map(p=>`<p>${esc(p)}</p>${p===pn?.p?`<aside class="pn"><b>${esc(pn.n)}</b><span>${esc(pn.s)}</span></aside>`:""}`).join("")}</section>`).join("")}
     ${L.takeaways?.length?`<div class="tk"><b>Главное</b><ul>${L.takeaways.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
     ${!L.short&&it.vocab?.length?`<div class="vocab">${it.vocab.map(v=>`<span><b>${esc(v.en)}</b> — ${esc(v.ru)}</span>`).join("")}</div>`:""}
     ${L.sources?.length?`<p class="meta">Источник: ${L.sources.map(esc).join("; ")}</p>`:""}
@@ -492,14 +504,15 @@ async function openReader(it,card,text){card=card||[...document.querySelectorAll
 ${APP.nextHTML(it)}`;
   watchArt(tb);
   expand(card)}
-function expand(card){card.classList.add("exp");const m=card.querySelector(".act.more[data-a=open]");if(m)m.textContent="Свернуть";
-  if(!$("prog")){const b=document.createElement("div");b.id="prog";b.className="prog";$("v-feed").append(b)}card.onscroll=()=>{const h=card.scrollHeight-card.clientHeight;$("prog").style.transform=`scaleX(${h>0?Math.min(1,card.scrollTop/h):0})`};
+function expand(card){card.classList.add("exp");$("hint").hidden=true;const m=card.querySelector(".go[data-a=open]");if(m)m.textContent="Закрыть";
+  if(!$("prog")){const b=document.createElement("div");b.id="prog";b.className="prog";$("v-feed").append(b)}card.onscroll=()=>{const h=card.scrollHeight-card.clientHeight;$("prog").style.transform=`scaleX(${h>0?Math.min(1,card.scrollTop/h):0})`;const f=card.querySelector(".tk");if(f&&!f.dataset.x&&f.getBoundingClientRect().top<innerHeight*.8){f.dataset.x=1;APP.readDone(byId.get(card.dataset.id),f)}};
   card.scrollTop=0;card.querySelector(".txt").scrollTop=0;topMode(card)}
-/* верхняя панель подстраивается под цвет текстовой карточки, а во время чтения уходит */
-function topMode(card){const st=card.classList.contains("story"),t=document.querySelector(".top");t.classList.toggle("away",st&&(card.classList.contains("exp")||card.classList.contains("dk")));
-  const cs=getComputedStyle(card),A=$("app").style;for(const k of["--g","--i"])A.setProperty(k,cs.getPropertyValue(k));for(const e of innerWidth<960?[t,$("nav")]:[t])e.style.color=cs.getPropertyValue("--i");document.querySelector('meta[name="theme-color"]').content=cs.getPropertyValue("--g").trim()}
+const hexOf=s=>{s=s.trim();return s[0]==="#"?s:"#"+(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>Math.round(+x).toString(16).padStart(2,"0")).join("")};
+/* сверху справа тема открытой карточки, у роликов ещё и звук; во время чтения панель уходит */
+function topMode(card){document.querySelector(".top").classList.toggle("away",card.classList.contains("exp")||card.classList.contains("dk"));
+  const k=card.dataset.t,b=$("tnow"),v=!!card.querySelector(".vbox"),A=$("app").style,cs=getComputedStyle(card);for(const p of["--g","--i"])A.setProperty(p,cs.getPropertyValue(p));document.querySelector('meta[name="theme-color"]').content=hexOf(cs.getPropertyValue("--g"));b.dataset.t=k||"";b.textContent=k&&k!==filter?TOPICS[k]?.n||"":"";$("snd").hidden=!v}
 function collapse(card){const tb=card.querySelector(".tb");if(tb?.dataset.short!=null){tb.innerHTML=tb.dataset.short;delete tb.dataset.short}
-  card.classList.remove("exp");card.onscroll=null;if($("prog"))$("prog").style.transform="scaleX(0)";const it=byId.get(card.dataset.id),m=card.querySelector(".act.more[data-a=open]");if(m&&it)m.innerHTML=readLabel(it,card.dataset.en);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
+  card.classList.remove("exp");card.onscroll=null;if($("prog"))$("prog").style.transform="scaleX(0)";const it=byId.get(card.dataset.id),m=card.querySelector(".go[data-a=open]");if(m&&it)m.innerHTML=readLabel(it,card.dataset.en);card.scrollTop=0;card.querySelector(".txt").scrollTop=0;if(card===activeCard)topMode(card)}
 document.addEventListener("click",e=>{
   const dp=e.target.closest("[data-deeper]");if(dp){const id=dp.dataset.deeper,it=byId.get(id);if(!LS.get("sf.wtoken","")){toast("Подключи вишлист в профиле, и я напишу подробную статью");return}
     const d=LS.get("sf.deeper",[]);if(!d.includes(id)){d.push(id);LS.set("sf.deeper",d.slice(-300));wishSend("подробнее: "+id+" — "+(it?.title||""))}dp.textContent="Подробная статья будет завтра";toast("Напишу подробную статью к утру")}});
@@ -513,7 +526,9 @@ async function wishSend(q){if(!LS.get("sf.wtoken",""))return;const sent=LS.get("
 function doSearch(q){q=q.trim().slice(0,80);if(!q)return;sq=q;filter="search";
   P.wish=(P.wish||[]).filter(w=>w.q.toLowerCase()!==q.toLowerCase());P.wish.unshift({q,t:Date.now()});P.wish=P.wish.slice(0,20).map(({q,t})=>({q,t}));save();wishSend(q);
   setFilter("search");const n=order.length;toast(n?`Нашлось: ${n}`:"Пока ничего, добавил в вишлист")}
-$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(b.dataset.f==="session"&&filter!=="session")return APP.sessionStart();if(filter===b.dataset.f){$("feed").scrollTo({top:0,behavior:"smooth"});return}setFilter(b.dataset.f)});
+$("chips").addEventListener("click",()=>{const n=document.createElement("div");n.className="etc feeds";n.innerHTML=`<h2>Что показывать</h2>${FEEDS.map(([k,t])=>`<button data-f="${k}" aria-pressed="${filter===k}"><span>${esc(t)}</span></button>`).join("")}<button data-f="*"><span>Все темы</span></button>`;const close=PLAY.sheet(document.body,n,activeCard?.getAttribute("style")||"");
+  n.onclick=e=>{const f=e.target.closest("[data-f]")?.dataset.f;if(!f)return;close();if(f==="*")return go("explore");if(f==="session"&&filter!=="session")return APP.sessionStart();if(filter===f){$("feed").scrollTo({top:0,behavior:"smooth"});return}setFilter(f)}});
+$("tnow").onclick=()=>{const k=$("tnow").dataset.t;if(k&&k!==filter)setFilter(k)};
 addEventListener("keydown",e=>{if($("onb").classList.contains("on")||$("game").classList.contains("on")||view!=="feed"||/TEXTAREA|INPUT/.test(e.target.tagName))return;const f=$("feed");if(e.key==="ArrowDown"){e.preventDefault();f.scrollTo({top:(cur()+1)*f.clientHeight,behavior:"smooth"})}if(e.key==="ArrowUp"){e.preventDefault();f.scrollTo({top:Math.max(0,cur()-1)*f.clientHeight,behavior:"smooth"})}});
 if(LS.get("sf.seen",[]).length>3)$("hint").hidden=true;$("feed").addEventListener("scroll",()=>{$("hint").style.opacity=0},{once:true,passive:true});
 
@@ -579,7 +594,7 @@ function startOnb(at=0){draft=JSON.parse(JSON.stringify(P));step=at;$("onb").cla
 function dots(){return `<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`}
 const obCount=()=>{const n=draft.topics.length;return n?`Дальше · ${n} ${PLAY.plural(n,"тема","темы","тем")}`:"Выбери темы"};
 /* живая фигура меняется вместе с последней выбранной темой */
-function obArt(k){const e=$("obA");if(!e)return;k=k||draft.topics.at(-1)||"space";e.style.cssText=ART.css(palOf(k,0));e.innerHTML=artOf(k,k);ART.focus(e)}
+function obArt(k){const e=$("obA");if(!e)return;k=k||draft.topics.at(-1)||"space";e.style.cssText=cssOf(k);e.innerHTML=MATTER.html(k,k)}
 function drawOnb(){
   const skip=!P.done&&(step===1&&!draft.who&&!draft.about||step===2&&!draft.goals&&!draft.books),back='<button class="btn ghost" id="obB">Назад</button>',next=`<button class="btn" id="obN">${skip?"Пропустить":"Дальше"}</button>`;let h="";
   if(step===0)h=`${dots()}<div class="ob-a" id="obA"></div><h1>Что хочешь узнавать?</h1><p class="sub">Отметь хотя бы три темы, и лента соберётся под тебя. Потом она учится сама: по лайкам и по тому, что ты досматриваешь.</p>
@@ -656,36 +671,35 @@ function finish(){
 
 /* ---------- разделы приложения: лента, обзор, игры, полка, профиль ---------- */
 let view="feed";
-const NAV=[["feed","Лента","feed"],["explore","Обзор","look"],["games","Игры","play2"],["shelf","Полка","shelf"],["me","Профиль","me"]];
-function drawNav(){$("nav").innerHTML=NAV.map(([k,n,i])=>`<button data-v="${k}"${view===k?' aria-current="page"':""}>${ICON[i]}<span>${n}</span></button>`).join("")}
+const NAV=[["feed","Лента","feed"],["explore","Обзор","look"],["games","Игры","play2"],["me","Профиль","me"]];
+function drawNav(){$("nav").innerHTML=NAV.map(([k,n,i])=>`<button data-v="${k}" aria-label="${n}"${view===k||view==="shelf"&&k==="me"?' aria-current="page"':""}>${ICON[i]}<span>${n}</span></button>`).join("")}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;if(b.dataset.v===view){if(view==="feed"){if(filter!=="for")setFilter("for");else $("feed").scrollTo({top:0,behavior:"smooth"})}else $("v-"+view).scrollTo({top:0,behavior:"smooth"});return}go(b.dataset.v)});
-function go(v){view=v;for(const [k] of NAV)$("v-"+k).classList.toggle("on",k===v);drawNav();
-  if(v==="feed"){if(activeCard?.isConnected){topMode(activeCard);ART.focus(activeCard);MATTER.focus(activeCard);D3.focus(activeCard);if(activeCard.classList.contains("vid"))startVideo(activeCard)}return}
+function go(v){view=v;for(const k of["feed","explore","games","shelf","me"])$("v-"+k).classList.toggle("on",k===v);drawNav();
+  if(v==="feed"){if(activeCard?.isConnected){topMode(activeCard);ART.focus(activeCard);D3.focus(activeCard);if(activeCard.classList.contains("vid"))startVideo(activeCard)}return}
   D3.focus(null);
-  leave();stopSpeech();if(activeCard)pauseVideo(activeCard);ART.focus(null);MATTER.focus(null);
-  for(const k of["--g","--i"])$("app").style.removeProperty(k);$("nav").style.color="";document.querySelector('meta[name="theme-color"]').content="#0c0f12";
+  leave();stopSpeech();if(activeCard)pauseVideo(activeCard);ART.focus(null);for(const k of["--g","--i"])$("app").style.removeProperty(k);bar();
   ({explore:drawExplore,games:()=>PLAY.hub($("v-games"),{esc,topics:TOPICS,palOf,feed:()=>setFilter("games")}),shelf:drawShelf,me:drawMe})[v]()}
 function setFilter(f,id){filter=f;chips();if(KN.has(f)&&!KP.has(f))loadPack(f).then(()=>{addKnow();if(filter===f)render()});render();if(id){const c=()=>[...document.querySelectorAll("#feed .card")].find(c=>c.dataset.id===id);let g=0;while(!c()&&shown<order.length&&g++<60)more();const e=c();if(e)$("feed").scrollTop=e.offsetTop}if(view!=="feed")go("feed")}
 /* обложки плиток рисуем, только когда они попали на экран */
 const tileIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){tileIO.unobserve(e.target);requestAnimationFrame(()=>ART.draw(e.target,3,1))}},{rootMargin:"120px"});
 const watchArt=el=>el.querySelectorAll("canvas.live").forEach(c=>tileIO.observe(c));
 function drawExplore(){
-  const n={};for(const it of ALL)if(!seen.has(it.id))n[it.topic]=(n[it.topic]||0)+1;let q=0;
+  const n={};for(const it of ALL)if(!seen.has(it.id))n[it.topic]=(n[it.topic]||0)+1;
   const wish=(P.wish||[]).slice(0,6),cnt=k=>n[k]?`${n[k]} ${PLAY.plural(n[k],"новая","новые","новых")}`:"Всё просмотрено";
   $("v-explore").innerHTML=`<h1>Обзор</h1><div class="find">${ICON.look}<input type="search" id="sq" placeholder="Тема, человек, вопрос" enterkeyhint="search" autocomplete="off"><button id="sgo">Найти</button></div>${APP.radioHTML()}${D3.row()}
   ${wish.length?`<div class="wl">${wish.map(w=>`<button class="pill" data-w="${esc(w.q)}">${esc(w.q)}</button>`).join("")}</div>`:""}
-  ${GROUPS.map(([g,ks])=>{const L=ks.filter(k=>TOPICS[k]);return L.length?`<h2>${esc(g)}</h2><div class="tiles">${L.map(k=>`<button class="tile" data-t="${k}" style="${ART.css(ART.palette(hueOf(k),[0,1,2,1,0,2][q++%6]))}">${artOf(k,k)}<b>${esc(TOPICS[k].n)}</b><span>${cnt(k)}</span>${P.topics.includes(k)?'<i class="on" title="В твоей ленте"></i>':""}</button>`).join("")}</div>`:""}).join("")}`;
+  ${GROUPS.map(([g,ks])=>{const L=ks.filter(k=>TOPICS[k]);return L.length?`<h2>${esc(g)}</h2><div class="tiles">${L.map(k=>`<button class="tile" data-t="${k}" style="${cssOf(k)}">${MATTER.html(k,k)}<b>${esc(TOPICS[k].n)}</b><span>${cnt(k)}</span>${P.topics.includes(k)?'<i class="on" title="В твоей ленте"></i>':""}</button>`).join("")}</div>`:""}).join("")}`;
   watchArt($("v-explore"))}
 $("v-explore").addEventListener("click",e=>{const t=e.target.closest("[data-t]"),w=e.target.closest("[data-w]");if(t)setFilter(t.dataset.t);else if(w)doSearch(w.dataset.w);else if(e.target.closest("#sgo"))doSearch($("sq").value)});
 $("v-explore").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sq")doSearch(e.target.value)});
 let shelfTab="saved";
-function rowHTML(it){const p=ART.css(palOf(it.topic,ART.hash(it.id)%7)),v=it.kind==="video"&&okVid(it.video_id)&&!it.platform;
-  return `<button class="rw" data-id="${esc(it.id)}"><span class="th" style="${p}${v?`;background-image:url(https://i.ytimg.com/vi/${esc(it.video_id)}/mqdefault.jpg)`:""}">${v?"":artOf(it.topic,it.id,it)}</span><span><b>${esc(it.book_title||it.title)}</b><small>${esc(TOPICS[it.topic]?.n||"")} · ${esc(KIND[it.kind]||"")}</small></span></button>`}
+function rowHTML(it){const v=it.kind==="video"&&okVid(it.video_id)&&!it.platform;
+  return `<button class="rw" data-id="${esc(it.id)}"><span class="th" style="${cssOf(it.topic)}${v?`;background-image:url(https://i.ytimg.com/vi/${esc(it.video_id)}/mqdefault.jpg)`:""}">${v?"":MATTER.html(it.topic,it.id)}</span><span><b>${esc(it.book_title||it.title)}</b><small>${esc(TOPICS[it.topic]?.n||"")} · ${esc(KIND[it.kind]||"")}</small></span></button>`}
 function drawShelf(){
   const L={saved:ALL.filter(x=>P.saves[x.id]&&x.kind!=="book"),books:ALL.filter(x=>P.saves[x.id]&&x.kind==="book"),liked:ALL.filter(x=>P.likes[x.id]),finds:{length:APP.findsN()}},E={saved:["Здесь будет сохранённое","Нажми на закладку под карточкой, и она останется на полке."],books:["Список к прочтению пуст","Сохрани карточку книги, и она появится здесь."],liked:["Пока ничего не отмечено","Сердечко под карточкой говорит ленте, чего показывать больше."]};
-  $("v-shelf").innerHTML=`<h1>Полка</h1><div class="wl" style="margin:0 0 16px">${[["saved","Сохранённое"],["books","Книги"],["liked","Понравилось"],["finds","Находки"]].map(([k,n])=>`<button class="pill" data-s="${k}" aria-pressed="${shelfTab===k}">${n}${L[k].length?" "+L[k].length:""}</button>`).join("")}</div>
+  $("v-shelf").innerHTML=`<button class="toback" data-back>${ICON.back}Профиль</button><h1>Полка</h1><div class="wl" style="margin:0 0 16px">${[["saved","Сохранённое"],["books","Книги"],["liked","Понравилось"],["finds","Находки"]].map(([k,n])=>`<button class="pill" data-s="${k}" aria-pressed="${shelfTab===k}">${n}${L[k].length?" "+L[k].length:""}</button>`).join("")}</div>
   ${shelfTab==="finds"?APP.cabHTML():L[shelfTab].length?`<div class="rows">${L[shelfTab].slice(0,200).map(rowHTML).join("")}</div>`:`<div class="empty"><b>${E[shelfTab][0]}</b><span>${E[shelfTab][1]}</span><button class="btn" data-home>Открыть ленту</button></div>`}`;watchArt($("v-shelf"))}
-$("v-shelf").addEventListener("click",e=>{const s=e.target.closest("[data-s]"),r=e.target.closest("[data-id]");if(s){shelfTab=s.dataset.s;drawShelf()}else if(e.target.closest("[data-home]"))setFilter("for");else if(r){const it=byId.get(r.dataset.id)||ALL.find(x=>x.id===r.dataset.id);if(it)openOne(it)}});
+$("v-shelf").addEventListener("click",e=>{const s=e.target.closest("[data-s]"),r=e.target.closest("[data-id]");if(e.target.closest("[data-back]"))go("me");else if(s){shelfTab=s.dataset.s;drawShelf()}else if(e.target.closest("[data-home]"))setFilter("for");else if(r){const it=byId.get(r.dataset.id)||ALL.find(x=>x.id===r.dataset.id);if(it)openOne(it)}});
 /* открыть одну карточку: лента её темы, начиная с неё */
 function openOne(it){filter=TOPICS[it.topic]?it.topic:"for";chips();order=[it,...buildOrder().filter(x=>x.id!==it.id)];byId=new Map(ALL.map(x=>[x.id,x]));shown=0;$("feed").innerHTML=endHTML();more();$("feed").scrollTop=0;go("feed")}
 /* дневник: сколько карточек и заданий за день, хранится только на устройстве */
@@ -697,14 +711,14 @@ function drawMe(){
   const D=LS.get("sf.days",{}),st=streak(D),W=18,T=new Date(),start=new Date(T);start.setDate(T.getDate()-((T.getDay()+6)%7)-(W-1)*7);let cal="";
   for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const x=D[dkey(d)],v=x?(x.c||0)+(x.g||0)*3:0;cal+=`<i${d>T?' class="no"':v?` data-l="${v>30?3:v>10?2:1}"`:""}></i>`}
   const K=Object.values(PLAY.S.k),games=K.reduce((s,k)=>s+(k.n||0),0),tp=Object.keys(TOPICS).map(k=>[k,P.score[k]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=tp[0]?.[1]||1,F=x=>x.toLocaleString("ru-RU"),pl=PLAY.plural;
-  $("v-me").innerHTML=`<h1>Профиль</h1><div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,"день","дня","дней")} подряд</span></div><div class="stat"><b>${F(seen.size)}</b><span>${pl(seen.size,"карточка","карточки","карточек")} изучено</span></div><div class="stat"><b>${F(games)}</b><span>${pl(games,"игра","игры","игр")} сыграно</span></div></div>
+  $("v-me").innerHTML=`<h1>Профиль</h1><div class="menu shelfm">${[["saved","Сохранённое",Object.keys(P.saves).length],["liked","Понравилось",Object.keys(P.likes).length],["finds","Находки",APP.findsN()]].map(([k,t,c])=>`<button data-sh="${k}">${t}<small>${c||""}</small></button>`).join("")}</div><div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,"день","дня","дней")} подряд</span></div><div class="stat"><b>${F(seen.size)}</b><span>${pl(seen.size,"карточка","карточки","карточек")} изучено</span></div><div class="stat"><b>${F(games)}</b><span>${pl(games,"игра","игры","игр")} сыграно</span></div></div>
   <div class="mecol">${APP.weekHTML()}${APP.mapHTML()}${APP.todayHTML()}<h2>Активность</h2><div class="panel"><div class="cal">${cal}</div><div class="cap2"><span>Последние ${W} недель</span><span>Чем ярче, тем больше</span></div></div>
-  ${tp.length?`<h2>Чем ты живёшь</h2><div class="panel bars">${tp.map(([k,v])=>`<div class="br" style="--w:${Math.max(6,v/mx*100)}%;--c:${ART.hex(.76,.13,hueOf(k))}"><span>${esc(TOPICS[k].n)}</span><small>${Math.round(v/mx*100)}%</small><i></i></div>`).join("")}</div>`:""}
-  ${PLAY.S.miss.length?`<h2>Разбор ошибок</h2><button class="redo" data-m="redo"><b>${PLAY.S.miss.length} ${pl(PLAY.S.miss.length,"вопрос","вопроса","вопросов")}</b><span>Ты ошибся в них раньше. Ответишь верно, и вопрос исчезнет.</span></button>`:""}<h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="big">Размер текста<small>${LS.get("sf.big",0)?"Крупный":"Обычный"}</small></button><button data-m="read">Как открывать статьи<small>${LS.get("sf.read","deck")==="deck"?"Экранами":"Одним текстом"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div></div>`;
+  ${tp.length?`<h2>Чем ты живёшь</h2><div class="panel bars">${tp.map(([k,v])=>`<div class="br" style="${cssOf(k)};--w:${Math.max(6,v/mx*100)}%"><span>${esc(TOPICS[k].n)}</span><small>${Math.round(v/mx*100)}%</small><i></i></div>`).join("")}</div>`:""}
+  ${PLAY.S.miss.length?`<h2>Разбор ошибок</h2><button class="redo" data-m="redo"><b>${PLAY.S.miss.length} ${pl(PLAY.S.miss.length,"вопрос","вопроса","вопросов")}</b><span>Ты ошибся в них раньше. Ответишь верно, и вопрос исчезнет.</span></button>`:""}<h2>Настройки</h2><div class="menu"><button data-m="topics">Темы и интересы<small>${P.topics.length||"все"}</small></button><button data-m="resume">Моё резюме и вишлист</button><button data-music>Музыка в ленте<small>Подборки</small></button><button data-m="snd">Звук роликов<small>${soundOn?"Включён":"Выключен"}</small></button><button data-m="look">Оформление<small>${LOOK[LS.get("sf.look","dark")]}</small></button><button data-m="big">Размер текста<small>${LS.get("sf.big",0)?"Крупный":"Обычный"}</small></button><button data-m="read">Как открывать статьи<small>${LS.get("sf.read","text")==="deck"?"Экранами":"Одним текстом"}</small></button><button data-m="fx">Звуки и вибрация в играх<small>${LS.get("sf.fx",true)?"Включены":"Выключены"}</small></button></div></div>`;
   /* заголовок и всё под ним держатся вместе, когда на широком экране две колонки */
   let sec;const mc=$("v-me").querySelector(".mecol");for(const e of[...mc.children]){if(e.tagName==="H2"){sec=document.createElement("section");e.before(sec)}sec.append(e)}
   watchArt($("v-me"));requestAnimationFrame(APP.mapDraw)}
-$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="redo")openGame("redo");if(m==="map")APP.mapOpen();if(m==="week")APP.weekOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="big"){LS.set("sf.big",LS.get("sf.big",0)?0:1);bigText();drawMe()}if(m==="read"){LS.set("sf.read",LS.get("sf.read","deck")==="deck"?"text":"deck");drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
+$("v-me").addEventListener("click",e=>{const rw=e.target.closest("[data-id]"),m=e.target.closest("[data-m]")?.dataset.m;const sh=e.target.closest("[data-sh]")?.dataset.sh;if(sh){shelfTab=sh;go("shelf");$("v-shelf").scrollTop=0;return}if(rw){const it=byId.get(rw.dataset.id);if(it)openOne(it);return}if(!m)return;if(m==="redo")openGame("redo");if(m==="map")APP.mapOpen();if(m==="week")APP.weekOpen();if(m==="today")APP.todayAll(e.target);if(m==="topics")startOnb(0);if(m==="resume")startOnb(5);if(m==="snd"){$("snd").click();drawMe()}if(m==="look"){const o=Object.keys(LOOK);LS.set("sf.look",o[(o.indexOf(LS.get("sf.look","dark"))+1)%o.length]);look();drawMe()}if(m==="big"){LS.set("sf.big",LS.get("sf.big",0)?0:1);bigText();drawMe()}if(m==="read"){LS.set("sf.read",LS.get("sf.read","text")==="deck"?"text":"deck");drawMe()}if(m==="fx"){LS.set("sf.fx",!LS.get("sf.fx",true));drawMe()}});
 
 /* ---------- загрузка ленты ---------- */
 /* карточки больших тем: сначала выбранные темы, остальные тихо подгружаются потом, чтобы лента открывалась быстро */
@@ -740,19 +754,24 @@ async function loadFeed(manual){
 }
 /* то, чем пользуется extra.js */
 const byCard=id=>cards().find(c=>c.dataset.id===id);
-window.APP={formOf,guess:()=>null,hookHTML:t=>({html:esc(t),num:0}),wordsHTML:esc,recallHTML:()=>"",recalls:()=>[],hydrate(){},prep(){},enter(){},seenCard(){},deck(it,L,card){openReader(it,card,1)},deckClose(){},cabHTML:()=>"",findsN:()=>0,
+window.APP={media:()=>({c:view==="feed"?activeCard:null,p:players.get(activeCard),on:soundOn}),formOf,guess:()=>null,hookHTML:t=>({html:esc(t),num:0}),wordsHTML:esc,recallHTML:()=>"",recalls:()=>[],hydrate(){},prep(){},enter(){},seenCard(){},deck(it,L,card){openReader(it,card,1)},deckClose(){},cabHTML:()=>"",findsN:()=>0,
   item:id=>byId.get(id)||ALL.find(x=>x.id===id),filter:()=>filter,open:(it,card)=>openReader(it,card),openText:(it,card)=>openReader(it,card,1),
   /* поставить карточку следующей: вставляем сразу после той, что на экране */
   putNext(x){if(!activeCard?.isConnected)return;const e=byCard(x.id);if(e===activeCard||e&&e===activeCard.nextElementSibling)return;if(e){if(cards().indexOf(e)<cards().indexOf(activeCard))return void activeCard.after(e);io.unobserve(e);e.remove()}
-    order=order.slice(0,shown).concat(order.slice(shown).filter(y=>y.id!==x.id));activeCard.insertAdjacentHTML("afterend",cardHTML(x));const c=activeCard.nextElementSibling;c.dataset.o=1;io.observe(c);APP.hydrate();MATTER.still(c);APP.prep(c);if(c.classList.contains("qcard"))PLAY.mount(c)},
+    order=order.slice(0,shown).concat(order.slice(shown).filter(y=>y.id!==x.id));activeCard.insertAdjacentHTML("afterend",cardHTML(x));const c=activeCard.nextElementSibling;c.dataset.o=1;io.observe(c);APP.hydrate();APP.prep(c);if(c.classList.contains("qcard"))PLAY.mount(c)},
   advance(){const n=activeCard?.nextElementSibling;if(view!=="feed")go("feed");n&&$("feed").scrollTo({top:n.offsetTop,behavior:"smooth"})},
   /* что ждёт после игры */
-  tease(){if(view!=="feed")return null;let n=activeCard?.nextElementSibling;if(!n||n.dataset.g)return null;const it=byId.get(n.dataset.id);if(!it||!(it.hook||it.title))return null;return{hook:!plain.has(it.id)&&APP.guess(it.id)?.q||it.hook||it.title,css:n.classList.contains("vid")?"--g:#000;--i:#fff;--a:#fff":n.getAttribute("style")}},
-  tone(card,p){if(!p)return topMode(card);const s=$("app").style;s.setProperty("--g",p[0]);s.setProperty("--i",p[1]);if(innerWidth<960)$("nav").style.color=p[1];document.querySelector('meta[name="theme-color"]').content=p[0]},
+  tease(){if(view!=="feed")return null;let n=activeCard?.nextElementSibling;if(!n||n.dataset.g)return null;const it=byId.get(n.dataset.id);if(!it||!(it.hook||it.title))return null;return{hook:!plain.has(it.id)&&APP.guess(it.id)?.q||it.hook||it.title,css:n.getAttribute("style")||""}},
+  tone:topMode,
   reading(card,on){document.querySelector(".top").classList.toggle("away",on);if(!on&&card===activeCard)topMode(card)},
-  finished(it){if(LS.get("sf.fin",[]).includes(it.id))return;LS.set("sf.fin",[...LS.get("sf.fin",[]),it.id].slice(-3000));P.score[it.topic]=(P.score[it.topic]||0)+.5;save()},nextHTML:()=>"",radioHTML:()=>"",day,keep:id=>{P.saves[id]=1;save()},closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",weekHTML:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
-  esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,all:()=>ALL,openOne,leave,
+  readDone(){},finished(it){if(LS.get("sf.fin",[]).includes(it.id))return;LS.set("sf.fin",[...LS.get("sf.fin",[]),it.id].slice(-3000));P.score[it.topic]=(P.score[it.topic]||0)+.5;save()},nextHTML:()=>"",radioHTML:()=>"",day,keep:id=>{P.saves[id]=1;save()},closed(){if(view==="me"){const y=$("v-me").scrollTop;drawMe();$("v-me").scrollTop=y}},learned(){},session(){},sessionTab:()=>"Сеанс",sessionStart(){},sessionCard(){},sessionEnd:()=>"",weekHTML:()=>"",mapHTML:()=>"",todayHTML:()=>"",mapDraw(){},
+  esc,LS,TOPICS,GROUPS,ICON,hueOf,palOf,cssOf,seen,dkey,toast,rowHTML,watchArt,setFilter,gameCard,listen,all:()=>ALL,openOne,leave,
   fresh:()=>{const f=filter;filter="for";const o=buildOrder();filter=f;return o}};
+/* светлый вид, тёмный или как в телефоне. Цвета обоих видов уже лежат в карточках, look.css выбирает нужные */
+const LOOK={dark:"Тёмное",light:"Светлое",auto:"Как в телефоне"},dark=matchMedia("(prefers-color-scheme:dark)");
+function look(){const m=LS.get("sf.look","dark"),d=m==="dark"||m==="auto"&&dark.matches;document.documentElement.dataset.look=d?"dark":"light";if(view==="feed"&&activeCard?.isConnected)topMode(activeCard);else bar();document.querySelectorAll("canvas.live").forEach(ART.recolor)}
+function bar(){document.querySelector('meta[name="theme-color"]').content=hexOf(getComputedStyle(document.documentElement).getPropertyValue("--base"))}
+dark.addEventListener("change",look);look();
 const bigText=()=>document.documentElement.classList.toggle("bigt",!!LS.get("sf.big",0));bigText();
 const boot=()=>{drawSnd();drawNav();chips();loadFeed().then(()=>setTimeout(restKnow,1500))};
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",boot,{once:true}):boot();
