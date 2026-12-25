@@ -9,7 +9,7 @@ const LC = globalThis.LC, only = process.argv[2] || "";
 globalThis.window = globalThis;
 globalThis.document = { createElementNS() { return {}; } };
 req(R + "lab.js");
-for (const d of ["gen", "lab"]) for (const f of fs.readdirSync(R + d).sort((a, b) => (b === "hist.js") - (a === "hist.js"))) if (f.endsWith(".js")) req(R + d + "/" + f);
+for (const d of ["gen", "lab"]) for (const f of fs.readdirSync(R + d).sort((a, b) => /^(hist|rus)\.js$/.test(b) - /^(hist|rus)\.js$/.test(a))) if (f.endsWith(".js")) req(R + d + "/" + f);
 let err = 0, eqs = 0;
 const bad = (w, m) => { err++; if (err < 80) console.log("✗", w, "-", m); };
 
