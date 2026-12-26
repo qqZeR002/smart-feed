@@ -1,0 +1,67 @@
+@ Can, must, should. Шесть коротких слов решают, просишь ты, советуешь или приказываешь. Ошибка звучит грубо даже с идеальным произношением.
+need: be
+& Особый клуб
+[[Модальный глагол]] показывает не действие, а отношение к нему: могу, должен, стоит, возможно.
+! Три правила клуба: без s, без do, без to. She **can swim**. **Can** she swim? She **can't** swim.
+» «He can to swim» и «Does he can swim?» неверно. Клуб не берёт чужих помощников.
+Исключения: have **to**, ought **to**, be able **to**.
+& Надо, стоит, можно, нельзя
+~ emod t=duty | От запрета до приказа.
+# По-русски | По-английски
+# обязан, сам так считаю | must
+# приходится, такие правила | have to
+# стоит, советую | should
+# можно | can, may
+# нельзя | mustn't, can't
+# не обязательно | don't have to
+» Mustn't и don't have to это **не** одно и то же! You mustn't come: приходить запрещено. You don't have to come: можешь не приходить.
+? c Завтра выходной. Ты ___ вставать рано. | don't have to | mustn't # Будто вставать запрещено. | shouldn't to >> Не обязательно.
+& Насколько ты уверен
+~ emod t=sure | Кто стучит в дверь?
+Must тут значит «наверняка»: You must be tired. Наверное, ты устал. Обратное can't: It can't be true! Не может быть!
+? c Свет горит, играет музыка. They ___ be at home. | must | can't | should to >> Почти уверен.
+& Просим вежливо
+От друга к незнакомцу: Can you help me? Could you help me? Would you mind helping me?
+**May** I come in? разрешение вежливо. **Can** I come in? обычное.
+& В прошлом
+- can, could: I could swim at five
+- must, had to: I had to go
+- один раз удалось: I **was able to** open the door
+- жаль, что не сделал: You **should have called**. Надо было позвонить.
+--- разбор
+* Переведи: «В школе нам приходится носить форму, а дома не обязательно».
++ Школьное правило: have to
++ Не обязательно: don't have to
+== We have to wear a uniform at school, but we don't have to wear it at home.
+* Чем отличаются «You must see this film!» и «You have to see the doctor»?
++ Must: говорящий сам горячо советует
++ Have to: так сложились обстоятельства
+== Источник: я или жизнь
+--- задачи
+1 e Найди ошибку. | She can dance. | * He must to go. ^^ He must go. | You should rest. | May I ask? >> После must нет to.
+2 p Соедини смысл. | mustn't :: запрещено | don't have to :: не обязательно | should :: советую | might :: может быть >> Четыре частые пары.
+3 w Переведи: «Тебе стоит больше спать». | You should sleep more >> Совет: should без to.
+3 w Переведи: «Мне пришлось ждать». | I had to wait >> Прошлое от must и have to: had to.
+--- банк= Что вставить? | can | must | should | have to
+1 1 Birds ___ fly. : умеют
+1 1 ___ you help me, please? : просьба
+1 3 You look ill. You ___ see a doctor. : совет
+1 4 In Russia children ___ go to school. : закон, обстоятельства
+1 1 I ___ speak two languages. : умею
+1 3 You ___ eat more fruit. : совет
+2 2 It's 40° in the desert. He ___ be thirsty. : почти уверен
+2 4 The bus didn't come, so we ___ walk now. : обстоятельства вынудили
+2 3 I think you ___ say sorry. : мнение и совет
+2 1 She ___ swim very well. : умеет
+2 2 You passed all exams! You ___ be happy. : почти уверен
+2 4 Do we ___ wear a uniform? : помощник do бывает только с have to
+2 3 ___ I tell her the truth? What do you think? : прошу совета
+2 1 You ___ sit here, it's free. : разрешаю
+2 4 He doesn't ___ work on Sunday. : doesn't бывает только с have to
+3 4 My dad is a doctor, he will ___ work tonight. : после will только have to
+3 2 The lights are on, so somebody ___ be in. : вывод
+3 3 They left at five, so they ___ be here soon. : ожидание
+3 1 That ___ happen to anyone. : бывает, возможно
+3 2 It ___ be a joke! Nobody is so lucky. : почти уверен
+--- термины
+= Модальный глагол | Глагол, который показывает возможность, обязанность, совет или уверенность.

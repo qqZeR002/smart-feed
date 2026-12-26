@@ -1,0 +1,41 @@
+@ «Когда мы пришли, поезд уже ушёл». Два прошлых, и одно старше. Для старшего нужен had.
+need: perf, pcont
+& Прошлое до прошлого
+! **had + третья форма** для всех лиц: The train **had left** when we came.
+~ etime t=0 a=2
+Точка отсчёта тоже в прошлом. Past Perfect говорит: «ещё раньше».
+? c She ___ the book before she saw the film. | had read | has read # Has связывает с настоящим. | was reading # Процесс не закончен, а здесь закончен. >> Прочитала раньше, чем увидела.
+& Слова-подсказки
+**before, after, by the time, already, just, never… before, by 5 o'clock**.
+By the time we arrived, the film **had started**.
+! Если порядок ясен из before или after, можно и Past Simple: After he **(had) finished**, he left.
+» Не ставь had везде. Цепочка событий по порядку идёт в Past Simple: I got up, washed and left.
+& Три похожие картины
+# Фраза | Что было
+# When I came, she **left**. | Я пришёл, и она ушла
+# When I came, she **was leaving**. | Она как раз уходила
+# When I came, she **had left**. | Её уже не было
+? c Дом был пуст, потому что все… | had gone home | went home # Тогда непонятно, что это случилось раньше. | were going home # Они были бы ещё в пути. >> Причина случилась раньше: had gone.
+& Где ещё живёт had
+- Косвенная речь: He said he **had lost** his key.
+- Третье условие: If I **had known**, I would have come.
+- Сожаление: I wish I **had listened**.
+- **Hardly had** I sat down **when** the phone rang: едва я сел, как… Здесь порядок слов вопросительный.
+--- разбор
+* Соедини: «1) Том потерял ключ. 2) Он не смог войти».
++ Раньше: потерял // had lost
++ Потом: не смог // couldn't get in
+== Tom couldn't get in because he had lost his key.
+* Объясни разницу: «He was tired because he worked» и «because he had worked all night».
++ Устал в прошлом // точка отсчёта
++ Работа закончилась до этого // had worked точнее
+== Had worked показывает, что работа была раньше усталости.
+--- задачи
+ген en.pperf
+1 o Расставь события фразы «I couldn't pay because I had left my wallet at home» по времени. | забыл кошелёк | пришёл платить | не смог заплатить >> Had left: самое раннее.
+2 p Соедини фразу и смысл. | she was eating :: в процессе | she had eaten :: уже поела | she ate :: начала есть после >> When I came, …
+3 e Найди ошибку. | I had never seen snow before. | * After had he eaten, he slept. ^^ After he had eaten, he slept. | By six we had finished. | He had already gone. >> После after порядок обычный.
+3 c Which happened first? «When Ann had cooked dinner, Tom called.» | Ann cooked | Tom called # Had показывает более раннее действие. >> Had cooked раньше.
+3 w Поставь глагол: By the time the police came, the thief (escape). Два слова. | had escaped | escaped # Подчеркни, что он успел раньше. >> By the time: had и третья форма.
+--- термины
+= Past Perfect | Действие, которое закончилось раньше другого момента в прошлом: had и третья форма.

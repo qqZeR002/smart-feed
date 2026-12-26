@@ -1,0 +1,81 @@
+@ I saw a man. I saw the man. Одна маленькая буква решает, поймёт ли собеседник, о ком ты говоришь.
+& Зачем они нужны
+[[Артикль]] это сигнал слушателю: «ты знаешь, о ком речь» или «не знаешь, это новое».
+По-русски мы делаем то же порядком слов: «В комнату вошёл человек» и «Человек вошёл в комнату». Почувствуй разницу: в первом он новый, во втором знакомый.
+! **A** это «какой-то, один». **The** это «тот самый».
+A произошло от one, один. The от that, тот. Поэтому с the можно мысленно подставить «этот».
+? c Yesterday I bought ___ book. | a | the # Собеседник ещё не знает, какую. | ничего >> Впервые, одна, любая.
+& Выбор по шагам
+~ tree t=art | Придумай слово и пройди вопросы.
+» A или an решает **звук**, а не буква: an hour, но a uniform.
+? c She is ___ honest girl. | an | a # Буква h здесь молчит. | the >> Honest звучит с гласного: онест.
+& Когда the обязательно
+- уже говорили: I have a dog. **The** dog is old.
+- один на свете: the sun, the Earth
+- первый, последний, самый: the first, the best
+- ясно, какой: the door of my room
+- моря, реки, горы: the Volga, the Alps
+- семьёй: the Ivanovs, Ивановы
+& Когда ничего не нужно
+- вообще о многих: Dogs are clever.
+- вещества и понятия вообще: I love music.
+- города, люди, большинство стран
+- еда по расписанию, спорт, языки: have breakfast, play chess, speak English
+! Есть my, your, this, Tom's? Артикль уже не нужен: my book, а не the my book.
+& Профессии и восклицания
+С профессией всегда a: She is a doctor. В «какой!» тоже: What a day!
+С музыкальным инструментом the: play the piano. Со спортом ничего: play football.
+--- разбор
+* Вставь артикли: ___ boy with ___ red hair gave me ___ apple. ___ apple was sweet.
++ Мальчик понятно какой, с рыжими волосами: the
++ Hair посчитать нельзя, говорим вообще: ничего
++ Яблоко впервые, с гласного: an. Потом оно уже знакомо: the
+== The boy with red hair gave me an apple. The apple was sweet.
+* Чем отличаются «go to school» и «go to the school»?
++ Без артикля: учиться, это занятие
++ С артиклем: к зданию, например, на встречу
+== Ученик goes to school, а почтальон goes to the school
+--- задачи
+1 o Расставь слова в предложение. | She | has | a | cat >> Кто, действие, артикль, предмет.
+2 e Найди ошибку. | The sun is hot. | I play football. | * She is teacher. ^^ She is a teacher. | We live in Moscow. >> С профессией нужен a.
+3 w Переведи: «Собаки любят мясо». | Dogs love meat ; Dogs like meat >> Вообще о собаках и о мясе: без артиклей.
+3 w Переведи: «Какой чудесный день!» | What a wonderful day ; What a lovely day ; What a nice day ; What a beautiful day >> What a, прилагательное, существительное.
+--- банк= Какой артикль? | a | an | the | нет
+1 2 ___ orange : гласный звук, один из многих
+1 2 ___ egg : гласный звук
+1 1 ___ banana : согласный звук
+1 1 I have ___ dog. : впервые, один
+1 3 ___ sun is bright. : солнце одно
+1 4 I like ___ music. : вообще
+1 4 We live in ___ Russia. : страна без артикля
+1 1 He is ___ student. : профессия, занятие
+1 3 ___ Earth is round. : одна такая
+1 4 She plays ___ tennis. : спорт без артикля
+1 1 ___ big apple : следующее слово big начинается с согласного
+1 2 ___ old book : old начинается с гласного
+2 2 ___ hour ago : h не читается
+2 1 ___ university : первый звук й
+2 3 ___ first lesson : порядковое числительное
+2 3 ___ best friend in the world : превосходная степень
+2 4 He speaks ___ French. : языки без артикля
+2 3 She plays ___ piano. : музыкальные инструменты
+2 3 ___ Black Sea : моря
+2 4 ___ Tom's bike : есть притяжательная форма
+2 4 We have ___ lunch at two. : приём пищи
+2 1 What ___ surprise! : восклицание с одним предметом
+2 1 ___ European country : первый звук й
+2 3 Close ___ door, please. : понятно, какую
+3 3 ___ USA : слово States
+3 4 ___ Lake Baikal : одно озеро с названием
+3 3 ___ Smiths are here. : вся семья
+3 4 He went to ___ bed. : спать, а не к мебели
+3 1 once ___ week : раз в одну неделю
+3 3 ___ rich should help. : богатые как группа людей
+3 4 by ___ bus : способ передвижения
+3 3 in ___ morning : часть суток с in
+3 4 at ___ night : устойчивое выражение
+3 2 ___ X-ray : первый звук э
+3 3 ___ Alps : горная цепь
+3 4 ___ Everest : одна гора
+--- термины
+= Артикль | Служебное слово перед существительным: a, an или the.

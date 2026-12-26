@@ -1,0 +1,78 @@
+@ В Москве, в мае, в пять часов. По-русски везде «в», а по-английски три разных слова. И в этом есть система.
+& Где мяч
+~ eprep | Нажимай предлоги. Проговаривай предложение вслух.
+[[Предлог]] показывает место предмета. Половину из них можно выучить глазами.
+» Next **to**, но near без to: near the school, а не near to the school.
+? c The picture is ___ the wall. | on | in # Внутри стены? | above >> Касается поверхности: on.
+& In, on, at для места
+! **In** внутри, **on** на поверхности или линии, **at** точка на карте, где что-то происходит.
+- in the room, in Moscow, in the sky
+- on the table, on the wall, on the river, on the second floor
+- at the bus stop, at school, at home, at the concert
+? c We met ___ the bus stop. | at | in | on >> Остановка здесь точка встречи.
+& In, on, at для времени
+~ eptime | От широкого к точному.
+! At час, on день, in всё, что длиннее. Исключение: in the morning, но at night.
+Со словами next, last, this, every предлог не нужен: last week, а не in last week.
+? c My birthday is ___ 5 May. | on | in # In May, но с числом это день. | at >> Есть число: on.
+& Движение
+to к, from от, into внутрь, out of изнутри, through сквозь, across поперёк, along вдоль, over через верх.
+We went to London, но go home без предлога!
+Arrive **in** в город и страну, arrive **at** в здание: She arrived at the airport.
+& Глаголы со своими предлогами
+Их запоминают парой, перевод не подскажет.
+- listen **to** music, wait **for** me, look **at** the sky
+- depend **on**, laugh **at**, think **about**
+- good **at** maths, afraid **of** dogs, interested **in** art
+--- разбор
+* Переведи: «В понедельник в девять утра мы были в школе».
++ День: on Monday. Час: at nine
++ Часть суток: in the morning
++ Школа как занятие: at school
+== On Monday at nine in the morning we were at school.
+* «Я жду автобус» дословно получилось «I wait the bus». Что не так?
++ Wait требует for
++ Прямо сейчас: am waiting
+== I am waiting for the bus.
+--- задачи
+1 p Соедини противоположности. | under :: over | in front of :: behind | into :: out of | to :: from >> Учи парами.
+2 e Найди ошибку. | See you on Friday. | * I listen music every day. ^^ I listen to music every day. | She is good at maths. | We are at home. >> Listen всегда с to.
+3 w Переведи: «Она боится собак». | She is afraid of dogs ; She's afraid of dogs >> Afraid of и глагол be.
+3 w Переведи: «Мы пришли домой в полночь». | We came home at midnight ; We got home at midnight >> Home без предлога, полночь это точка: at.
+--- банк= Какой предлог? | in | on | at | нет
+1 1 ___ summer : время года
+1 1 ___ July : месяц
+1 2 ___ Monday : день
+1 3 ___ 6 o'clock : час
+1 1 ___ 2026 : год
+1 1 The milk is ___ the fridge. : внутри
+1 2 The cup is ___ the table. : на поверхности
+1 1 We live ___ Kazan. : город
+1 3 She is ___ home. : устойчивое выражение
+1 1 ___ the evening : часть суток
+1 2 ___ 9 May : есть число
+1 3 ___ noon : точка времени
+2 3 ___ night : исключение среди частей суток
+2 2 ___ the wall : поверхность
+2 3 ___ the bus stop : точка
+2 4 ___ last Sunday : с last предлог не нужен
+2 1 ___ the sky : пространство
+2 2 ___ the second floor : этаж как поверхность
+2 3 He is good ___ chess. : good at
+2 4 We went ___ home. : go home без предлога
+2 2 ___ New Year's Day : день
+2 1 I am interested ___ space. : interested in
+2 4 ___ every morning : с every предлог не нужен
+2 2 ___ TV : устойчивое выражение
+3 2 ___ a cold morning : у утра есть описание, это уже конкретный день
+3 1 ___ a car : внутри машины
+3 2 ___ a bus : можно встать и пройти
+3 3 Look ___ the stars! : look at
+3 2 It depends ___ you. : depend on
+3 1 I believe ___ you. : believe in
+3 4 Let's discuss ___ the plan. : discuss без предлога
+3 3 ___ the end of the film : точка конца
+3 1 ___ the end, we won. : in the end это «в итоге»
+3 2 ___ time, exactly at 9 : on time точно по расписанию
+--- термины
+= Предлог | Короткое слово, которое связывает предмет с местом, временем или другим словом.
