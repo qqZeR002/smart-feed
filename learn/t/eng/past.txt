@@ -1,0 +1,47 @@
+@ Go, went, gone. Почему не «goed»? Потому что самым частым словам больше тысячи лет, и они не меняют привычек.
+need: pres
+& Было и закончилось
+[[Past Simple]] это рассказ: пришёл, увидел, победил. Подсказки: yesterday, last week, in 2010, two days ago.
+~ etime t=0 a=0 | Посмотри на точку в прошлом. Потом нажми «Вопрос».
+[[Правильный глагол]] добавляет ed: play, played. Форма одна для всех, никакой s.
+- live, lived: e уже есть
+- stop, stopped: короткий слог удваивает
+- study, studied: y меняется на i
+Читается по-разному: worked на т, played на д, wanted с отдельным слогом «ид».
+? c Как пишется прошедшее от try? | tried | tryed # Согласная и y: y меняется на i. | trys >> Try, tried.
+& Did
+Один помощник для всех и для вопроса, и для отрицания.
+! **Did** you see it? I **didn't** see it. После did глагол снова в начальной форме.
+» «Did you saw?» и «I didn't went» это двойное прошлое. Did уже всё показал.
+С be без помощника: Was she there? They weren't happy.
+& Неправильные глаголы
+Их около двухсот, но в обычной речи хватает семидесяти. Учи группами, а не по алфавиту.
+~ eirr | Скажи вслух, потом открой. Десять минут в день, и через две недели они твои.
+- cut, cut, cut: ничего не меняется
+- sing, sang, sung: и, э, а
+- buy, bought, bought: конец ought или aught
+- write, wrote, written: третья на n
+? c Think, thought, ___ | thought | thinked | thunk >> Вторая и третья равны.
+& Раньше бывало
+Used to: привычка, которой больше нет. I **used to** play here. Раньше я здесь играл, а теперь нет.
+Did you **use** to? После did буква d исчезает.
+--- разбор
+* Расскажи по-английски: «Вчера я встал в семь, выпил чай и пошёл в школу».
++ get up, got up; drink, drank; go, went
++ Yesterday в начало или в конец
++ Go to school без артикля
+== Yesterday I got up at seven, drank tea and went to school.
+* Найди три ошибки: Last summer we go to Sochi and didn't saw no dolphins.
++ Last summer: go нужно в прошедшем, went
++ После didn't начальная форма: see
++ Двух отрицаний не бывает: didn't see any
+== Last summer we went to Sochi and didn't see any dolphins.
+--- задачи
+ген en.past
+1 b Правильный или нет? | Правильный :: play ; watch ; clean ; help | Неправильный :: take ; bring ; sleep ; fly >> Played, watched. Но took, brought.
+2 p Соедини глагол и прошедшее. | catch :: caught | teach :: taught | bring :: brought | think :: thought >> Все с ght.
+3 w Переведи: «Где ты это купил?» | Where did you buy it ; Where did you buy this ; Where did you buy that >> Did, потом начальная форма buy.
+3 w Переведи: «Раньше я боялся темноты». Со словами used to. | I used to be afraid of the dark >> Afraid требует be: used to be afraid of the dark.
+--- термины
+= Past Simple | Прошедшее простое: действие закончилось в прошлом.
+= Правильный глагол | Глагол, который образует прошедшее время с ed.

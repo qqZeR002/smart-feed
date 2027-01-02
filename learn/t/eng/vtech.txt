@@ -1,0 +1,43 @@
+@ Большая часть научных статей мира выходит на английском. Значит, эти слова открывают дверь ко всей современной науке.
+need: pass, vtrav
+& Слова науки и техники
+~ ecard t=6,7,8
+» **Invent** и **discover**: изобретают то, чего не было (telephone), открывают то, что было (a planet).
+? c Edison didn't ___ electricity. | discover | invent # Электричество есть в природе, его не изобретают. Верно по-другому: он улучшил лампу. >> Явление природы открывают: discover.
+& Ложные друзья учёного
+# Слово | Не это | А это
+# accurate | аккуратный | точный
+# data | дата | данные
+# magazine | магазин | журнал
+# physician | физик | врач
+# actually | актуально | на самом деле
+# fabric | фабрика | ткань
+Физик это **physicist**, химик **chemist**.
+? c The results are accurate. Это значит… | результаты точные | результаты аккуратные # Ложный друг. | результаты актуальные # Это up-to-date. >> Accurate: точный.
+& Как описать опыт
+В науке любят пассив: The water **was heated** to 80 degrees. The samples **were tested**. Важно, что сделали, а не кто.
+Вывод: The results **show that**… This **suggests that**…
+Осторожность: may, might, probably. Учёный реже говорит **prove**, чаще **support**.
+& Технологии: за и против
+**On the one hand**, phones help us learn. **On the other hand**, they distract us. **However**, … **As a result**, … **In my opinion**, …
+! Сочинение-мнение: вступление, твоя мысль и два довода, чужая мысль и ответ, вывод.
+& Экология
+We are **running out of** clean water. Species **are dying out**. We should **cut down on** plastic. **Renewable** energy **comes from** the sun and wind.
+--- разбор
+* Переведи: «Данные показывают, что температура растёт».
++ Данные // the data
++ Растёт сейчас // is rising
+== The data shows that the temperature is rising.
+* Сделай научнее: «We put salt into water and it became warmer». На самом деле с обычной солью вода чуть остывает.
++ Пассив // salt was added to the water
++ Верный факт // the temperature fell slightly
+== Salt was added to the water, and the temperature fell slightly.
+--- задачи
+ген en.vtech
+1 b Invent или discover? | invented :: the telephone ; the printing press | discovered :: penicillin ; a new planet >> Было ли это в природе раньше?
+2 p Соедини ложного друга и смысл. | accurate :: точный | magazine :: журнал | physician :: врач | actually :: на самом деле | fabric :: ткань >> Не верь сходству.
+2 e Найди ошибку. | He is a physicist. | * There are many informations online. ^^ There is a lot of information online. | The battery is dead. | They cut down on waste. >> Information не считают.
+3 o Собери абзац-мнение. | In my opinion, screens are useful in class. | Firstly, they show experiments we can't do. | However, they can distract students. | Therefore, we need clear rules. >> Мысль, довод, возражение, вывод.
+3 c Scientists are careful: «This ___ that the drug works.» | suggests | proves # Одного опыта мало для доказательства. | tells to # Так не говорят. >> Suggests: указывает на то, что.
+--- термины
+= Linking words | Слова-связки: however, therefore, firstly. Держат логику текста.

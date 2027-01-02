@@ -1,0 +1,42 @@
+@ Потеряться в чужом городе не страшно, если знаешь десять фраз. А если знаешь тридцать, это уже приключение.
+need: quest, vlife
+& Слова дороги
+~ ecard t=3,4,5
+» **Travel** обычно глагол или общее слово. Одна поездка туда и обратно: a **trip**. Дорога сама по себе: a **journey**. По морю: a **voyage**. Нельзя «a travel».
+? c We had a great ___ to Rome. | trip | travel # С артиклем a travel не говорят. | way # Way это путь, способ. >> Одна поездка: trip.
+& Как спросить дорогу
+Excuse me, **how do I get to** the station? Is it **far from here**?
+: Go straight on.
+: Take the second turning on the left.
+: Go past the church and over the bridge.
+: You can't miss it!
+! Excuse me говорят **до** вопроса, sorry **после** ошибки.
+& Аэропорт, вокзал, гостиница
+**check in** зарегистрироваться, **get on / get off** a bus, train, plane; но **get into / out of** a car. By bus, by train, **on foot**.
+I'd like a **double room** for two nights. Is breakfast **included**? I'd like to **check out**.
+» «Билет туда и обратно»: в Британии **return**, в США **round trip**. Лифт: lift и elevator. Метро: underground и subway.
+? c We went there ___ foot. | on | by # By для транспорта, а пешком on foot. | with # Так не говорят. >> On foot.
+& Погода и природа
+It's **pouring** (льёт). It's **freezing** (мороз). It's **boiling** (жара). Для прогноза: It's going to snow.
+Советы: Take a **raincoat**. Don't leave **litter** (мусор). Put out the **campfire**.
+& Расскажи о поездке
+Схема: where, when, who with; what you saw; one funny story; would you go again? Начало в Past Simple, фон в Past Continuous, впечатления: It was **worth** visiting.
+--- разбор
+* Спроси вежливо, во сколько отправляется поезд на Брест.
++ Вежливое начало // Could you tell me
++ Порядок обычный // what time the train to Brest leaves
+== Could you tell me what time the train to Brest leaves?
+* Переведи: «Мы опоздали на самолёт, потому что стояли в пробке».
++ Опоздать на транспорт // missed the plane
++ Застряли // were stuck in a traffic jam
+== We missed the plane because we were stuck in a traffic jam.
+--- задачи
+ген en.vtrav
+1 b Get on или get into? | get on :: a bus ; a plane ; a train | get into :: a car ; a taxi >> Можно ли внутри ходить? Тогда on.
+1 p Британский и американский. | lift :: elevator | underground :: subway | holiday :: vacation | petrol :: gas | flat :: apartment >> Одно и то же по разные стороны океана.
+2 o Собери разговор с прохожим. | Excuse me, how do I get to the museum? | Go straight on and turn right. | Is it far? | No, five minutes on foot. >> Вопрос, ответ, уточнение.
+2 e Найди ошибку. | We went by train. | * It was an interesting travel. ^^ It was an interesting trip. | The flight was delayed. | We stayed in a hotel. >> Одна поездка: trip.
+3 c The museum is worth ___. | visiting | to visit # После worth нужен ing. | visit # После worth нужен ing. >> Worth doing: стоит сделать.
+--- термины
+= Trip | Поездка туда и обратно, обычно недолгая.
+= Journey | Дорога от места до места.

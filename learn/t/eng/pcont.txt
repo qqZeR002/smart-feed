@@ -1,0 +1,36 @@
+@ «Я ел суп, когда погас свет». Одно действие тянется, другое в него врывается. Для первого есть Past Continuous.
+need: pres, past
+& Кадр из прошлого
+! **was / were + глагол с ing**: At five I **was reading**. Действие было в разгаре.
+~ etime t=0 a=1
+Was: I, he, she, it. Were: we, you, they.
+? c They ___ sleeping at midnight. | were | was # Was для одного. | did # С ing нужен was или were. >> They were sleeping.
+& Длинное и короткое
+! Длинное действие: Past Continuous. Короткое, которое его прервало: Past Simple.
+I **was cooking** when the phone **rang**. **While** (пока) I was cooking, he came. **When** (когда) обычно с коротким.
+» Сравни: When he came, we **were eating** (уже ели). When he came, we **ate** (он пришёл, и потом поели).
+& Два процесса сразу
+While Mum **was reading**, Dad **was painting** the fence. Оба действия шли параллельно.
+Для декораций в рассказе: The sun **was shining**, birds **were singing**. Suddenly someone **screamed**.
+& Когда нельзя
+Глаголы состояния не любят ing: know, like, want, believe, need, understand. I **knew** him, а не «was knowing».
+Череду событий рассказывают в Past Simple: He got up, dressed and left.
+**Used to**: раньше бывало, а теперь нет. I used to play chess.
+--- разбор
+* «Когда я шёл домой, я увидел лису».
++ Шёл: длинное // I was walking home
++ Увидел: короткое // I saw a fox
+== When I was walking home, I saw a fox.
+* Исправь: «What did you doing at six?»
++ Did ставят с первой формой глагола // did you do
++ Ing просит was или were // were you doing
+== What were you doing at six?
+--- задачи
+ген en.pcont
+1 b Длинное или короткое? | was / were + ing :: he (sleep) all morning ; we (walk) in the park when… | Past Simple :: the bomb (explode) ; suddenly she (stop) >> Взрыв и остановка мгновенны.
+2 p Соедини начало и конец. | I was sleeping :: when the alarm rang. | While we were dancing, :: Tom was washing up. | He fell :: and broke his arm. >> Прервали; два процесса; два события подряд.
+3 e Найди ошибку. | It was raining. | * I was knowing the answer. ^^ I knew the answer. | They were arguing all day. | She was wearing a hat. >> Know это состояние.
+3 c When I arrived, she ___ tea (только потом начала). | made | was making # Так сказали бы, если процесс уже шёл. | makes # Нужно прошедшее. >> Сначала пришёл, потом она приготовила: два события подряд.
+2 w Поставь глагол: While he (paint) the wall, it started to rain. Два слова. | was painting | painted # Действие шло, пока начался дождь. >> Процесс: was painting.
+--- термины
+= Past Continuous | Процесс в прошлом: was, were и глагол с ing.

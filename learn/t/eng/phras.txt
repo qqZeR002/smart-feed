@@ -1,0 +1,41 @@
+@ Look это «смотреть». Look after «присматривать», look for «искать», look out «берегись». Одно маленькое слово, и смысл уехал.
+need: prep
+& Глагол и его частица
+[[Фразовый глагол]] состоит из глагола и частицы, но означает новое. Поэтому учи **парой**, как одно слово.
+~ ephras
+? c The plane took ___ on time. | off | on # Take on это взяться за работу. | up # Take up это заняться новым делом. >> Take off: взлететь.
+& Чувство частицы
+Перевод угадать нельзя, но подсказки есть.
+# Частица | Частый оттенок | Примеры
+# up | до конца, вверх | eat up, grow up, give up
+# off | прочь, отрыв | take off, switch off, put off
+# on | дальше, присоединить | go on, put on, turn on
+# out | наружу, выяснить | find out, go out, run out
+# back | назад | come back, give back
+# away | прочь | throw away, run away
+& Можно ли разрывать
+! Многие можно: turn **the light** off = turn off **the light**. Но с местоимением **только внутри**: turn **it** off. «Turn off it» ошибка.
+Не разрываются: look **after** him, look **for** it, get **on with** her, run **out of** time.
+? c This music is awful. ___! | Turn it off | Turn off it # Местоимение ставят внутрь. | Turn it # Без частицы значит «поверни». >> Местоимение между глаголом и частицей.
+& Самые нужные в жизни
+**Утро**: wake up, get up, put on, set off. **Учёба**: look up (найти в словаре), write down, hand in (сдать работу), catch up with (догнать). **Люди**: get on with (ладить), fall out (поссориться), make up (помириться), let down (подвести). **Проблемы**: break down, run out of, give up, deal with.
+& Когда не надо
+В официальном письме лучше одно слово: **postpone** вместо put off, **investigate** вместо look into, **tolerate** вместо put up with. В разговоре наоборот: фразовые звучат живее.
+--- разбор
+* Замени одним фразовым: «We have no more bread».
++ Закончился запас // run out of
++ Совершилось: Perfect // have run out of
+== We have run out of bread.
+* Вставь местоимение: «Put on your coat» и «Look after the baby».
++ Put on разрывается // put it on
++ Look after нет // look after him (her, it)
+== Put it on. Look after him.
+--- задачи
+ген en.phras
+1 b Включить или выключить, больше или меньше? | Включить, прибавить :: turn on ; switch on ; turn up | Выключить, убавить :: turn off ; switch off ; turn down >> On и up против off и down.
+2 e Найди ошибку. | I'm looking for my phone. | * Pick up it, please. ^^ Pick it up, please. | He gave up smoking. | Let's go on. >> Местоимение внутрь.
+3 p Соедини с формальным словом. | put off :: postpone | give up :: quit | find out :: discover | go on :: continue | carry out :: perform >> Разговорное и книжное.
+3 c They had a big fight but ___ the next day. | made up | made out # Make out: разобрать, разглядеть. | broke up # Break up: расстаться. >> Помирились: make up.
+2 w Одно слово: I'm looking forward ___ the holidays. | to | for # Look forward всегда с to. >> Ждать с нетерпением: look forward to.
+--- термины
+= Фразовый глагол | Глагол и частица с новым общим смыслом: give up, сдаваться.

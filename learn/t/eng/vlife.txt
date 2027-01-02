@@ -1,0 +1,41 @@
+@ Первые сто слов, без которых не рассказать о себе. Переворачивай карточки, пока перевод не начнёт приходить сам.
+need: be
+& Как учить слова
+! Вспоминать полезнее, чем перечитывать. Посмотрел на слово, **попробовал вспомнить**, потом проверил. И учи с примером, а не парой «слово, перевод».
+~ ecard t=0,1,2
+Каждое слово можно послушать кнопкой.
+& Рассказ о семье
+There are four of us: Mum, Dad, my little sister and me. My sister is five years **younger than** me. I **take after** my dad: we are both tall. We **get on well**.
+# Фраза | Смысл
+# an only child | единственный ребёнок
+# elder brother | старший брат
+# to take after | быть похожим на
+# to get on well | ладить
+? c I have no brothers or sisters. I'm… | an only child | a lonely child # Lonely значит одинокий, грустный. | a one child # Так не говорят. >> Only: единственный.
+& Дом
+We live **in a flat** on the third floor. My room is **next to** the kitchen. There **is** a desk and there **are** two shelves.
+» **Furniture** в английском без множественного: The furniture **is** old. Один предмет: a piece of furniture. А **stairs** наоборот множественное.
+**Do** или **make**? Do the dishes, do homework, do the shopping. Make the bed, make dinner, make a mess, make friends.
+? c I have to ___ my homework. | do | make # Make создаёт новое, а работу по дому и уроки do. >> Do homework.
+& Школа
+Learn (научиться) и study (заниматься) и teach (учить кого-то). «Он учит меня»: He **teaches** me.
+» **Pass** an exam значит сдать успешно. А просто «сдавать» это **take** an exam.
+--- разбор
+* Расскажи: «У меня есть старшая сестра. Она на три года старше меня. Мы хорошо ладим».
++ Старшая сестра // an elder sister
++ На три года старше // three years older than me
++ Ладим // we get on well
+== I have an elder sister. She is three years older than me. We get on well.
+* Исправь: «I learned hard, but I didn't pass the furnitures exam yet».
++ Заниматься: study // I studied hard
++ Furniture без s // furniture
++ Yet с Perfect // haven't passed
+== I studied hard, but I haven't passed the furniture exam yet.
+--- задачи
+ген en.vlife
+1 b Do или make? | do :: homework ; the dishes ; the shopping | make :: dinner ; a mistake ; friends >> Работа: do. Создание нового: make.
+2 e Найди ошибку. | My parents are teachers. | * There is two chairs. ^^ There are two chairs. | The stairs are steep. | I have a twin. >> Два стула: are.
+3 c I ___ the exam yesterday, but I don't know the result yet. | took | passed # Passed значит, что ты уже сдал успешно. | gave # Экзамен «дают» только в дословном переводе. >> Take an exam: сдавать.
+2 p Соедини пару. | aunt :: uncle | niece :: nephew | wife :: husband | mother-in-law :: father-in-law >> In-law: родня через брак.
+--- термины
+= False friends | Ложные друзья: слова, похожие на русские, но с другим смыслом. Magazine это журнал.

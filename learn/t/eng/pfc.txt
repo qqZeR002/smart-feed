@@ -1,0 +1,41 @@
+@ «Я жду тебя уже два часа!» В этой фразе и прошлое, и настоящее, и упрёк. В английском всё это помещается в have been waiting.
+need: perf, pperf
+& Сколько уже?
+! **have / has been + ing**: действие началось раньше и всё ещё идёт. I **have been learning** English for five years.
+~ etime t=1 a=3 all
+**For** это срок (for two hours), **since** точка начала (since 2020, since I was born).
+? c It ___ since morning. | has been raining | is raining # Есть since: нужен Perfect. | rained # Дождь ещё идёт. >> Начался утром и не кончился.
+& Или след на лице
+Действие могло закончиться только что, но след виден: Why are you wet? I **have been swimming**.
+& Результат или процесс
+# Perfect | Perfect Continuous
+# I **have read** the book: прочитал, могу вернуть | I **have been reading** the book: читаю, не закончил
+# сколько штук: I've written **three** letters | сколько времени: I've been writing **all day**
+! Количество сделанного просит Perfect, длительность просит Continuous.
+» Глаголы состояния без ing: I **have known** him for years. Нельзя «have been knowing».
+? c She ___ five cups of coffee today. | has drunk | has been drinking # Названо количество: результат. | is drinking # Пять чашек уже выпиты. >> Пять штук: результат.
+& То же в прошлом и будущем
+# Время | Формула | Пример
+# прошлое | had been + ing | He was tired: he **had been running**.
+# будущее | will have been + ing | By May I **will have been working** here for a year.
+Обе формы редки в речи, но нужны, когда важен **срок до точки**.
+& Как не запутаться в 12 временах
+Спроси себя дважды. **Когда?** Прошлое, настоящее, будущее. **Как смотрю?** Факт (Simple), процесс (Continuous), итог (Perfect), срок (Perfect Continuous). Дальше собирай на машине времён выше.
+--- разбор
+* «Они женаты двадцать лет» и «они спорят двадцать минут».
++ Be married: состояние // have been married
++ Argue: действие, срок // have been arguing
+== They have been married for 20 years. They have been arguing for 20 minutes.
+* «К шести я буду ехать уже десять часов».
++ Точка в будущем и срок // will have been
++ Ехать за рулём // driving
+== By six I will have been driving for ten hours.
+--- задачи
+ген en.pfc
+1 b For или since? | for :: three days ; ages ; a long time | since :: Monday ; 2019 ; breakfast >> Длина или начало.
+2 b Perfect или Perfect Continuous? | Perfect :: I (write) ten pages ; She (know) him since school | Perfect Continuous :: I (write) since noon ; Your eyes are red: you (cry) >> Количество и состояние; срок и след.
+3 e Найди ошибку. | I've been waiting for an hour. | * I've been having this phone since May. ^^ I've had this phone since May. | He's been working here since 2015. | It's been snowing. >> Have в значении «иметь» это состояние.
+3 c How long ___ chess? (ты ещё играешь) | have you been playing | are you playing # How long о сроке: нужен Perfect. | did you play # Так спросят, если уже бросил. >> Срок до сейчас: have been playing.
+2 w Напиши одно слово: She has ___ studying all night. | been | being # После has нужна третья форма: been. >> Has been studying.
+--- термины
+= Perfect Continuous | Действие длилось до какого-то момента и важен срок: have, had или will have и been с ing.

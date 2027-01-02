@@ -1,0 +1,43 @@
+@ «Девочка, чей брат знает человека, который построил дом, где мы живём». Четыре маленьких слова держат всю эту башню.
+need: quest
+& Который? Чей? Где?
+~ tree t=rel
+# Слово | О чём | Пример
+# who | люди | the boy **who** won
+# which | предметы, животные | the car **which** stopped
+# that | и то и другое, в разговоре | the car **that** stopped
+# whose | чей | a girl **whose** name is Eva
+# where | место | the town **where** I live
+# when | время | the day **when** we met
+? c The boy ___ bike was stolen is crying. | whose | who # Велосипед чей? Мальчика. | which # Which о предметах. >> Чей велосипед: whose.
+» После who не повторяй he: «The man who **he** called» ошибка.
+& Когда слово можно выбросить
+! Если сразу после who или which стоит **другой деятель**, слово можно убрать: The film (which) **we** saw. Если сразу **глагол**, нельзя: The film which **made** me cry.
+& Запятые меняют смысл
+[[Ограничительное]] уточняет, о ком речь: My brother **who lives in Rome** is a cook. (Братьев несколько.)
+Дополнительное просто сообщает: My brother, **who lives in Rome**, is a cook. (Брат один.)
+! В предложении с запятыми **that** нельзя и выбрасывать слово нельзя.
+? c Minsk, ___ is the capital of Belarus, is almost a thousand years old. | which | that # После запятой that не ставят. | where # Дальше глагол is, а не деятель. >> Дополнение в запятых: which.
+& Предлог и сокращение
+Предлог в разговоре уходит в конец: the house I live **in**. В книжной речи: the house **in which** I live.
+**Which** может относиться ко всей фразе: He was late, **which** surprised us.
+Короче: the man **sitting** there (who is sitting), a book **written** by Bykov (which was written).
+» **What** это «то, что»: I know **what** you did. Не путай с that.
+--- разбор
+* Соедини: «I met a woman. Her son is an astronaut».
++ Чей сын? // whose
++ Her уходит // whose son is an astronaut
+== I met a woman whose son is an astronaut.
+* Соедини: «The hotel was cheap. We stayed there».
++ Место // where
++ There уходит // where we stayed
+== The hotel where we stayed was cheap.
+--- задачи
+ген en.rel
+1 p Соедини начало и слово. | the doctor … helped me :: who | the shoes … I bought :: which | the café … we eat :: where | the man … dog bites :: whose | the year … I was born :: when >> Человек, предмет, место, чей, время.
+2 b Можно ли убрать слово? | Можно :: the song which I like ; the girl who we met | Нельзя :: the song which made me cry ; the girl who called >> Есть ли после него другой деятель?
+3 e Найди ошибку. | The dog that bit me is his. | * My mum, that is a doctor, helped him. ^^ My mum, who is a doctor, helped him. | It's the place where I was born. | All that you need is here. >> После запятой that нельзя.
+3 c That's exactly ___ I wanted! | what | that # Нужно «то, что»: what. | which # Нет слова, к которому относится which. >> Именно то, что я хотел.
+2 w Одно слово: The people ___ live upstairs are noisy. | who ; that | which # О людях who. >> Люди и глагол: who или that.
+--- термины
+= Ограничительное | Придаточное без запятых: без него непонятно, о ком или о чём речь.

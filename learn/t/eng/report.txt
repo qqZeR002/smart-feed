@@ -1,0 +1,51 @@
+@ «Я приду завтра», сказал Том. Прошла неделя, и «завтра» уже не завтра. Пересказ сдвигает всё: время, место и людей.
+need: past, pperf
+& Шаг назад
+Пересказ чужих слов называют [[косвенная речь|косвенной речью]]. Главный глагол в прошлом (said, told), и время внутри отступает на шаг.
+~ ereport
+! Present становится Past, Past и Perfect становятся Past Perfect, will становится would, can could, may might, must had to.
+? c «I will help you.» He said he ___ me. | would help | will help # После said время сдвигается. | helped # Will даёт would. >> Will, would, а you стало me.
+& Меняются и слова вокруг
+# Прямая | Косвенная
+# today | that day
+# tomorrow | the next day
+# yesterday | the day before
+# now | then
+# here | there
+# this | that
+# two days ago | two days before
+Местоимения по смыслу: «**I** lost **my** key» said Ann. Ann said **she** had lost **her** key.
+& Say и tell
+! **Say** что-то, **tell** кому-то: He said that… He told **me** that… Нельзя «said me».
+Но: tell a story, tell the truth, tell a lie.
+& Вопросы
+! Порядок слов обычный, помощника do нет, знака вопроса нет.
+Да или нет: **if** или **whether**. «Do you smoke?» He asked **if I smoked**.
+Со словом: «Where do you live?» He asked **where I lived**.
+? c She asked me what ___. | my name was | was my name # Порядок обычный: сначала предмет. | is my name # И время нужно сдвинуть. >> Кто, потом глагол, и прошедшее.
+& Просьбы и приказы
+**ask / tell кому to do**: «Wait!» He told me **to wait**. «Don't laugh!» She asked us **not to laugh**.
+Другие глаголы: advised me to rest, promised to come, suggested **going**, apologized for being late.
+» Сдвига нет, если говорящий в настоящем (He **says** he is ill) или мысль верна всегда (The teacher said that water **boils** at 100 degrees).
+--- разбор
+* «I saw her here yesterday», said Tom.
++ I // he
++ Saw // had seen
++ Here, yesterday // there, the day before
+== Tom said that he had seen her there the day before.
+* «Why are you crying?» she asked him.
++ Вопросительное слово остаётся // why
++ Обычный порядок и сдвиг // he was crying
+== She asked him why he was crying.
+* «Don't open the box, please», he said to me.
++ Просьба // asked me
++ Запрет // not to open
+== He asked me not to open the box.
+--- задачи
+ген en.report
+1 b Say или tell? | said :: He … that he was busy ; She … hello | told :: He … me a story ; She … us the truth >> Есть «кому»: tell. Рассказы и правда тоже с tell.
+2 p Соедини сдвиг. | can :: could | will :: would | is doing :: was doing | did :: had done | must :: had to >> Шаг назад.
+3 e Найди ошибку. | He asked if I was ready. | * She asked where did I live. ^^ She asked where I lived. | He told me to sit down. | They said they had won. >> В косвенном вопросе нет do.
+3 w Перескажи: «Are you hungry?» Mum asked me … | if I was hungry ; whether I was hungry | was I hungry # Нужно if и обычный порядок. >> Да или нет: if.
+--- термины
+= Косвенная речь | Пересказ чужих слов без кавычек: He said that he was busy.

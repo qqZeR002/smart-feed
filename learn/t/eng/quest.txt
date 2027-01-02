@@ -1,0 +1,54 @@
+@ «Ты говоришь по-английски?» В русском хватает интонации. В английском вопрос это перестройка, и у неё всего одна схема.
+need: be, pres, past
+& Одна схема на все вопросы
+~ equest
+! **Вопросительное слово, помощник, кто, глагол, остальное.** Where do you live? What did he say? When will they come?
+Помощник зависит от времени: do, does, did, am, is, are, was, were, have, has, will, can.
+? c Where ___ your sister work? | does | is # Is нужен, если глагол с ing. | do # Она: does. >> Обычное действие и she: does, а глагол без s.
+& Вопросительные слова
+# Слово | О чём
+# who | кто
+# whose | чей
+# what | что, какой
+# which | который из
+# when, where | когда, где
+# why | почему
+# how | как
+# how long, how often | как долго, как часто
+# how far, how old | как далеко, сколько лет
+What … like? «Какой он?»: What is she **like**? Kind. А «What does she **look** like?» о внешности.
+& Кто это сделал?
+! Если спрашиваем о самом **деятеле**, помощник не нужен: Who **broke** the window? What **happened**?
+» Who **did** you see? (кого ты видел) и Who **saw** you? (кто видел тебя). Проверь: есть ли в вопросе другой деятель.
+? c Who ___ this picture? (кто нарисовал) | drew | did draw # Помощник не нужен, вопрос о деятеле. | did you draw # Здесь появился лишний деятель you. >> Кто нарисовал: Who drew.
+& Хвостики
+[[Хвостик]] переспрашивает: «не так ли?» Знак меняется, время то же.
+It's cold, **isn't it**? You don't smoke, **do you**? She went home, **didn't she**?
+» Особые: I am late, **aren't I**? Let's go, **shall we**? Open the door, **will you**? Nobody called, **did they**?
+& Вежливый вопрос
+**Could you tell me** where the station **is**? После вежливого начала порядок слов обычный, без do: I wonder what time it **is**.
+Ответ: на «Do you mind…?» (не против ли вы) согласие звучит как «No, not at all».
+--- разбор
+* Задай вопрос к выделенному: «They went **to Minsk** last week».
++ Куда? // Where
++ Прошедшее // did they
++ Глагол в первой форме // go
+== Where did they go last week?
+* Задай вопрос к выделенному: «**Anna** has eaten the cake».
++ Кто? Спрашиваем о деятеле // Who
++ Помощник has уже есть в самом времени // has eaten
+== Who has eaten the cake?
+* Добавь хвостик: «You have never been to London, …»
++ Never это уже «нет» // хвостик «да»
++ Помощник have // have you
+== You have never been to London, have you?
+--- задачи
+ген en.quest
+1 p Соедини вопрос и ответ. | How often? :: Twice a week. | How long? :: For two hours. | How far? :: Ten kilometres. | How old? :: Fifteen. | How much? :: Five dollars. >> How и второе слово спрашивают о мере.
+2 o Собери вопрос. | What time | does | the film | start? >> Слово, помощник, кто, глагол.
+2 e Найди ошибку. | Where did you go? | * What did he said? ^^ What did he say? | Who called you? | Is it raining? >> После did первая форма.
+3 c Could you tell me where ___? | the bank is | is the bank # После вежливого начала порядок обычный. | does the bank # Помощник не нужен. >> Косвенный вопрос: сначала кто, потом глагол.
+3 w Допиши хвостик: She can't swim, … | can she | can't she # Уже есть «нет», нужен хвостик «да». >> Can't, can.
+--- термины
+= Хвостик | Разделительный вопрос в конце фразы: isn't it?, do you?
+= Вспомогательный глагол | Помощник, который строит вопрос и отрицание: do, did, have, will.

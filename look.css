@@ -22,7 +22,7 @@ html[data-look=light] [style*="--gd"]{--g:var(--gl);--i:var(--il);--s:var(--sl);
 .top{padding-inline:8px;gap:4px}.tabs{overflow:visible;padding:0 0 0 12px;-webkit-mask:none;mask:none}
 .tab{display:flex;align-items:center;gap:3px;padding:0;opacity:.999;font-size:16px;font-weight:600;letter-spacing:-.015em}.tab svg{width:18px;height:18px;opacity:.55}
 #tnow{flex:0 1 auto;border:0;background:none;color:inherit;height:46px;padding:0 12px;font-size:15px;font-weight:500;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tnow:empty{display:none}
-.nav{grid-template-columns:repeat(4,1fr);padding-inline:22px}.nav::before{display:none}.nav button{opacity:.56}
+.nav{grid-template-columns:repeat(5,1fr);padding-inline:22px}.nav::before{display:none}.nav button{opacity:.56}
 @media(max-width:959px){.nav span{display:none}}
 
 /* ---------- карточка ---------- */

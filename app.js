@@ -60,6 +60,7 @@ const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h
 const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||"");if(!m)return"";return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString("ru-RU",{day:"numeric",month:"long"})};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const ICON={
+ cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.500 2.500 9.200 12 14l9.500-4.800z"/><path d="M6.500 11.500v4.700c1.500 1.700 3.300 2.500 5.500 2.500s4-.8 5.500-2.500v-4.700M21.500 9.500v5.500"/></svg>',
  like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.3S3.6 15.6 3.6 9.4A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.4 2.6c0 6.2-8.4 10.9-8.4 10.9z"/></svg>',
  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.2 5.4a2 2 0 0 1 2-2h7.600a2 2 0 0 1 2 2v15.200l-5.8-4.2-5.8 4.200z"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
@@ -673,14 +674,14 @@ function finish(){
 
 /* ---------- разделы приложения: лента, обзор, игры, полка, профиль ---------- */
 let view="feed";
-const NAV=[["feed","Лента","feed"],["explore","Обзор","look"],["games","Игры","play2"],["me","Профиль","me"]];
+const NAV=[["feed","Лента","feed"],["explore","Обзор","look"],["learn","Тренажёр","cap"],["games","Игры","play2"],["me","Профиль","me"]];
 function drawNav(){$("nav").innerHTML=NAV.map(([k,n,i])=>`<button data-v="${k}" aria-label="${n}"${view===k||view==="shelf"&&k==="me"?' aria-current="page"':""}>${ICON[i]}<span>${n}</span></button>`).join("")}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;if(b.dataset.v===view){if(view==="feed"){if(filter!=="for")setFilter("for");else $("feed").scrollTo({top:0,behavior:"smooth"})}else $("v-"+view).scrollTo({top:0,behavior:"smooth"});return}go(b.dataset.v)});
-function go(v){view=v;for(const k of["feed","explore","games","shelf","me"])$("v-"+k).classList.toggle("on",k===v);drawNav();
+function go(v){view=v;for(const k of["feed","explore","learn","games","shelf","me"])$("v-"+k).classList.toggle("on",k===v);drawNav();
   if(v==="feed"){if(activeCard?.isConnected){topMode(activeCard);ART.focus(activeCard);D3.focus(activeCard);if(activeCard.classList.contains("vid"))startVideo(activeCard)}return}
   D3.focus(null);
   leave();stopSpeech();if(activeCard)pauseVideo(activeCard);ART.focus(null);for(const k of["--g","--i"])$("app").style.removeProperty(k);bar();
-  ({explore:drawExplore,games:()=>PLAY.hub($("v-games"),{esc,topics:TOPICS,palOf,feed:()=>setFilter("games")}),shelf:drawShelf,me:drawMe})[v]()}
+  ({explore:drawExplore,learn:()=>LEARN.hub($("v-learn")),games:()=>PLAY.hub($("v-games"),{esc,topics:TOPICS,palOf,feed:()=>setFilter("games")}),shelf:drawShelf,me:drawMe})[v]()}
 function setFilter(f,id){filter=f;chips();if(KN.has(f)&&!KP.has(f))loadPack(f).then(()=>{addKnow();if(filter===f)render()});render();if(id){const c=()=>[...document.querySelectorAll("#feed .card")].find(c=>c.dataset.id===id);let g=0;while(!c()&&shown<order.length&&g++<60)more();const e=c();if(e)$("feed").scrollTop=e.offsetTop}if(view!=="feed")go("feed")}
 /* обложки плиток рисуем, только когда они попали на экран */
 const tileIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){tileIO.unobserve(e.target);requestAnimationFrame(()=>ART.draw(e.target,3,1))}},{rootMargin:"120px"});
@@ -711,7 +712,7 @@ window.sfDay=day;
 function streak(D){let n=0,d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function drawMe(){
   const D=LS.get("sf.days",{}),st=streak(D),W=18,T=new Date(),start=new Date(T);start.setDate(T.getDate()-((T.getDay()+6)%7)-(W-1)*7);let cal="";
-  for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const x=D[dkey(d)],v=x?(x.c||0)+(x.g||0)*3:0;cal+=`<i${d>T?' class="no"':v?` data-l="${v>30?3:v>10?2:1}"`:""}></i>`}
+  for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const x=D[dkey(d)],v=x?(x.c||0)+(x.g||0)*3+(x.l||0):0;cal+=`<i${d>T?' class="no"':v?` data-l="${v>30?3:v>10?2:1}"`:""}></i>`}
   const K=Object.values(PLAY.S.k),games=K.reduce((s,k)=>s+(k.n||0),0),tp=Object.keys(TOPICS).map(k=>[k,P.score[k]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=tp[0]?.[1]||1,F=x=>x.toLocaleString("ru-RU"),pl=PLAY.plural;
   $("v-me").innerHTML=`<h1>Профиль</h1><div class="menu shelfm">${[["saved","Сохранённое",Object.keys(P.saves).length],["liked","Понравилось",Object.keys(P.likes).length],["finds","Находки",APP.findsN()]].map(([k,t,c])=>`<button data-sh="${k}">${t}<small>${c||""}</small></button>`).join("")}</div><div class="stats"><div class="stat"><b>${st}</b><span>${pl(st,"день","дня","дней")} подряд</span></div><div class="stat"><b>${F(seen.size)}</b><span>${pl(seen.size,"карточка","карточки","карточек")} изучено</span></div><div class="stat"><b>${F(games)}</b><span>${pl(games,"игра","игры","игр")} сыграно</span></div></div>
   <div class="mecol">${APP.weekHTML()}${APP.mapHTML()}${APP.todayHTML()}<h2>Активность</h2><div class="panel"><div class="cal">${cal}</div><div class="cap2"><span>Последние ${W} недель</span><span>Чем ярче, тем больше</span></div></div>
